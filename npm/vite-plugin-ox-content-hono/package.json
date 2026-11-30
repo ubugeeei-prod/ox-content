@@ -61,7 +61,7 @@
     "@types/node": "catalog:",
     "@typescript/native-preview": "catalog:",
     "hono": "catalog:",
-    "linkedom": "^0.18.13",
+    "linkedom": "^0.18.15",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
