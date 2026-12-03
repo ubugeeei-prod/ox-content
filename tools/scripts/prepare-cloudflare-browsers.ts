@@ -23,13 +23,23 @@ function prepareLinuxLibraries(): void {
   const cache = join(temporary, "cache");
   const downloads = join(temporary, "downloads");
   const libraries = join(temporary, "runtime");
-  for (const directory of [join(lists, "partial"), join(cache, "archives/partial"), downloads]) {
+  const configuration = join(temporary, "apt.conf.d");
+  for (const directory of [
+    join(lists, "partial"),
+    join(cache, "archives/partial"),
+    downloads,
+    configuration,
+  ]) {
     mkdirSync(directory, { recursive: true });
   }
   const aptConfig = join(temporary, "apt.conf");
+  // Image-specific apt hooks may clean /var/cache/apt; keep those outside this
+  // private operation while retaining the system sources and trusted keys.
   writeFileSync(
     aptConfig,
-    `Dir::State::Lists "${lists}";
+    `Dir::Etc::Parts "${configuration}";
+Dir::Etc::main "/dev/null";
+Dir::State::Lists "${lists}";
 Dir::Cache "${cache}";
 Dir::Log "${temporary}";
 Debug::NoLocking "true";
