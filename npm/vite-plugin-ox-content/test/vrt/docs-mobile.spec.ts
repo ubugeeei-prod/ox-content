@@ -159,6 +159,10 @@ test.describe("phone docs", () => {
 
         await expect(page.locator(".ox-copy")).toBeHidden();
         await expect(page.locator(".ox-external-icon")).toBeHidden();
+        await expect(page.locator(".content p > a.ox-external")).toHaveCSS(
+          "text-decoration-line",
+          "underline",
+        );
         const codePadding = await page.locator(".ox-code pre").evaluate((el) => {
           const style = getComputedStyle(el);
           return [style.paddingInlineStart, style.paddingInlineEnd];

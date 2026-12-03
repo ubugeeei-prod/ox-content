@@ -183,13 +183,17 @@ body .mobile-footer {
   padding-bottom: 0;
 }
 
-.content :is(p, li, td, dd, blockquote, figcaption) a:not([class]) {
+.content
+  :is(p, li, td, dd, blockquote, figcaption)
+  a:is(:not([class]), .ox-external:not(.ox-magic-link)) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
-.content :is(p, li, td, dd, blockquote, figcaption) a:not([class]):hover {
+.content
+  :is(p, li, td, dd, blockquote, figcaption)
+  a:is(:not([class]), .ox-external:not(.ox-magic-link)):hover {
   text-decoration-color: currentColor;
 }
 
