@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { oxContent, defineTheme, defaultTheme, mergeThemes } from "@ox-content/vite-plugin";
 import { codePlay } from "@ox-content/code-play";
 import { docsEmbedProviders } from "./embed-providers.config";
 import { docsPalette, docsThemeColor } from "./theme/palette";
+import { docsSkinCss } from "./theme/skin";
 
 /**
  * Ox Content Documentation Site
@@ -264,10 +264,7 @@ export default defineConfig(() => {
               .hero-name {
                 letter-spacing: -0.04em;
               }
-              ${readFileSync(new URL("./theme/chrome.css", import.meta.url), "utf8")}
-              ${readFileSync(new URL("./theme/landing.css", import.meta.url), "utf8")}
-              ${readFileSync(new URL("./theme/type.css", import.meta.url), "utf8")}
-              ${readFileSync(new URL("./theme/motion.css", import.meta.url), "utf8")}
+              ${docsSkinCss}
             `,
           }),
         },
