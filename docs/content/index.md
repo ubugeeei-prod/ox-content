@@ -3,13 +3,13 @@ layout: entry
 title: Ox Content
 description: Rust-powered document generator and high-performance Markdown toolkit for JavaScript, with framework-agnostic pipelines, OG image support, and zero-JavaScript-first MPA output.
 hero:
-  text: High-performance Markdown toolkit
-  tagline: A framework-agnostic document generator and high-performance Markdown toolkit for the Vite era, with OG images, theming, search, Rust speed, and zero-JavaScript-first MPA output.
+  text: All-in-one Markdown toolchain
+  tagline: Fastest, tiniest, framework-agnostic, powerful, customizable.
   notice:
     title: Unofficial project notice
     body:
       - This project is not an official VoidZero product.
-      - ubugeeei is building ox-content as an unofficial proposal, hoping it could someday be adopted as vp doc.
+      - ubugeeei is building ox-content as an unofficial proposal.
       - The current branding and visual references are unofficial fan work and will be revised or taken down if VoidZero or the relevant rights holders ask.
   image:
     src: oxcontent-dark.svg

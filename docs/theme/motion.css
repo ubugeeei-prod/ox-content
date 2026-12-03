@@ -1,0 +1,172 @@
+/*
+ * Ox Content docs skin — motion.
+ *
+ * Two curves: a snappy one for hover/press feedback and a long, soft
+ * deceleration for things entering the page. Everything that moves is behind
+ * `prefers-reduced-motion: no-preference`; colour changes stay, since they
+ * carry state rather than motion.
+ */
+
+:root {
+  --docs-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --docs-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --docs-dur-fast: 140ms;
+  --docs-dur: 220ms;
+  --docs-dur-enter: 720ms;
+  --octc-motion-base: var(--docs-dur);
+  --octc-motion-ease: var(--docs-ease-snap);
+  interpolate-size: allow-keywords;
+}
+
+/* ---------- Feedback ---------- */
+
+a,
+.nav-link,
+.toc-link,
+.pager-title,
+.search-button,
+.hero-action,
+.feature-card,
+.feature-icon,
+.content .ox-link-card {
+  transition:
+    color var(--docs-dur-fast) var(--docs-ease-snap),
+    background-color var(--docs-dur) var(--docs-ease-snap),
+    box-shadow var(--docs-dur) var(--docs-ease-snap),
+    text-decoration-color var(--docs-dur) var(--docs-ease-snap),
+    opacity var(--docs-dur) var(--docs-ease-snap),
+    transform var(--docs-dur) var(--docs-ease-snap);
+}
+
+.nav-link:not(.active):hover {
+  background: color-mix(in srgb, var(--docs-tile) 60%, transparent);
+  color: var(--octc-color-text);
+  text-decoration: none;
+}
+.toc-link:hover {
+  color: var(--octc-color-text);
+  border-left-color: var(--octc-color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--octc-color-text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-action:active,
+  .search-button:active,
+  .content .ox-link-card:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+  .feature-card:hover .feature-icon {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .content .ox-link-card:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Sidebar groups open and close instead of snapping. */
+  .sidebar details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--docs-dur) var(--docs-ease-snap),
+      content-visibility var(--docs-dur) allow-discrete;
+  }
+  .sidebar details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- Header: a shadow fades in once content scrolls under it ---------- */
+
+@supports (animation-timeline: scroll()) {
+  .header {
+    animation: docs-header-lift linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 96px;
+  }
+}
+@keyframes docs-header-lift {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--docs-hairline);
+  }
+}
+
+/* ---------- Entering the page ---------- */
+
+@keyframes docs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes docs-focus {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cross-document navigation: chrome holds still and only the page body
+     cross-fades (the framework clears these names during a theme toggle). */
+  .header {
+    view-transition-name: docs-header;
+  }
+  .sidebar {
+    view-transition-name: docs-sidebar;
+  }
+
+  body:not(.entry-page) .content {
+    animation: docs-rise 480ms var(--docs-ease-out) both;
+  }
+
+  .hero-image,
+  .hero-text,
+  .hero-tagline,
+  .hero-actions,
+  .hero-notice,
+  .feature-card {
+    animation: docs-rise var(--docs-dur-enter) var(--docs-ease-out) both;
+  }
+  .hero-text {
+    animation-name: docs-focus;
+    animation-duration: 900ms;
+    animation-delay: 70ms;
+  }
+  .hero-tagline {
+    animation-delay: 160ms;
+  }
+  .hero-actions {
+    animation-delay: 230ms;
+  }
+  .hero-notice {
+    animation-delay: 320ms;
+  }
+  .feature-card {
+    animation-delay: calc(360ms + var(--docs-i, 0) * 55ms);
+  }
+  .feature-card:nth-child(2) {
+    --docs-i: 1;
+  }
+  .feature-card:nth-child(3) {
+    --docs-i: 2;
+  }
+  .feature-card:nth-child(4) {
+    --docs-i: 3;
+  }
+  .feature-card:nth-child(5) {
+    --docs-i: 4;
+  }
+  .feature-card:nth-child(n + 6) {
+    --docs-i: 5;
+  }
+}
