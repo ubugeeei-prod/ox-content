@@ -38,10 +38,12 @@ a,
     transform var(--docs-dur) var(--docs-ease-snap);
 }
 
-.nav-link:not(.active):hover {
-  background: color-mix(in srgb, var(--docs-tile) 60%, transparent);
-  color: var(--octc-color-text);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:not(.active):hover {
+    background: color-mix(in srgb, var(--docs-tile) 60%, transparent);
+    color: var(--octc-color-text);
+    text-decoration: none;
+  }
 }
 .toc-link:hover {
   color: var(--octc-color-text);

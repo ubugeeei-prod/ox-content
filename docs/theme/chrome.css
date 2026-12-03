@@ -53,7 +53,7 @@
 }
 
 .header {
-  background: color-mix(in srgb, var(--octc-color-bg) 78%, transparent);
+  background: var(--octc-color-bg);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 0;
@@ -75,9 +75,8 @@
 }
 
 .sidebar {
-  /* Transparent so the page grain runs through it; the framework's dark-mode
-     sidebar tint sits behind (0,3,0) selectors, hence the !important. */
-  background: transparent !important;
+  /* Match the page on desktop and stay opaque when presented as a drawer. */
+  background: var(--octc-color-bg) !important;
   border-right: 0 !important;
 }
 .nav-list--nested {
@@ -98,6 +97,42 @@
 body .site-footer,
 body .mobile-footer {
   border-top: 0;
+}
+
+.mobile-footer {
+  background: var(--octc-color-bg);
+}
+
+/* Links are identified by their text and underline, without decorative arrows. */
+.ox-external-icon,
+.feature-link {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    padding: 0.5rem;
+    scrollbar-gutter: auto;
+  }
+  .sidebar .nav-list--nested {
+    margin-inline-start: 0.5rem;
+    padding-inline-start: 0.5rem;
+  }
+
+  .ox-code > .ox-copy {
+    display: none;
+  }
+  .content .ox-code > pre,
+  .content .ox-code:has(ox-code-play) pre {
+    padding-inline-end: var(--octc-code-pad-inline);
+  }
+  .content .ox-code > pre[data-code-title]::before {
+    margin-inline-end: calc(-1 * var(--octc-code-pad-inline));
+    padding-inline-end: var(--octc-code-pad-inline);
+  }
+  .ox-code:has(> ox-code-play) .ox-code-play__toolbar {
+    padding-inline-end: 0.65rem;
+  }
 }
 
 /* Search: one floating tile, no rules between its rows, no ring in the field. */
