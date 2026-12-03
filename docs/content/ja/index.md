@@ -9,7 +9,7 @@ hero:
     title: 非公式プロジェクトです
     body:
       - このプロジェクトは VoidZero の公式プロダクトではありません。
-      - ubugeeei が非公式の提案として ox-content を開発しています。将来 vp doc として採用されることを願っています。
+      - ubugeeei が非公式の提案として ox-content を開発しています。
       - 現在のブランディングとビジュアルは非公式のファンワークです。権利者から要請があれば改訂または取り下げます。
   image:
     src: oxcontent-dark.svg

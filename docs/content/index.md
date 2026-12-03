@@ -9,7 +9,7 @@ hero:
     title: Unofficial project notice
     body:
       - This project is not an official VoidZero product.
-      - ubugeeei is building ox-content as an unofficial proposal, hoping it could someday be adopted as vp doc.
+      - ubugeeei is building ox-content as an unofficial proposal.
       - The current branding and visual references are unofficial fan work and will be revised or taken down if VoidZero or the relevant rights holders ask.
   image:
     src: oxcontent-dark.svg
