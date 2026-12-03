@@ -100,6 +100,48 @@ body .mobile-footer {
   border-top: 0;
 }
 
+/* Search: one floating tile, no rules between its rows, no ring in the field. */
+.search-modal {
+  border: 0;
+  border-radius: var(--docs-radius);
+  background: var(--docs-tile);
+  box-shadow:
+    var(--docs-tile-edge),
+    0 32px 80px -24px rgb(0 0 0 / 0.55);
+}
+.search-modal .search-header,
+.search-modal .search-filters,
+.search-modal .search-footer {
+  border: 0;
+  background: transparent;
+}
+.search-modal .search-input:focus,
+.search-modal .search-input:focus-visible {
+  outline: none;
+}
+.search-modal .search-close,
+.search-modal .search-footer kbd,
+.search-modal .search-filter-select {
+  border: 0;
+  border-radius: 6px;
+  background: var(--octc-color-bg);
+}
+.search-modal .search-filter-select:focus {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--docs-hairline);
+}
+.search-modal .search-result {
+  border-radius: var(--docs-radius-sm);
+}
+.search-modal .search-result:hover,
+.search-modal .search-result.selected {
+  background: var(--docs-tile-hover);
+}
+.search-modal .search-result-scope {
+  background: var(--octc-color-bg);
+  color: var(--octc-color-text-muted);
+}
+
 /* ---------- Prose ---------- */
 
 .content h2 {
