@@ -328,10 +328,15 @@ a:hover {
   margin-inline-start: 0.4rem;
   margin-bottom: 0.15em;
 }
-.ox-header-select > button:hover,
 .ox-header-select > button[aria-expanded="true"] {
   background: color-mix(in srgb, var(--octc-color-bg-alt) 82%, var(--octc-color-primary) 12%);
   color: var(--octc-color-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ox-header-select > button:hover {
+    background: color-mix(in srgb, var(--octc-color-bg-alt) 82%, var(--octc-color-primary) 12%);
+    color: var(--octc-color-text);
+  }
 }
 .ox-header-select-menu {
   display: none;
@@ -1977,15 +1982,21 @@ a:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
+    gap: 0.125rem;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.5rem;
+    padding: 0.25rem 0.5rem;
     border-radius: 4px;
     color: var(--octc-color-text-muted);
     text-decoration: none;
     min-width: 48px;
+    height: var(--octc-touch-target);
+    min-height: var(--octc-touch-target);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-footer-btn:focus-visible {
+    outline-offset: -2px;
   }
   .mobile-footer-btn svg {
     width: 22px;
@@ -2004,14 +2015,14 @@ a:hover {
     min-height: var(--octc-touch-target);
   }
   .ox-mobile-locale-switcher {
-    flex: 0 1 33%;
+    flex: 1 1 0;
     min-width: 0;
   }
   .ox-mobile-locale-switcher > button {
     width: 100%;
     min-height: var(--octc-touch-target);
-    padding: 0.5rem;
-    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    gap: 0.125rem;
     font-size: inherit;
   }
   .ox-mobile-locale-switcher > button::after {
@@ -2042,6 +2053,7 @@ a:hover {
   }
   .mobile-footer-label {
     font-size: 0.625rem;
+    line-height: 1.2;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -2351,7 +2363,7 @@ a:hover {
   }
 }
 
-@media (any-hover: hover) and (any-pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
   .mobile-footer-btn:hover {
     background: color-mix(in srgb, var(--octc-color-bg-alt) 82%, var(--octc-color-primary) 12%);
     color: var(--octc-color-text);
@@ -2360,7 +2372,7 @@ a:hover {
 }
 
 @media (any-hover: none) and (any-pointer: coarse) {
-  .mobile-footer-btn:focus {
+  .mobile-footer-btn:focus:not(:focus-visible) {
     outline: none;
   }
 }
@@ -2651,17 +2663,7 @@ a:hover {
 
 
 
-    <nav class="mobile-preferences" aria-label="Appearance and social links">
-      <button class="mobile-footer-btn" aria-label="Theme" data-mobile-theme>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <span class="mobile-footer-label">Theme</span>
-      </button>
-    </nav>
+
     </main>
 
   </div>
@@ -2677,6 +2679,15 @@ a:hover {
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
       </svg>
       <span class="mobile-footer-label">Search</span>
+    </button>
+    <button class="mobile-footer-btn" aria-label="Theme" data-mobile-theme>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <span class="mobile-footer-label">Theme</span>
     </button>
 
   </footer>
