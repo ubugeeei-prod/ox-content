@@ -111,6 +111,7 @@ test.describe("phone docs", () => {
         await page.emulateMedia({ colorScheme });
         await page.goto(`${origin}/guide/`);
         const footer = page.locator(".mobile-footer");
+        await expect(page.locator(".mobile-preferences")).toHaveCount(0);
         const controls = footer.locator("button");
         await expect(controls).toHaveCount(4);
         const bar = (await footer.boundingBox())!;

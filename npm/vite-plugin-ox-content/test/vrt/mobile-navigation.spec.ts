@@ -70,6 +70,10 @@ for (const width of [320, 390, 768]) {
       await expect(bar.getByRole("button", { name: "Search", exact: true })).toBeVisible();
       await expect(bar.locator("[data-mobile-theme]")).toBeVisible();
       await expect(bar.locator("a[target='_blank']")).toHaveCount(0);
+      await expect(page.locator(".mobile-preferences a[aria-label='GitHub']")).toHaveAttribute(
+        "href",
+        "https://github.com/ox-content",
+      );
       const language = bar.getByRole("button", { name: "Change language" });
       await expect(language).toContainText("English");
       await language.click();
