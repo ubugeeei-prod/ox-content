@@ -150,6 +150,10 @@ test.describe("phone docs", () => {
           /^rgb\(/,
         );
         await expect(sidebar).toHaveCSS("padding-top", "8px");
+        await testInfo.attach(`docs-menu-${width}-${colorScheme}`, {
+          body: await page.screenshot({ path: testInfo.outputPath("menu.png") }),
+          contentType: "image/png",
+        });
         await page.keyboard.press("Escape");
 
         await expect(page.locator(".ox-copy")).toBeHidden();
@@ -176,7 +180,7 @@ test.describe("phone docs", () => {
             .evaluate((el) => getComputedStyle(el, "::after").content),
         ).toBe("none");
         await testInfo.attach(`docs-phone-${width}-${colorScheme}`, {
-          body: await page.screenshot(),
+          body: await page.screenshot({ path: testInfo.outputPath("landing.png") }),
           contentType: "image/png",
         });
       });

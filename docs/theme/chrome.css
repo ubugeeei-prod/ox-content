@@ -104,8 +104,7 @@ body .mobile-footer {
 }
 
 /* Links are identified by their text and underline, without decorative arrows. */
-.ox-external-icon,
-.feature-link {
+.ox-external-icon {
   display: none;
 }
 
