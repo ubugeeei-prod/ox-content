@@ -57,7 +57,7 @@ APT::Update::Error-Mode "any";
   );
   if (probe.error) throw probe.error;
   const output = `${probe.stdout}\n${probe.stderr}`;
-  const missing = /Missing system dependencies \(\d+\):\n((?:  [a-z0-9][a-z0-9+.:\-]*\n?)+)/.exec(
+  const missing = /Missing system dependencies \(\d+\):\n((?:  [a-z0-9][a-z0-9+.:-]*\n?)+)/.exec(
     output,
   );
   if (probe.status !== 0 && !missing) throw new Error(output);
@@ -69,8 +69,9 @@ APT::Update::Error-Mode "any";
   for (const archive of readdirSync(downloads).filter((name) => name.endsWith(".deb"))) {
     run("dpkg-deb", ["--extract", join(downloads, archive), libraries]);
   }
-  const searchPaths = [join(libraries, "usr/lib"), join(libraries, "lib")];
-  for (const base of [...searchPaths]) {
+  const searchPaths: string[] = [];
+  for (const base of [join(libraries, "usr/lib"), join(libraries, "lib")]) {
+    searchPaths.push(base);
     try {
       for (const entry of readdirSync(base)) {
         if (entry.endsWith("-linux-gnu")) searchPaths.unshift(join(base, entry));
