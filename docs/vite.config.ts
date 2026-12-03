@@ -120,7 +120,7 @@ export default defineConfig(() => {
                 <meta name="theme-color" content="${docsThemeColor.dark}" media="(prefers-color-scheme: dark)">
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
                 <script type="module" src="${base}ox-code-play.js"></script>
               `,
             },

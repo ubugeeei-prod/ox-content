@@ -1,18 +1,18 @@
 /*
  * Ox Content docs skin — typography.
  *
- * Geist for text and display, Geist Mono for code (both variable, loaded from
- * Google Fonts in vite.config.ts). Japanese falls through to the platform's
- * own gothic so no CJK webfont has to be downloaded.
+ * Inter for text and display (variable, with the optical-size axis so headings
+ * tighten on their own), JetBrains Mono for code, both loaded from Google Fonts
+ * in vite.config.ts. Japanese falls through to the platform's own gothic so no
+ * CJK webfont has to be downloaded.
  */
 
 :root {
   --octc-font-sans:
-    "Geist", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable",
+    "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable",
     system-ui, sans-serif;
   --octc-font-mono:
-    "Geist Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono CJK JP",
-    monospace;
+    "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
 }
 
 html {
@@ -27,7 +27,7 @@ html {
 body {
   font-size: 0.96875rem;
   line-height: 1.75;
-  letter-spacing: 0.004em;
+  letter-spacing: 0;
 }
 
 :lang(ja) body,
