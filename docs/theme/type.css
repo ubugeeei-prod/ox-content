@@ -151,3 +151,18 @@ body:lang(ja) {
   font-size: 0.875rem;
   line-height: 1.6;
 }
+
+/* Japanese display: break at phrase boundaries and drop the Latin tightening,
+   which crowds kana. */
+:lang(ja) :is(.hero-text, .hero-tagline, .content h1, .content h2, .feature-title) {
+  word-break: auto-phrase;
+}
+:lang(ja) .hero-text {
+  max-width: 11em;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+:lang(ja) :is(.content h1, .content h2, .content h3) {
+  letter-spacing: 0.01em;
+}

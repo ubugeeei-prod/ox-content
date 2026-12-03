@@ -3,8 +3,8 @@ layout: entry
 title: Ox Content
 description: Rust-powered document generator and high-performance Markdown toolkit for JavaScript, with framework-agnostic pipelines, OG image support, and zero-JavaScript-first MPA output.
 hero:
-  text: High-performance Markdown toolkit
-  tagline: A framework-agnostic document generator and high-performance Markdown toolkit for the Vite era, with OG images, theming, search, Rust speed, and zero-JavaScript-first MPA output.
+  text: All-in-one Markdown toolchain
+  tagline: Fastest, tiniest, framework-agnostic, powerful, customizable.
   notice:
     title: Unofficial project notice
     body:

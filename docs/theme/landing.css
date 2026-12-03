@@ -71,14 +71,6 @@
   line-height: 0.98;
   letter-spacing: -0.028em;
   color: var(--octc-color-text);
-  background: linear-gradient(
-    180deg,
-    var(--octc-color-text) 30%,
-    color-mix(in srgb, var(--octc-color-text) 55%, var(--octc-color-bg))
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .hero-tagline {

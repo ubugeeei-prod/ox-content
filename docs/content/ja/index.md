@@ -3,8 +3,8 @@ layout: entry
 title: Ox Content
 description: JavaScript 向けの Rust 製ドキュメント生成器と、高速な Markdown ツールキット。フレームワーク非依存のパイプライン、OG 画像、ゼロ JS 優先の MPA 出力。
 hero:
-  text: 高速な Markdown ツールキット
-  tagline: Vite 時代のフレームワーク非依存ドキュメント生成器。OG 画像、テーマ、検索、Rust の速度、ゼロ JS 優先の MPA 出力を備えます。
+  text: オールインワン Markdown ツールチェーン
+  tagline: 最速、最小、フレームワーク非依存。パワフルで、自在にカスタマイズできる。
   notice:
     title: 非公式プロジェクトです
     body:
