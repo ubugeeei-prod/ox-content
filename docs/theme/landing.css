@@ -125,11 +125,27 @@ body.entry-page .layout {
   border: 0;
 }
 .hero-action-alt {
-  background: var(--docs-tile);
-  box-shadow: var(--docs-tile-edge);
+  background: none;
+  box-shadow: none;
+  color: var(--octc-color-text-muted);
 }
 .hero-action-alt:hover {
-  background: var(--docs-tile-hover);
+  background: none;
+  color: var(--octc-color-text);
+}
+.hero-action-alt {
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.hero-action-alt::after {
+  content: "↗";
+  display: inline-block;
+  font-size: 0.9em;
+  opacity: 0.6;
+  transition: transform var(--octc-motion-base) var(--octc-motion-ease);
+}
+.hero-action-alt:hover::after {
+  transform: translate(2px, -2px);
 }
 
 .hero-notice {
@@ -138,12 +154,12 @@ body.entry-page .layout {
   width: auto;
   max-width: none;
   margin: 0;
-  padding: 0.8rem 0.95rem 0.85rem;
+  padding: 0;
   border: 0;
-  border-radius: var(--docs-radius-sm);
-  background: var(--docs-tile);
+  border-radius: 0;
+  background: none;
   background-image: none;
-  box-shadow: var(--docs-tile-edge);
+  box-shadow: none;
 }
 .hero .hero-notice-title {
   color: var(--octc-color-text-muted);
@@ -157,14 +173,14 @@ body.entry-page .layout {
   color: color-mix(in srgb, var(--octc-color-text-muted) 85%, transparent);
 }
 
-/* Features: a 4-column bento — wide, narrow, narrow / narrow, narrow, wide. */
+/* Features: no fills and no rules — a 3-column grid held together by spacing. */
 .features {
   max-width: var(--docs-entry-width);
-  padding: 1rem var(--docs-entry-gutter) 5rem;
+  padding: 3rem var(--docs-entry-gutter) 6rem;
 }
 .features-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.25rem 3rem;
   max-width: none;
   border-top: 0;
 }
@@ -172,34 +188,27 @@ body.entry-page .layout {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2.5rem;
-  min-height: 13.5rem;
-  padding: 1.5rem;
+  gap: 1.1rem;
+  min-height: 0;
+  padding: 0;
   border: 0;
-  border-radius: var(--docs-radius);
-  background: var(--docs-tile);
-  box-shadow: var(--docs-tile-edge);
-  transition: background-color var(--octc-motion-base) var(--octc-motion-ease);
-}
-.feature-card:nth-child(1),
-.feature-card:nth-child(6) {
-  grid-column: span 2;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 .feature-card:hover {
-  background: var(--docs-tile-hover);
-}
-.feature-card .feature-body {
-  margin-top: auto;
+  background: none;
 }
 .feature-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--docs-radius-sm);
-  background: color-mix(in srgb, var(--octc-color-text) 7%, transparent);
+  width: auto;
+  height: auto;
+  justify-content: flex-start;
+  border-radius: 0;
+  background: none;
 }
 .feature-icon .iconify-icon {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   background-color: var(--octc-color-text);
 }
 .feature-title {
@@ -213,8 +222,8 @@ body.entry-page .layout {
 .feature-link {
   display: block;
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
+  top: 0;
+  right: 0;
   color: var(--octc-color-text-muted);
   opacity: 0;
   transform: translateX(-4px);
@@ -252,10 +261,6 @@ body.entry-page .layout {
   .features-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .feature-card:nth-child(1),
-  .feature-card:nth-child(6) {
-    grid-column: auto;
-  }
 }
 
 @media (max-width: 768px) {
@@ -274,16 +279,17 @@ body.entry-page .layout {
   .hero-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .hero-action-alt {
+    padding-inline: 0.5rem;
+  }
   .features {
     padding: 0.5rem var(--docs-entry-gutter) 3rem;
   }
   .features-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .feature-card {
-    min-height: 0;
-    gap: 1.25rem;
-    padding: 1.25rem;
+  .features-grid {
+    gap: 2.5rem;
   }
   .entry-content {
     padding: 0 var(--docs-entry-gutter) 2.25rem;
