@@ -2,6 +2,34 @@
 
 /* ---------- Landing page ---------- */
 
+/* The first view is the hero alone. The header overlays the page and slides in,
+   scrubbed by scroll, once the hero is half gone; browsers without scroll-driven
+   animations simply keep it visible. */
+body.entry-page .layout {
+  padding-top: 0;
+}
+@supports (animation-timeline: scroll()) {
+  body.entry-page .header {
+    animation: docs-header-reveal linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 45vh calc(45vh + 96px);
+  }
+}
+@keyframes docs-header-reveal {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-100%);
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 1px 0 var(--docs-hairline);
+  }
+}
+
 .entry-page .main {
   --docs-entry-width: 1180px;
   --docs-entry-gutter: clamp(1rem, 4vw, 2.5rem);
