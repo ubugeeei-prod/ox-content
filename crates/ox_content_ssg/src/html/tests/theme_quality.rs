@@ -42,6 +42,12 @@ fn default_theme_focus_and_reduced_motion_are_tokenized() {
         "keyboard focus must share one tokenized ring"
     );
     assert!(
+        SSG_CSS.contains(
+            ".search-modal .search-input:focus,\n.search-modal .search-input:focus-visible {\n  outline: none;\n}"
+        ),
+        "the search field must not draw the focus ring inside the search modal"
+    );
+    assert!(
         SSG_CSS.contains("@media (prefers-reduced-motion: no-preference)")
             && SSG_CSS.contains("scroll-behavior: smooth;"),
         "smooth scrolling must opt in only when motion is allowed"
