@@ -7,7 +7,11 @@ import { prepareDocsDeployment } from "./prepare-docs-deployment.ts";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export async function buildDocsForCloudflare(): Promise<void> {
-  run("vp", ["run", "build"]);
+  // The release NAPI build provides the native code used by the site. Building
+  // every debug CLI first duplicates compilation inside Workers Builds' limit.
+  for (const task of ["build:napi", "build:npm", "build:docs", "build:playground", "doc:cargo"]) {
+    run("vp", ["run", "--ignore-depends-on", task]);
+  }
   prepareDocsDeployment(root);
   await prepareCloudflareBuildOutput(root);
 }

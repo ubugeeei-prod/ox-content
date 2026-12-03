@@ -31,7 +31,8 @@ vp run deploy#docs
 ```
 
 The task builds Rust, local npm packages (including Code Play), docs, the
-playground, and Rust API documentation with `vp run build`. It assembles their
+playground, and Rust API documentation. The release NAPI build supplies the
+native renderer without first compiling unrelated debug binaries. It assembles their
 output into `dist/`, then uses Cloudflare's `@cloudflare/build-output-utils`
 to write native Build Output under `tools/deploy/.cloudflare/output/v0/`.
 It runs `cf deploy --prebuilt --mode production` against that output.
@@ -105,7 +106,11 @@ settings rather than secrets:
 | `SKIP_DEPENDENCY_INSTALL` | `1`      |
 
 The build script installs the repository's Rust toolchain, the frozen pnpm
-dependencies, and the browsers needed to render documentation. It runs
+dependencies, and the browsers needed to render documentation. On Linux, it
+downloads Chromium's missing runtime libraries from the image's signed apt
+repositories and extracts them into a temporary directory without root or sudo.
+It checks both Playwright screenshots and Mermaid SVG rendering before compiling
+Rust, so a missing browser dependency fails the build before publication. It runs
 `vp run deploy#docs:build` to assemble the same Build Output validated in CI.
 The separate deploy command uses the pinned `cf` CLI without rebuilding.
 
