@@ -28,12 +28,12 @@
 .hero-image {
   grid-area: image;
   justify-self: start;
-  margin: 0 0 2.25rem;
+  margin: 0 0 2.75rem;
   max-width: none;
 }
 .hero-image img {
   width: auto;
-  height: 34px;
+  height: clamp(60px, 7.6vw, 108px);
   margin: 0;
 }
 /* entry.css gives `.hero-image img` display:block, which outranks the
@@ -243,7 +243,7 @@
     margin: 0 0 1.5rem;
   }
   .hero-image img {
-    height: 26px;
+    height: clamp(48px, 15vw, 64px);
   }
   .hero-text {
     font-size: clamp(2rem, 9vw, 3rem);

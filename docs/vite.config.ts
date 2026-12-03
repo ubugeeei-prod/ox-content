@@ -120,7 +120,7 @@ export default defineConfig(() => {
                 <meta name="theme-color" content="${docsThemeColor.dark}" media="(prefers-color-scheme: dark)">
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
                 <script type="module" src="${base}ox-code-play.js"></script>
               `,
             },
@@ -266,6 +266,8 @@ export default defineConfig(() => {
               }
               ${readFileSync(new URL("./theme/chrome.css", import.meta.url), "utf8")}
               ${readFileSync(new URL("./theme/landing.css", import.meta.url), "utf8")}
+              ${readFileSync(new URL("./theme/type.css", import.meta.url), "utf8")}
+              ${readFileSync(new URL("./theme/motion.css", import.meta.url), "utf8")}
             `,
           }),
         },

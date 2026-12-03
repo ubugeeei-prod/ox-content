@@ -1,0 +1,153 @@
+/*
+ * Ox Content docs skin — typography.
+ *
+ * Geist for text and display, Geist Mono for code (both variable, loaded from
+ * Google Fonts in vite.config.ts). Japanese falls through to the platform's
+ * own gothic so no CJK webfont has to be downloaded.
+ */
+
+:root {
+  --octc-font-sans:
+    "Geist", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable",
+    system-ui, sans-serif;
+  --octc-font-mono:
+    "Geist Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono CJK JP",
+    monospace;
+}
+
+html {
+  font-size: 16px;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-size: 0.96875rem;
+  line-height: 1.75;
+  letter-spacing: -0.006em;
+}
+
+:lang(ja) body,
+body:lang(ja) {
+  letter-spacing: 0.01em;
+  line-height: 1.85;
+  line-break: strict;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--octc-color-text) 18%, transparent);
+  color: inherit;
+}
+
+/* ---------- Headings: tight display rhythm ---------- */
+
+.content :is(h1, h2, h3, h4) {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.content h1 {
+  font-size: clamp(2.1rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.25rem;
+}
+.content h2 {
+  margin-top: 3.25rem;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.content h3 {
+  margin-top: 2.25rem;
+  font-size: 1.175rem;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+}
+.content h4 {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+.content > h1 + p {
+  color: var(--octc-color-text-muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.content p,
+.content li {
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+.content strong {
+  font-weight: 600;
+}
+
+/* ---------- Code ---------- */
+
+.content :is(code, pre, kbd, samp) {
+  font-variant-ligatures: none;
+}
+.content :not(pre) > code {
+  font-size: 0.86em;
+  padding: 0.14em 0.4em;
+}
+.content pre,
+.content pre code {
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+
+/* ---------- Numbers and small caps ---------- */
+
+.content table,
+.pager,
+.last-updated {
+  font-variant-numeric: tabular-nums;
+}
+.content th,
+.toc-title,
+.nav-title,
+.hero-notice-title {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.toc-title,
+.nav-title,
+.hero-notice-title {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}
+
+/* ---------- Chrome text ---------- */
+
+.nav-link {
+  font-size: 0.875rem;
+  letter-spacing: -0.005em;
+}
+.nav-link.active {
+  font-weight: 500;
+}
+.toc-link {
+  font-size: 0.8125rem;
+}
+
+/* ---------- Landing display type ---------- */
+
+.hero-text {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+.hero-tagline {
+  letter-spacing: -0.01em;
+  color: var(--octc-color-text-muted);
+}
+.feature-title {
+  letter-spacing: -0.02em;
+}
+.feature-details {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}

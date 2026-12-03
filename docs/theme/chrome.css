@@ -14,9 +14,42 @@
   --docs-tile-hover: color-mix(in srgb, var(--octc-color-bg-alt) 86%, var(--octc-color-text) 4%);
   --docs-tile-edge: inset 0 1px 0 color-mix(in srgb, var(--octc-color-text) 5%, transparent);
   --docs-hairline: color-mix(in srgb, var(--octc-color-text) 9%, transparent);
+  /* On wide screens the whole chrome (header, sidebar, toc) lives in a centred
+     frame instead of pinning the menus to the far edges of the display. */
+  --docs-frame: 1600px;
+  --docs-gutter: max(0px, calc((100vw - var(--docs-frame)) / 2));
+}
+:root:has(body.entry-page) {
+  --docs-frame: 1180px;
 }
 
 /* ---------- Chrome ---------- */
+
+@media (min-width: 769px) {
+  .header {
+    padding-inline: calc(1.5rem + var(--docs-gutter));
+  }
+  .sidebar {
+    left: var(--docs-gutter);
+  }
+  .main {
+    margin-left: calc(var(--octc-sidebar-width) + var(--docs-gutter));
+    padding-right: calc(2rem + var(--docs-gutter));
+  }
+  .toc {
+    right: var(--docs-gutter);
+  }
+  .entry-page .main,
+  .ox-no-sidebar .main {
+    margin-left: 0;
+    padding-right: 2rem;
+  }
+}
+@media (min-width: 1480px) {
+  .main--with-toc {
+    padding-right: calc(var(--octc-toc-width) + var(--octc-toc-gap) + var(--docs-gutter));
+  }
+}
 
 .header {
   background: color-mix(in srgb, var(--octc-color-bg) 78%, transparent);
@@ -41,8 +74,10 @@
 }
 
 .sidebar {
-  background: var(--octc-color-bg);
-  border-right: 0;
+  /* Transparent so the page grain runs through it; the framework's dark-mode
+     sidebar tint sits behind (0,3,0) selectors, hence the !important. */
+  background: transparent !important;
+  border-right: 0 !important;
 }
 .nav-list--nested {
   border-inline-start: 0;
