@@ -69,7 +69,7 @@
   hyphens: manual;
   font-weight: 700;
   line-height: 0.98;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.028em;
   color: var(--octc-color-text);
   background: linear-gradient(
     180deg,
@@ -182,7 +182,7 @@
 .feature-title {
   font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.004em;
 }
 .feature-card:hover .feature-title {
   color: var(--octc-color-text);

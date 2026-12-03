@@ -10,6 +10,7 @@
 :root {
   --docs-radius: 14px;
   --docs-radius-sm: 10px;
+  --docs-radius-code: 8px;
   --docs-tile: var(--octc-color-bg-alt);
   --docs-tile-hover: color-mix(in srgb, var(--octc-color-bg-alt) 86%, var(--octc-color-text) 4%);
   --docs-tile-edge: inset 0 1px 0 color-mix(in srgb, var(--octc-color-text) 5%, transparent);
@@ -118,13 +119,13 @@ body .mobile-footer {
 
 .content code {
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--docs-tile);
 }
 
 .content pre {
   border: 0;
-  border-radius: var(--docs-radius);
+  border-radius: var(--docs-radius-code);
   box-shadow: var(--docs-tile-edge);
 }
 

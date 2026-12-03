@@ -27,13 +27,13 @@ html {
 body {
   font-size: 0.96875rem;
   line-height: 1.75;
-  letter-spacing: -0.006em;
+  letter-spacing: 0.004em;
 }
 
 :lang(ja) body,
 body:lang(ja) {
-  letter-spacing: 0.01em;
-  line-height: 1.85;
+  letter-spacing: 0.04em;
+  line-height: 1.9;
   line-break: strict;
 }
 
@@ -51,24 +51,24 @@ body:lang(ja) {
 .content h1 {
   font-size: clamp(2.1rem, 3.4vw, 2.6rem);
   line-height: 1.1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   margin-bottom: 1.25rem;
 }
 .content h2 {
   margin-top: 3.25rem;
   font-size: 1.55rem;
   line-height: 1.25;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
 }
 .content h3 {
   margin-top: 2.25rem;
   font-size: 1.175rem;
   line-height: 1.35;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.006em;
 }
 .content h4 {
   font-size: 1rem;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .content > h1 + p {
   color: var(--octc-color-text-muted);
@@ -124,7 +124,7 @@ body:lang(ja) {
 
 .nav-link {
   font-size: 0.875rem;
-  letter-spacing: -0.005em;
+  letter-spacing: 0.005em;
 }
 .nav-link.active {
   font-weight: 500;
@@ -137,15 +137,15 @@ body:lang(ja) {
 
 .hero-text {
   font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.96;
+  letter-spacing: -0.028em;
+  line-height: 1;
 }
 .hero-tagline {
-  letter-spacing: -0.01em;
+  letter-spacing: 0.004em;
   color: var(--octc-color-text-muted);
 }
 .feature-title {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.004em;
 }
 .feature-details {
   font-size: 0.875rem;

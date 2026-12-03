@@ -262,7 +262,7 @@ export default defineConfig(() => {
             css: `
               .content h1,
               .hero-name {
-                letter-spacing: -0.04em;
+                letter-spacing: -0.02em;
               }
               ${docsSkinCss}
             `,
