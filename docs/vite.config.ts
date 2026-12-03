@@ -42,8 +42,9 @@ export default defineConfig(() => {
         outDir: "dist/docs",
         base,
         semanticFootnotes: true,
-        // Enable per-page OG image generation (Chromium-based)
+        // Per-page OG images (Chromium), drawn by the docs' own card.
         ogImage: true,
+        ogImageOptions: { template: "./theme/og.ts" },
 
         // Crawl manifests and collection feeds. siteUrl is set above, so
         // these files are safe to write for the deployed docs site.
