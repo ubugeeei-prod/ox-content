@@ -1,0 +1,268 @@
+/* Ox Content docs skin — landing page (bento hero + feature tiles). Tokens live in chrome.css. */
+
+/* ---------- Landing page ---------- */
+
+.entry-page .main {
+  --docs-entry-width: 1180px;
+  --docs-entry-gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+.hero {
+  min-height: 0;
+  max-width: var(--docs-entry-width);
+  margin: 0 auto;
+  padding: clamp(4.5rem, 11vh, 8rem) var(--docs-entry-gutter) 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  grid-template-areas:
+    "image  ."
+    "content notice";
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: end;
+  text-align: left;
+  overflow: visible;
+  background: none;
+  border: 0;
+}
+
+.hero-image {
+  grid-area: image;
+  justify-self: start;
+  margin: 0 0 2.25rem;
+  max-width: none;
+}
+.hero-image img {
+  width: auto;
+  height: 34px;
+  margin: 0;
+}
+/* entry.css gives `.hero-image img` display:block, which outranks the
+   `.theme-asset--*` toggles and leaves the other theme's wordmark visible. */
+.hero-image img.theme-asset--dark,
+[data-theme="dark"] .hero-image img.theme-asset--light {
+  display: none;
+}
+[data-theme="dark"] .hero-image img.theme-asset--dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--dark {
+    display: block;
+  }
+}
+
+.hero-content {
+  grid-area: content;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-text {
+  margin: 0 0 1.5rem;
+  max-width: 13em;
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+  text-wrap: balance;
+  hyphens: manual;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  color: var(--octc-color-text);
+  background: linear-gradient(
+    180deg,
+    var(--octc-color-text) 30%,
+    color-mix(in srgb, var(--octc-color-text) 55%, var(--octc-color-bg))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-tagline {
+  max-width: 38rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.hero-actions {
+  justify-content: flex-start;
+  gap: 0.625rem;
+  margin-top: 2.25rem;
+}
+.hero-action {
+  min-width: 0;
+  padding: 0.8rem 1.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--docs-radius-sm);
+}
+.hero-action-brand:hover {
+  border: 0;
+}
+.hero-action-alt {
+  background: var(--docs-tile);
+  box-shadow: var(--docs-tile-edge);
+}
+.hero-action-alt:hover {
+  background: var(--docs-tile-hover);
+}
+
+.hero-notice {
+  grid-area: notice;
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 1.25rem 1.35rem;
+  border: 0;
+  border-radius: var(--docs-radius);
+  background: var(--docs-tile);
+  background-image: none;
+  box-shadow: var(--docs-tile-edge);
+}
+.hero-notice-title {
+  color: var(--octc-color-text-muted);
+  font-size: 0.6875rem;
+}
+.hero-notice-body {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* Features: a 4-column bento — wide, narrow, narrow / narrow, narrow, wide. */
+.features {
+  max-width: var(--docs-entry-width);
+  padding: 1rem var(--docs-entry-gutter) 5rem;
+}
+.features-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: none;
+  border-top: 0;
+}
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5rem;
+  min-height: 13.5rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--docs-radius);
+  background: var(--docs-tile);
+  box-shadow: var(--docs-tile-edge);
+  transition: background-color var(--octc-motion-base) var(--octc-motion-ease);
+}
+.feature-card:nth-child(1),
+.feature-card:nth-child(6) {
+  grid-column: span 2;
+}
+.feature-card:hover {
+  background: var(--docs-tile-hover);
+}
+.feature-card .feature-body {
+  margin-top: auto;
+}
+.feature-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--docs-radius-sm);
+  background: color-mix(in srgb, var(--octc-color-text) 7%, transparent);
+}
+.feature-icon .iconify-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  background-color: var(--octc-color-text);
+}
+.feature-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.feature-card:hover .feature-title {
+  color: var(--octc-color-text);
+}
+.feature-link {
+  display: block;
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  color: var(--octc-color-text-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--octc-motion-base) var(--octc-motion-ease),
+    transform var(--octc-motion-base) var(--octc-motion-ease);
+}
+.feature-card:hover .feature-link {
+  color: var(--octc-color-text);
+  opacity: 1;
+  transform: none;
+}
+
+.entry-content {
+  max-width: var(--docs-entry-width);
+  padding: 0 var(--docs-entry-gutter) 4.5rem;
+}
+.entry-content .content {
+  max-width: 46rem;
+  margin: 0;
+  padding-inline: 0;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "image"
+      "content"
+      "notice";
+  }
+  .hero-notice {
+    margin-top: 2.5rem;
+  }
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .feature-card:nth-child(1),
+  .feature-card:nth-child(6) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 2.5rem var(--docs-entry-gutter) 1.5rem;
+  }
+  .hero-image {
+    margin: 0 0 1.5rem;
+  }
+  .hero-image img {
+    height: 26px;
+  }
+  .hero-text {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+  .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .features {
+    padding: 0.5rem var(--docs-entry-gutter) 3rem;
+  }
+  .features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feature-card {
+    min-height: 0;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  .entry-content {
+    padding: 0 var(--docs-entry-gutter) 2.25rem;
+  }
+}

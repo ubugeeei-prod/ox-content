@@ -1,8 +1,10 @@
 import type { ThemeConfig, ThemeColors, ThemeTokens } from "@ox-content/vite-plugin";
 
 /**
- * Ox Content's own docs palette: neutral off-black / off-white surfaces with a
- * single teal accent, so the page reads as "dark and quiet" instead of navy.
+ * Ox Content's own docs palette: neutral off-black / off-white surfaces and a
+ * monochrome accent (ink on paper, paper on ink), so the logo's blue is the
+ * only hue on the page. Layout-level styling (seamless chrome, tiles, the
+ * landing-page bento) lives in `chrome.css` and `landing.css`.
  *
  * Derivation mirrors `tools/theme-generator/src/color_tokens.rs`, so the docs
  * stay on the same token contract as the published `@ox-content/theme-color-*`
@@ -33,10 +35,10 @@ const light: Seed = {
   bgAlt: "#f6f6f7",
   text: "#18181b",
   muted: "#5f5f67",
-  border: "#e4e4e7",
-  primary: "#0f766e",
-  primaryHover: "#115e59",
-  primaryInk: "#0f766e",
+  border: "#ececee",
+  primary: "#18181b",
+  primaryHover: "#3f3f46",
+  primaryInk: "#18181b",
   codeBg: "#111113",
   codeText: "#e8e8eb",
   red: "#c8323f",
@@ -49,13 +51,13 @@ const light: Seed = {
 
 const dark: Seed = {
   bg: "#09090b",
-  bgAlt: "#111113",
+  bgAlt: "#131316",
   text: "#ececef",
   muted: "#8e8e96",
-  border: "#232327",
-  primary: "#2dd4bf",
-  primaryHover: "#5eead4",
-  primaryInk: "#2dd4bf",
+  border: "#1c1c1f",
+  primary: "#fafafa",
+  primaryHover: "#d4d4d8",
+  primaryInk: "#fafafa",
   codeBg: "#0e0e10",
   codeText: "#e8e8eb",
   red: "#ff7b86",
@@ -95,7 +97,9 @@ function colorsOf(seed: Seed): ThemeColors {
 function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
   const code = dark;
   return {
-    "color-code-line-highlight": mix(seed.primary, 16),
+    // Code blocks are dark in both modes, so line markers tint with the code
+    // text rather than `primary` (which is near-black in light mode).
+    "color-code-line-highlight": mix(seed.codeText, 10),
     "color-code-line-warning": mix(seed.yellow, 18),
     "color-code-line-warning-border": seed.yellow,
     "color-code-line-error": mix(seed.red, 20),
@@ -104,7 +108,7 @@ function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
     "color-code-line-add-border": seed.green,
     "color-code-line-remove": mix(seed.red, 14),
     "color-code-line-remove-border": seed.red,
-    "color-code-line-focus": mix(seed.primary, 16),
+    "color-code-line-focus": mix(seed.codeText, 10),
     "color-code-line-dim": mode === "dark" ? "0.35" : "0.45",
     "color-code-title-bg": mixInto(seed.codeBg, 92, seed.codeText),
     "color-code-title-text": mixInto(seed.codeText, 88, seed.codeBg),
@@ -134,6 +138,11 @@ function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
     "accent-warm-ink": seed.yellow,
     "accent-cool-ink": seed.blue,
     "accent-coral-ink": seed.red,
+    // Callout / container accents: keep them off the blue family.
+    "color-tip": seed.green,
+    "color-info": seed.muted,
+    "color-warning": seed.yellow,
+    "color-danger": seed.red,
     "syntax-foreground": seed.codeText,
     "syntax-background": seed.codeBg,
     "syntax-token-comment": mixInto(seed.codeText, 50, seed.codeBg),

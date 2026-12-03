@@ -1,0 +1,139 @@
+/*
+ * Ox Content docs skin: seamless chrome, tiles instead of rules.
+ *
+ * The page is one continuous surface — the header and sidebar sit on the page
+ * background with no dividing lines — and anything that needs a boundary
+ * (code, callouts, cards, the landing-page bento) is a rounded tile one step
+ * lighter than the page instead of a bordered box.
+ */
+
+:root {
+  --docs-radius: 14px;
+  --docs-radius-sm: 10px;
+  --docs-tile: var(--octc-color-bg-alt);
+  --docs-tile-hover: color-mix(in srgb, var(--octc-color-bg-alt) 86%, var(--octc-color-text) 4%);
+  --docs-tile-edge: inset 0 1px 0 color-mix(in srgb, var(--octc-color-text) 5%, transparent);
+  --docs-hairline: color-mix(in srgb, var(--octc-color-text) 9%, transparent);
+}
+
+/* ---------- Chrome ---------- */
+
+.header {
+  background: color-mix(in srgb, var(--octc-color-bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 0;
+}
+
+.search-button {
+  background: var(--docs-tile);
+  border: 0;
+  border-radius: var(--docs-radius-sm);
+  box-shadow: var(--docs-tile-edge);
+}
+.search-button:hover {
+  background: var(--docs-tile-hover);
+}
+.search-button kbd {
+  border: 0;
+  border-radius: 6px;
+  background: var(--octc-color-bg);
+}
+
+.sidebar {
+  background: var(--octc-color-bg);
+  border-right: 0;
+}
+.nav-list--nested {
+  border-inline-start: 0;
+}
+.nav-link {
+  border-radius: 8px;
+}
+.nav-link.active {
+  background: var(--docs-tile);
+  box-shadow: var(--docs-tile-edge);
+}
+
+.toc {
+  border-left: 0;
+}
+
+body .site-footer,
+body .mobile-footer {
+  border-top: 0;
+}
+
+/* ---------- Prose ---------- */
+
+.content h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.content :is(p, li, td, dd, blockquote, figcaption) a:not([class]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.content :is(p, li, td, dd, blockquote, figcaption) a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+.content code {
+  border: 0;
+  border-radius: 6px;
+  background: var(--docs-tile);
+}
+
+.content pre {
+  border: 0;
+  border-radius: var(--docs-radius);
+  box-shadow: var(--docs-tile-edge);
+}
+
+.content hr {
+  border-top-color: var(--docs-hairline);
+}
+
+/* Tables: row rules only, no frame and no column lines. */
+.content table {
+  border: 0;
+}
+.content th,
+.content td {
+  border-inline-end: 0;
+  border-block-end-color: var(--docs-hairline);
+}
+.content th {
+  background: transparent;
+  color: var(--octc-color-text-muted);
+  font-size: 0.8125rem;
+  border-block-end-color: color-mix(in srgb, var(--octc-color-text) 16%, transparent);
+}
+.content th:first-child,
+.content td:first-child {
+  padding-inline-start: 0;
+}
+
+/* Callouts, containers and cards become tiles; the accent moves to the title. */
+.content blockquote,
+.content blockquote.ox-callout,
+.content .ox-container {
+  border-left: 0;
+  border-radius: var(--docs-radius);
+  background: var(--docs-tile);
+  box-shadow: var(--docs-tile-edge);
+  padding: 1rem 1.15rem;
+}
+.content .ox-card,
+.content .ox-link-card {
+  border: 0;
+  border-radius: var(--docs-radius);
+  background: var(--docs-tile);
+  box-shadow: var(--docs-tile-edge);
+}
+.content .ox-link-card:hover {
+  background: var(--docs-tile-hover);
+}
