@@ -13,7 +13,7 @@
   margin: 0 auto;
   padding: clamp(4.5rem, 11vh, 8rem) var(--docs-entry-gutter) 2.5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 16.5rem);
   grid-template-areas:
     "image  ."
     "content notice";
@@ -110,20 +110,23 @@
   width: auto;
   max-width: none;
   margin: 0;
-  padding: 1.25rem 1.35rem;
+  padding: 0.8rem 0.95rem 0.85rem;
   border: 0;
-  border-radius: var(--docs-radius);
+  border-radius: var(--docs-radius-sm);
   background: var(--docs-tile);
   background-image: none;
   box-shadow: var(--docs-tile-edge);
 }
-.hero-notice-title {
+.hero .hero-notice-title {
   color: var(--octc-color-text-muted);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
 }
-.hero-notice-body {
-  font-size: 0.8125rem;
-  line-height: 1.6;
+.hero .hero-notice-body {
+  margin-top: 0.3rem;
+  font-size: 0.71875rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--octc-color-text-muted) 85%, transparent);
 }
 
 /* Features: a 4-column bento — wide, narrow, narrow / narrow, narrow, wide. */
