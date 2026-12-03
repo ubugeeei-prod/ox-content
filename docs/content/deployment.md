@@ -65,20 +65,34 @@ See [Cloudflare prebuilt deployments](https://developers.cloudflare.com/cf/proje
 
 ## Workers Builds Setup
 
-In the Cloudflare dashboard, create or select the `ox-content-docs` Worker and
-connect `ubugeeei-prod/ox-content` through its Git integration. Install the
-[Cloudflare Workers and Pages GitHub App](https://github.com/apps/cloudflare-workers-and-pages)
-for the organization with access to this repository.
+In the Cloudflare dashboard, select the `ox-content-docs` Worker, then go to
+**Settings > Builds > Connect** and choose GitHub. Complete both GitHub steps:
+
+1. Authorize the Cloudflare Workers & Pages app with your own GitHub user.
+2. Install the app on `ubugeeei-prod`, with access to `ox-content`.
+
+Authorizing your user and installing the app on the organization are separate
+steps. Installing the app directly from GitHub does not finish linking the
+installation to your Cloudflare account. Return to the Cloudflare dashboard,
+select `ubugeeei-prod/ox-content`, and finish **Connect** in the account that owns
+the Worker. See [Cloudflare's GitHub integration guide](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
+
+`cf auth login` authenticates the local CLI; it does not complete this initial
+GitHub connection. If the CLI reports that the project is disconnected from
+your Git account, finish the dashboard connection before configuring builds
+with `cf`.
 
 Use these build settings:
 
 | Setting                                 | Value                                                               |
 | --------------------------------------- | ------------------------------------------------------------------- |
 | Production branch                       | `main`                                                              |
+| Automatic builds                        | Enabled                                                             |
 | Root directory                          | Repository root (`/`)                                               |
 | Build command                           | `bash tools/scripts/build-docs-on-cloudflare.sh`                    |
 | Deploy command                          | `pnpm exec vp run deploy#cf -- deploy --prebuilt --mode production` |
 | Non-production branch builds / previews | Disabled                                                            |
+| Build cache                             | Enabled                                                             |
 | API token                               | Use Cloudflare's automatically generated default                    |
 
 Set these **build variables**, which are ordinary version and installation
