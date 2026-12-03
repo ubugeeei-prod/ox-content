@@ -53,33 +53,6 @@ body.entry-page .layout {
   border: 0;
 }
 
-/* WebGL backdrop (public/hero-shader.js): full-bleed behind the hero, fading
-   out toward the copy and into the bento below. */
-.hero {
-  position: relative;
-  isolation: isolate;
-}
-.hero > :not(.hero-shader) {
-  position: relative;
-  z-index: 1;
-}
-.hero-shader {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: 50%;
-  width: 100vw;
-  height: calc(100% + 10rem);
-  transform: translateX(-50%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.6s var(--docs-ease-out, ease-out);
-  mask-image: radial-gradient(130% 95% at 78% 18%, #000 25%, transparent 72%);
-}
-.hero-shader.is-ready {
-  opacity: 1;
-}
-
 .hero-image {
   grid-area: image;
   justify-self: start;

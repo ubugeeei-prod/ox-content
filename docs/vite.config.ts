@@ -122,7 +122,6 @@ export default defineConfig(() => {
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
                 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
                 <script type="module" src="${base}ox-code-play.js"></script>
-                <script type="module" src="${base}hero-shader.js"></script>
               `,
             },
             footer: {
