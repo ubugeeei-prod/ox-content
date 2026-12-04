@@ -1371,6 +1371,14 @@ a:hover {
   outline: var(--octc-focus-ring);
   outline-offset: var(--octc-focus-offset);
 }
+/* The search field is the modal's only control and already reads as focused
+   (the caret is in it the moment the modal opens), so the global ring would
+   just draw a box inside the box. Scoped under the modal so it outranks theme
+   rules such as `.header-actions :focus-visible` and a bare `:focus-visible`. */
+.search-modal .search-input:focus,
+.search-modal .search-input:focus-visible {
+  outline: none;
+}
 .content table > caption {
   padding: var(--octc-table-cell-pad-block) var(--octc-table-cell-pad-inline);
   border-bottom: 1px solid var(--octc-color-border);
