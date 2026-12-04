@@ -68,7 +68,12 @@ for (const width of [320, 390, 768]) {
       await expect(bar).toBeVisible();
       await expect(bar.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
       await expect(bar.getByRole("button", { name: "Search", exact: true })).toBeVisible();
-      await expect(bar.locator("[data-mobile-theme], a[target='_blank']")).toHaveCount(0);
+      await expect(bar.locator("[data-mobile-theme]")).toBeVisible();
+      await expect(bar.locator("a[target='_blank']")).toHaveCount(0);
+      await expect(page.locator(".mobile-preferences a[aria-label='GitHub']")).toHaveAttribute(
+        "href",
+        "https://github.com/ox-content",
+      );
       const language = bar.getByRole("button", { name: "Change language" });
       await expect(language).toContainText("English");
       await language.click();
@@ -90,8 +95,7 @@ for (const width of [320, 390, 768]) {
       await expect(page).toHaveURL(`${origin}/ja/guide/index.html`);
       await expect(page.locator("h1")).toHaveText("ガイド");
       await expect(language).toContainText("日本語");
-      const theme = page.locator(".mobile-preferences [data-mobile-theme]");
-      await theme.scrollIntoViewIfNeeded();
+      const theme = bar.locator("[data-mobile-theme]");
       const before = await page.evaluate(
         () =>
           document.documentElement.getAttribute("data-theme") ??

@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
-import { oxContent, defineTheme, defaultTheme } from "@ox-content/vite-plugin";
+import { oxContent, defineTheme, defaultTheme, mergeThemes } from "@ox-content/vite-plugin";
 import { codePlay } from "@ox-content/code-play";
 import { docsEmbedProviders } from "./embed-providers.config";
+import { docsPalette, docsThemeColor } from "./theme/palette";
+import { docsSkinCss } from "./theme/skin";
 
 /**
  * Ox Content Documentation Site
@@ -40,8 +42,9 @@ export default defineConfig(() => {
         outDir: "dist/docs",
         base,
         semanticFootnotes: true,
-        // Enable per-page OG image generation (Chromium-based)
+        // Per-page OG images (Chromium), drawn by the docs' own card.
         ogImage: true,
+        ogImageOptions: { template: "./theme/og.ts" },
 
         // Crawl manifests and collection feeds. siteUrl is set above, so
         // these files are safe to write for the deployed docs site.
@@ -94,7 +97,7 @@ export default defineConfig(() => {
           generateOgImage: true,
           ogImage,
           theme: defineTheme({
-            extends: defaultTheme,
+            extends: mergeThemes(defaultTheme, docsPalette),
             toggleTransition: "circle",
             aside: true,
             nav: [
@@ -114,11 +117,11 @@ export default defineConfig(() => {
                 <link rel="icon" href="${base}logo-icon.svg" type="image/svg+xml">
                 <link rel="shortcut icon" href="${base}logo-icon.svg" type="image/svg+xml">
                 <link rel="apple-touch-icon" href="${base}logo-icon.svg">
-                <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-                <meta name="theme-color" content="#060816" media="(prefers-color-scheme: dark)">
+                <meta name="theme-color" content="${docsThemeColor.light}" media="(prefers-color-scheme: light)">
+                <meta name="theme-color" content="${docsThemeColor.dark}" media="(prefers-color-scheme: dark)">
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
                 <script type="module" src="${base}ox-code-play.js"></script>
               `,
             },
@@ -260,8 +263,9 @@ export default defineConfig(() => {
             css: `
               .content h1,
               .hero-name {
-                letter-spacing: -0.04em;
+                letter-spacing: -0.02em;
               }
+              ${docsSkinCss}
             `,
           }),
         },

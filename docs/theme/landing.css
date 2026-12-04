@@ -1,0 +1,286 @@
+/* Ox Content docs skin — landing page (bento hero + feature tiles). Tokens live in chrome.css. */
+
+/* ---------- Landing page ---------- */
+
+/* The first view is the hero alone. The header overlays the page and slides in,
+   scrubbed by scroll, once the hero is half gone; browsers without scroll-driven
+   animations simply keep it visible. */
+body.entry-page .layout {
+  padding-top: 0;
+}
+@supports (animation-timeline: scroll()) {
+  body.entry-page .header {
+    animation: docs-header-reveal linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 45vh calc(45vh + 96px);
+  }
+}
+@keyframes docs-header-reveal {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-100%);
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 1px 0 var(--docs-hairline);
+  }
+}
+
+.entry-page .main {
+  --docs-entry-width: 1180px;
+  --docs-entry-gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+.hero {
+  min-height: 0;
+  max-width: var(--docs-entry-width);
+  margin: 0 auto;
+  padding: clamp(4.5rem, 11vh, 8rem) var(--docs-entry-gutter) 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 16.5rem);
+  grid-template-areas:
+    "image  ."
+    "content notice";
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: end;
+  text-align: left;
+  overflow: visible;
+  background: none;
+  border: 0;
+}
+
+.hero-image {
+  grid-area: image;
+  justify-self: start;
+  margin: 0 0 2.75rem;
+  max-width: none;
+}
+.hero-image img {
+  width: auto;
+  height: clamp(60px, 7.6vw, 108px);
+  margin: 0;
+}
+/* entry.css gives `.hero-image img` display:block, which outranks the
+   `.theme-asset--*` toggles and leaves the other theme's wordmark visible. */
+.hero-image img.theme-asset--dark,
+[data-theme="dark"] .hero-image img.theme-asset--light {
+  display: none;
+}
+[data-theme="dark"] .hero-image img.theme-asset--dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--dark {
+    display: block;
+  }
+}
+
+.hero-content {
+  grid-area: content;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-text {
+  margin: 0 0 1.5rem;
+  max-width: 13em;
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+  text-wrap: balance;
+  hyphens: manual;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  color: var(--octc-color-text);
+}
+
+.hero-tagline {
+  max-width: 38rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.hero-actions {
+  justify-content: flex-start;
+  gap: 0.625rem;
+  margin-top: 2.25rem;
+}
+.hero-action {
+  min-width: 0;
+  padding: 0.8rem 1.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--docs-radius-sm);
+}
+.hero-action-brand:hover {
+  border: 0;
+}
+.hero-action-alt {
+  background: none;
+  box-shadow: none;
+  color: var(--octc-color-text-muted);
+}
+.hero-action-alt:hover {
+  background: none;
+  color: var(--octc-color-text);
+}
+.hero-action-alt {
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.hero-notice {
+  grid-area: notice;
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+}
+.hero .hero-notice-title {
+  color: var(--octc-color-text-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+}
+.hero .hero-notice-body {
+  margin-top: 0.3rem;
+  font-size: 0.71875rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--octc-color-text-muted) 85%, transparent);
+}
+
+/* Features: no fills and no rules — a 3-column grid held together by spacing. */
+.features {
+  max-width: var(--docs-entry-width);
+  padding: 3rem var(--docs-entry-gutter) 6rem;
+}
+.features-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.25rem 3rem;
+  max-width: none;
+  border-top: 0;
+}
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.feature-card:hover {
+  background: none;
+}
+.feature-icon {
+  width: auto;
+  height: auto;
+  justify-content: flex-start;
+  border-radius: 0;
+  background: none;
+}
+.feature-icon .iconify-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  background-color: var(--octc-color-text);
+}
+.feature-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.004em;
+}
+.feature-card:hover .feature-title {
+  color: var(--octc-color-text);
+}
+.feature-link {
+  display: none;
+}
+
+.entry-content {
+  max-width: var(--docs-entry-width);
+  padding: 0 var(--docs-entry-gutter) 4.5rem;
+}
+.entry-content .content {
+  max-width: 46rem;
+  margin: 0;
+  padding-inline: 0;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "image"
+      "content"
+      "notice";
+  }
+  .hero-notice {
+    margin-top: 2.5rem;
+  }
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 2.5rem var(--docs-entry-gutter) 1.5rem;
+  }
+  .hero-image {
+    margin: 0 0 1.5rem;
+  }
+  .hero-image img {
+    height: clamp(48px, 15vw, 64px);
+  }
+  .hero-text {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+  .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-action-alt {
+    padding-inline: 0.5rem;
+  }
+  .features {
+    padding: 0.5rem var(--docs-entry-gutter) 3rem;
+  }
+  .features-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .features-grid {
+    gap: 2.5rem;
+  }
+  .feature-card {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+  }
+  .feature-icon {
+    margin-top: 0.2rem;
+  }
+  .feature-icon .iconify-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .entry-content {
+    padding: 0 var(--docs-entry-gutter) 2.25rem;
+  }
+}

@@ -31,7 +31,8 @@ vp run deploy#docs
 ```
 
 The task builds Rust, local npm packages (including Code Play), docs, the
-playground, and Rust API documentation with `vp run build`. It assembles their
+playground, and Rust API documentation. The release NAPI build supplies the
+native renderer without first compiling unrelated debug binaries. It assembles their
 output into `dist/`, then uses Cloudflare's `@cloudflare/build-output-utils`
 to write native Build Output under `tools/deploy/.cloudflare/output/v0/`.
 It runs `cf deploy --prebuilt --mode production` against that output.
@@ -65,20 +66,34 @@ See [Cloudflare prebuilt deployments](https://developers.cloudflare.com/cf/proje
 
 ## Workers Builds Setup
 
-In the Cloudflare dashboard, create or select the `ox-content-docs` Worker and
-connect `ubugeeei-prod/ox-content` through its Git integration. Install the
-[Cloudflare Workers and Pages GitHub App](https://github.com/apps/cloudflare-workers-and-pages)
-for the organization with access to this repository.
+In the Cloudflare dashboard, select the `ox-content-docs` Worker, then go to
+**Settings > Builds > Connect** and choose GitHub. Complete both GitHub steps:
+
+1. Authorize the Cloudflare Workers & Pages app with your own GitHub user.
+2. Install the app on `ubugeeei-prod`, with access to `ox-content`.
+
+Authorizing your user and installing the app on the organization are separate
+steps. Installing the app directly from GitHub does not finish linking the
+installation to your Cloudflare account. Return to the Cloudflare dashboard,
+select `ubugeeei-prod/ox-content`, and finish **Connect** in the account that owns
+the Worker. See [Cloudflare's GitHub integration guide](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
+
+`cf auth login` authenticates the local CLI; it does not complete this initial
+GitHub connection. If the CLI reports that the project is disconnected from
+your Git account, finish the dashboard connection before configuring builds
+with `cf`.
 
 Use these build settings:
 
 | Setting                                 | Value                                                               |
 | --------------------------------------- | ------------------------------------------------------------------- |
 | Production branch                       | `main`                                                              |
+| Automatic builds                        | Enabled                                                             |
 | Root directory                          | Repository root (`/`)                                               |
 | Build command                           | `bash tools/scripts/build-docs-on-cloudflare.sh`                    |
 | Deploy command                          | `pnpm exec vp run deploy#cf -- deploy --prebuilt --mode production` |
 | Non-production branch builds / previews | Disabled                                                            |
+| Build cache                             | Enabled                                                             |
 | API token                               | Use Cloudflare's automatically generated default                    |
 
 Set these **build variables**, which are ordinary version and installation
@@ -91,7 +106,11 @@ settings rather than secrets:
 | `SKIP_DEPENDENCY_INSTALL` | `1`      |
 
 The build script installs the repository's Rust toolchain, the frozen pnpm
-dependencies, and the browsers needed to render documentation. It runs
+dependencies, and the browsers needed to render documentation. On Linux, it
+downloads Chromium's missing runtime libraries from the image's signed apt
+repositories and extracts them into a temporary directory without root or sudo.
+It checks both Playwright screenshots and Mermaid SVG rendering before compiling
+Rust, so a missing browser dependency fails the build before publication. It runs
 `vp run deploy#docs:build` to assemble the same Build Output validated in CI.
 The separate deploy command uses the pinned `cf` CLI without rebuilding.
 

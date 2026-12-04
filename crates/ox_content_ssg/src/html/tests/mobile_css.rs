@@ -87,13 +87,13 @@ fn menu_stays_reachable_and_touch_safe() {
         SSG_CSS
             .contains("@media (any-hover: hover) and (any-pointer: fine) {\n  .nav-link:hover {")
             && SSG_CSS.contains(
-                "@media (any-hover: hover) and (any-pointer: fine) {\n  .mobile-footer-btn:hover {"
+                "@media (hover: hover) and (pointer: fine) {\n  .mobile-footer-btn:hover {"
             ),
         "touch input must not retain mouse-only hover treatments"
     );
     assert!(
         SSG_CSS.contains(
-            "@media (any-hover: none) and (any-pointer: coarse) {\n  .mobile-footer-btn:focus {\n    outline: none;"
+            "@media (any-hover: none) and (any-pointer: coarse) {\n  .mobile-footer-btn:focus:not(:focus-visible) {\n    outline: none;"
         ),
         "touch-only focus treatment must be selected with input media queries"
     );

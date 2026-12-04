@@ -12,6 +12,4 @@ fi
 rustup show active-toolchain
 
 pnpm install --frozen-lockfile
-vp exec --filter @ox-content/vite-plugin -- playwright install chromium
-vp exec --filter @ox-content/vite-plugin -- puppeteer browsers install chrome-headless-shell
-vp run deploy#docs:build
+node tools/scripts/prepare-cloudflare-browsers.ts
