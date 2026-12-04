@@ -65,7 +65,7 @@ overrides:
   # GHSA-587h-7wmj-h5pm: Vite Windows path bypass, patched in 8.1.6.
   vite@8: "8.1.6"
   # Current high-severity advisories patched without changing package APIs.
-  dompurify: "3.4.17"
+  dompurify: "3.5.1"
   launch-editor: "2.14.2"
   markdown-it: "15.0.3"
   seroval: "1.8.2"
