@@ -68,9 +68,13 @@ fn next_fence_run_line(bytes: &[u8], from: usize, fence_byte: u8) -> Option<usiz
 /// responsible for validating syntax and block context.
 fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
     let bytes = source.as_bytes();
-    if DEF_CLOSER.find(bytes).is_none() {
+    // Absolute offset of the first `]:` at or after the current opener's
+    // label start. Openers only move forward, so this cursor does too: the
+    // whole gate reads every byte at most once for `]:`, instead of building
+    // a one-shot searcher and rescanning up to 1,003 bytes per opener.
+    let Some(mut closer) = DEF_CLOSER.find(bytes) else {
         return false;
-    }
+    };
     let Some(mut open) = memchr(b'[', bytes) else {
         return false;
     };
@@ -88,7 +92,16 @@ fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
                 // with one final byte needed for the colon after it.
                 open.saturating_add(1003).min(bytes.len())
             };
-            if memmem::find(&bytes[open + 1..candidate_end], b"]:").is_some() {
+            if closer <= open {
+                let Some(next) = DEF_CLOSER.find(&bytes[open + 1..]) else {
+                    // No `]:` remains, so no later opener can close either.
+                    return false;
+                };
+                closer = open + 1 + next;
+            }
+            // Same as finding `]:` inside `open + 1..candidate_end`: the
+            // first one at or after the label start must end by then.
+            if closer + 2 <= candidate_end {
                 return true;
             }
         }

@@ -190,19 +190,20 @@ mod tests {
         for len in [1usize, 7, 8, 15, 16, 17, 31, 32, 33, 47, 70] {
             for needle in 0..=255u8 {
                 for at in [0, len / 2, len - 1] {
-                    let mut hay = vec![b'a'; len];
+                    let mut buf = [b'a'; 70];
+                    let hay = &mut buf[..len];
                     hay[at] = needle;
                     for from in 0..len {
                         for limit in [len, len.saturating_sub(3).max(from)] {
                             assert_eq!(
-                                next_bracket_byte(&hay, from, limit),
-                                scalar::<true>(&hay, from, limit),
+                                next_bracket_byte(hay, from, limit),
+                                scalar::<true>(hay, from, limit),
                                 "bracket len {len} byte {needle:#04x} at {at} from {from}..{limit}"
                             );
                         }
                         assert_eq!(
-                            next_destination_byte(&hay, from),
-                            scalar::<false>(&hay, from, len),
+                            next_destination_byte(hay, from),
+                            scalar::<false>(hay, from, len),
                             "destination len {len} byte {needle:#04x} at {at} from {from}"
                         );
                     }
