@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/*", "tools/theme-generator"]
+members = ["crates/ox_content_*", "tools/theme-generator"]
 
 [workspace.package]
 version = "3.11.0"
