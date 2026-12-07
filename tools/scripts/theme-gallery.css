@@ -1,168 +1,266 @@
+/*
+ * Theme gallery chrome, drawn to match the docs site (docs/theme/*): neutral
+ * off-black / off-white surfaces, a monochrome accent, no dividing rules, and
+ * rounded tiles one step off the page wherever something needs a boundary.
+ * Only the gallery's own controls are styled here — the preview iframe gets
+ * the real SSG stylesheet and nothing from this file.
+ */
+
 :root {
   --g-bg: #ffffff;
-  --g-panel: #f7f8fa;
-  --g-line: #e3e6ec;
-  --g-text: #14161c;
-  --g-muted: #5f6673;
-  --g-accent: #4f6fae;
-  --g-radius: 10px;
-  color-scheme: light dark;
+  --g-tile: #f6f6f7;
+  --g-text: #18181b;
+  --g-muted: #5f5f67;
+  --g-tile-hover: color-mix(in srgb, var(--g-tile) 86%, var(--g-text) 4%);
+  --g-tile-edge: inset 0 1px 0 color-mix(in srgb, var(--g-text) 5%, transparent);
+  --g-hairline: color-mix(in srgb, var(--g-text) 9%, transparent);
+  --g-radius: 14px;
+  --g-radius-sm: 10px;
+  --g-ease: cubic-bezier(0.2, 0, 0, 1);
+  --g-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --g-dur-fast: 140ms;
+  --g-dur: 220ms;
+  --g-sans:
+    "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable",
+    system-ui, sans-serif;
+  --g-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
+  color-scheme: light;
 }
 
-:root:not([data-theme="light"]) {
-  @media (prefers-color-scheme: dark) {
-    --g-bg: #0b0d13;
-    --g-panel: #14171f;
-    --g-line: #262b36;
-    --g-text: #e9edf5;
-    --g-muted: #939bab;
-    --g-accent: #86a4da;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --g-bg: #09090b;
+    --g-tile: #131316;
+    --g-text: #ececef;
+    --g-muted: #8e8e96;
+    color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --g-bg: #0b0d13;
-  --g-panel: #14171f;
-  --g-line: #262b36;
-  --g-text: #e9edf5;
-  --g-muted: #939bab;
-  --g-accent: #86a4da;
+  --g-bg: #09090b;
+  --g-tile: #131316;
+  --g-text: #ececef;
+  --g-muted: #8e8e96;
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   margin: 0;
   background: var(--g-bg);
   color: var(--g-text);
-  font:
-    15px/1.55 ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  font: 15px/1.6 var(--g-sans);
+  transition:
+    background-color var(--g-dur) var(--g-ease),
+    color var(--g-dur) var(--g-ease);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--g-text) 18%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--g-text);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 #app {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 288px minmax(0, 1fr);
+  max-width: 1840px;
   min-height: 100vh;
+  margin: 0 auto;
 }
 
+/* ---------- Sidebar ---------- */
+
 .panel {
-  border-right: 1px solid var(--g-line);
-  background: var(--g-panel);
-  padding: 1rem 0.9rem 3rem;
-  overflow-y: auto;
-  max-height: 100vh;
   position: sticky;
   top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem 1rem 3rem 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g-hairline) transparent;
+}
+
+.brand-home {
+  display: inline-flex;
+  margin: 0 0 1.5rem 0.5rem;
+  color: inherit;
+}
+
+.brand-home img {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+
+.brand-home .logo-dark,
+:root[data-theme="dark"] .brand-home .logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-home .logo-dark {
+  display: block;
 }
 
 .brand {
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  margin: 0.25rem 0 0.15rem;
+  margin: 0 0.5rem 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .brand-sub {
-  margin: 0 0 1.1rem;
+  margin: 0 0.5rem 0.5rem;
   color: var(--g-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
 }
 
 .group-title {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  margin: 1.75rem 0.5rem 0.5rem;
   color: var(--g-muted);
-  margin: 1.15rem 0 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.group-title code {
+  font-family: var(--g-mono);
+  font-size: 0.95em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .list {
   display: grid;
-  gap: 2px;
+  gap: 1px;
 }
 
 .opt {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   width: 100%;
-  border: 1px solid transparent;
+  padding: 0.38rem 0.5rem;
+  border: 0;
   border-radius: 8px;
   background: transparent;
-  color: inherit;
+  color: var(--g-muted);
   font: inherit;
-  font-size: 0.855rem;
-  padding: 0.4rem 0.5rem;
-  cursor: pointer;
+  font-size: 0.875rem;
+  letter-spacing: 0.005em;
   text-align: left;
+  cursor: pointer;
   transition:
-    background-color 130ms ease,
-    border-color 130ms ease;
+    color var(--g-dur-fast) var(--g-ease),
+    background-color var(--g-dur) var(--g-ease),
+    box-shadow var(--g-dur) var(--g-ease);
 }
 
 .opt:hover {
-  background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--g-tile) 60%, transparent);
+  color: var(--g-text);
 }
 
 .opt[aria-pressed="true"] {
-  border-color: var(--g-accent);
-  background: color-mix(in srgb, var(--g-accent) 18%, transparent);
-  font-weight: 600;
+  background: var(--g-tile);
+  box-shadow: var(--g-tile-edge);
+  color: var(--g-text);
+  font-weight: 500;
 }
 
 .swatches {
   display: flex;
   flex: 0 0 auto;
-  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid var(--g-line);
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--g-hairline);
 }
 
 .swatches i {
-  width: 9px;
-  height: 16px;
   display: block;
+  width: 8px;
+  height: 16px;
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+  min-width: 0;
 }
 
 .controls {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--g-line);
-  background: var(--g-panel);
   position: sticky;
   top: 0;
   z-index: 2;
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 0.75rem;
+  background: color-mix(in srgb, var(--g-bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 .seg {
   display: flex;
-  border: 1px solid var(--g-line);
-  border-radius: 8px;
-  overflow: hidden;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-tile);
+  box-shadow: var(--g-tile-edge);
 }
 
 .seg button {
+  padding: 0.3rem 0.8rem;
   border: 0;
+  border-radius: 7px;
   background: transparent;
-  color: inherit;
+  color: var(--g-muted);
   font: inherit;
-  font-size: 0.8rem;
-  padding: 0.32rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    color var(--g-dur-fast) var(--g-ease),
+    background-color var(--g-dur) var(--g-ease),
+    box-shadow var(--g-dur) var(--g-ease),
+    transform var(--g-dur) var(--g-ease);
+}
+
+.seg button:hover {
+  color: var(--g-text);
 }
 
 .seg button[aria-pressed="true"] {
-  background: var(--g-accent);
-  color: var(--g-bg);
-  font-weight: 600;
+  background: var(--g-bg);
+  color: var(--g-text);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--g-hairline);
 }
 
 .spacer {
@@ -170,47 +268,84 @@ body {
 }
 
 .recipe {
-  font:
-    12px/1.4 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  color: var(--g-muted);
-  background: color-mix(in srgb, var(--g-accent) 10%, transparent);
-  border: 1px solid var(--g-line);
-  border-radius: 6px;
-  padding: 0.3rem 0.55rem;
-  white-space: nowrap;
-  overflow-x: auto;
   max-width: 100%;
-}
-
-.stage {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 100vh;
+  overflow-x: auto;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--g-tile);
+  box-shadow: var(--g-tile-edge);
+  color: var(--g-muted);
+  font: 12px/1.4 var(--g-mono);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+  scrollbar-width: none;
 }
 
 .frame-wrap {
-  padding: 1rem;
   min-height: 0;
+  padding: 0.25rem 1.5rem 0;
 }
 
 iframe {
+  display: block;
   width: 100%;
   height: 100%;
   min-height: 640px;
-  border: 1px solid var(--g-line);
+  border: 0;
   border-radius: var(--g-radius);
-  background: #fff;
-  display: block;
+  background: var(--g-tile);
+  box-shadow:
+    0 0 0 1px var(--g-hairline),
+    0 24px 64px -32px rgb(0 0 0 / 0.35);
 }
 
 .meta {
-  padding: 0 1rem 1rem;
+  margin: 0;
+  max-width: 96ch;
+  padding: 1rem 1.5rem 1.75rem;
   color: var(--g-muted);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
+
+.meta strong {
+  color: var(--g-text);
+  font-weight: 500;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes g-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opt:active,
+  .seg button:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  .panel,
+  .controls,
+  .frame-wrap {
+    animation: g-rise 720ms var(--g-ease-out) both;
+  }
+
+  .controls {
+    animation-delay: 70ms;
+  }
+
+  .frame-wrap {
+    animation-delay: 140ms;
+  }
+}
+
+/* ---------- Narrow screens ---------- */
 
 @media (max-width: 900px) {
   #app {
@@ -220,8 +355,23 @@ iframe {
   .panel {
     position: static;
     max-height: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--g-line);
+    padding: 1.25rem 1rem 0.5rem;
+  }
+
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .controls {
+    padding-inline: 1rem;
+  }
+
+  .frame-wrap {
+    padding-inline: 1rem;
+  }
+
+  .meta {
+    padding-inline: 1rem;
   }
 
   iframe {
