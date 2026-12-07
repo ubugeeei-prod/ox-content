@@ -6,6 +6,7 @@
 
 use super::options::AutolinkPatterns;
 
+mod gate;
 mod index;
 
 pub(in crate::html) use index::FirstByteIndex;
