@@ -5,6 +5,7 @@
 //! code, links and other non-text nodes end a sequence, and decoded entities
 //! supply the actual URL terminators. Each node and delimiter is visited once.
 
+use compact_str::CompactString;
 use ox_content_ast::Node;
 
 use super::super::emphasis::Delimiter;
@@ -36,7 +37,7 @@ pub(in crate::parser::inline) fn protect_delimiters(
             continue;
         }
 
-        let mut value = String::new();
+        let mut value = CompactString::default();
         for child in &children[start..node] {
             if let Node::Text(text) = child {
                 value.push_str(text.value);
