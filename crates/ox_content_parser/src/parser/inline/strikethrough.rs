@@ -16,6 +16,7 @@ impl<'a> Parser<'a> {
         offset: usize,
         children: &mut Vec<'a, Node<'a>>,
         pos: &mut usize,
+        autolinked: bool,
     ) -> ParseResult<()> {
         profile_span_detail!("parser::inline_strikethrough");
         let bytes = content.as_bytes();
@@ -31,8 +32,11 @@ impl<'a> Parser<'a> {
                 None => break,
             }
             if bytes[inner_end + 1] == b'~' {
-                let inner_children =
-                    self.parse_inline(&content[inner_start..inner_end], offset + inner_start)?;
+                let inner_children = self.parse_inline_with(
+                    &content[inner_start..inner_end],
+                    offset + inner_start,
+                    autolinked,
+                )?;
                 let span = Span::new((offset + *pos) as u32, (offset + inner_end + 2) as u32);
                 children.push(Node::Delete(
                     self.allocator.boxed(ox_content_ast::Delete { children: inner_children, span }),
