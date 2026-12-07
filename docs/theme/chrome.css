@@ -253,3 +253,32 @@ body .mobile-footer {
 .content .ox-link-card:hover {
   background: var(--docs-tile-hover);
 }
+
+/* Screenshot contact sheet (theme presets): tiles with the caption underneath. */
+.content .docs-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem 0.875rem;
+  margin: 1.5rem 0;
+}
+.content .docs-shot {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--octc-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.content .docs-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: var(--docs-radius-sm);
+  background: var(--docs-tile);
+  box-shadow: 0 0 0 1px var(--docs-hairline);
+}
+.content .docs-shot:hover {
+  color: var(--octc-color-text);
+}

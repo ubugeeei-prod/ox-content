@@ -28,7 +28,8 @@ a,
 .hero-action,
 .feature-card,
 .feature-icon,
-.content .ox-link-card {
+.content .ox-link-card,
+.content .docs-shot img {
   transition:
     color var(--docs-dur-fast) var(--docs-ease-snap),
     background-color var(--docs-dur) var(--docs-ease-snap),
@@ -66,7 +67,8 @@ a,
   .feature-card:hover .feature-icon {
     transform: scale(1.08) rotate(-4deg);
   }
-  .content .ox-link-card:hover {
+  .content .ox-link-card:hover,
+  .content .docs-shot:hover img {
     transform: translateY(-2px);
   }
 

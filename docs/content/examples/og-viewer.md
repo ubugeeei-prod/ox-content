@@ -6,6 +6,8 @@ Built-in dev tool for previewing Open Graph metadata of all your pages.
 
 OG Viewer is a development tool that runs at `/__og-viewer` during `vite dev`. It scans all Markdown files in your content directory and displays their OG metadata with social card previews and validation warnings.
 
+![OG Viewer listing pages with their social card previews](/screenshots/og-viewer.png)
+
 ## Usage
 
 OG Viewer is **enabled by default**. Start your dev server and navigate to:
@@ -48,7 +50,7 @@ OG Viewer checks each page for common issues:
 
 Two preview modes are rendered for each page:
 
-- **Twitter** - `summary_large_image` card format
+- **X / Twitter** - `summary_large_image` card format
 - **Facebook** - Open Graph card format
 
 Both show the computed OG image, title, and description as they would appear when shared.
