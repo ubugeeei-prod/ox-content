@@ -12,6 +12,16 @@ use super::super::escape::write_escaped_into;
 use super::super::mdx_payload::{collect_island_payload, stringify_xss_safe};
 use super::HtmlRenderer;
 
+/// When an island hydrates, as declared on the import that brought its
+/// component in: `import Counter from "./Counter.vue" with { island: "visible" }`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct IslandLoad {
+    /// `eager`, `idle`, `visible`, or `media` — written to `data-ox-load`.
+    pub strategy: String,
+    /// The query for the `media` strategy — written to `data-ox-media`.
+    pub media: Option<String>,
+}
+
 impl HtmlRenderer {
     pub(in crate::html::renderer) fn render_mdx_jsx_flow_element(
         &mut self,
@@ -48,6 +58,18 @@ impl HtmlRenderer {
         self.output.push_str(" class=\"ox-island\" data-ox-island=\"");
         write_escaped_into(&mut self.output, name);
         self.output.push('"');
+
+        let binding = name.split('.').next().unwrap_or(name);
+        if let Some(load) = self.island_loads.get(binding) {
+            self.output.push_str(" data-ox-load=\"");
+            write_escaped_into(&mut self.output, &load.strategy);
+            self.output.push('"');
+            if let Some(media) = &load.media {
+                self.output.push_str(" data-ox-media=\"");
+                write_escaped_into(&mut self.output, media);
+                self.output.push('"');
+            }
+        }
 
         let payload = collect_island_payload(attributes);
         let json = (!payload.is_empty()).then(|| stringify_xss_safe(&payload.into_json_value()));

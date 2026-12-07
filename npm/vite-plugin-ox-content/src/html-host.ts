@@ -196,6 +196,7 @@ function resolveHostModules(
     documentPath: input.documentPath,
     contentRoot: input.contentRoot ?? resolveContentRootPath(input),
     srcDir: input.srcDir,
+    root: input.root,
   });
   for (const diagnostic of local.diagnostics) {
     diagnostics.push({ ...diagnostic, documentPath: input.documentPath });

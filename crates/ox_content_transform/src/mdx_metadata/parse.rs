@@ -1,5 +1,8 @@
 use super::cursor::{Cursor, is_ident_continue};
-use super::{MdxImport, MdxImportSpecifier, MdxImportSpecifierKind, MdxMetadata, specifier};
+use super::{
+    MdxImport, MdxImportAttribute, MdxImportSpecifier, MdxImportSpecifierKind, MdxMetadata,
+    specifier,
+};
 
 pub(super) fn parse_mdxjs_esm(source: &str) -> MdxMetadata {
     let mut cursor = Cursor::new(source);
@@ -33,8 +36,9 @@ fn parse_import(cursor: &mut Cursor<'_>) -> Option<MdxImport> {
     cursor.skip_ws_and_comments();
 
     if let Some(source) = cursor.eat_string() {
+        let attributes = parse_import_attributes(cursor);
         cursor.eat(';');
-        return Some(MdxImport { source, specifiers: Vec::new() });
+        return Some(MdxImport { source, specifiers: Vec::new(), attributes });
     }
 
     let mut specifiers = Vec::new();
@@ -74,8 +78,40 @@ fn parse_import(cursor: &mut Cursor<'_>) -> Option<MdxImport> {
         return None;
     }
     let source = cursor.eat_string()?;
+    let attributes = parse_import_attributes(cursor);
     cursor.eat(';');
-    Some(MdxImport { source, specifiers })
+    Some(MdxImport { source, specifiers, attributes })
+}
+
+/// `with { key: "value", … }` after the module specifier (or the older
+/// `assert { … }` spelling). Keys may be identifiers or strings; values are
+/// strings, as the proposal requires. A malformed clause is skipped to the end
+/// of the statement so the imports after it still parse.
+fn parse_import_attributes(cursor: &mut Cursor<'_>) -> Vec<MdxImportAttribute> {
+    let mut attributes = Vec::new();
+    if !(cursor.eat_keyword("with") || cursor.eat_keyword("assert")) {
+        return attributes;
+    }
+    if !cursor.eat('{') {
+        cursor.skip_until_statement_end();
+        return attributes;
+    }
+    loop {
+        if cursor.eat('}') {
+            break;
+        }
+        let Some(key) = cursor.eat_imported_name() else {
+            cursor.skip_until_statement_end();
+            break;
+        };
+        let Some(value) = cursor.eat(':').then(|| cursor.eat_string()).flatten() else {
+            cursor.skip_until_statement_end();
+            break;
+        };
+        attributes.push(MdxImportAttribute { key, value });
+        cursor.eat(',');
+    }
+    attributes
 }
 
 fn parse_named_import_list(cursor: &mut Cursor<'_>) -> Vec<MdxImportSpecifier> {

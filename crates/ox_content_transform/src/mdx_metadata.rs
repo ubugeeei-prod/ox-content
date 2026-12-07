@@ -5,6 +5,7 @@
 
 mod cursor;
 mod parse;
+mod statements;
 #[cfg(test)]
 mod tests;
 
@@ -13,6 +14,7 @@ use rustc_hash::FxHashSet;
 use ox_content_ast::{Document, MdxJsxFlowElement, MdxJsxTextElement, MdxjsEsm, Visit};
 
 use parse::parse_mdxjs_esm;
+pub use statements::split_statements;
 
 /// How a specifier was imported.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,11 +42,27 @@ pub struct MdxImportSpecifier {
     pub kind: MdxImportSpecifierKind,
 }
 
+/// One import attribute: `island: "visible"` in `with { island: "visible" }`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MdxImportAttribute {
+    pub key: String,
+    pub value: String,
+}
+
 /// One `import` statement.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MdxImport {
     pub source: String,
     pub specifiers: Vec<MdxImportSpecifier>,
+    /// Import attributes (`with { … }`, or the legacy `assert { … }`), in source order.
+    pub attributes: Vec<MdxImportAttribute>,
+}
+
+impl MdxImport {
+    /// The value of one import attribute, if the statement declares it.
+    pub fn attribute(&self, key: &str) -> Option<&str> {
+        self.attributes.iter().find(|attribute| attribute.key == key).map(|a| a.value.as_str())
+    }
 }
 
 /// Imports, export names, and JSX component names from an MDX document.

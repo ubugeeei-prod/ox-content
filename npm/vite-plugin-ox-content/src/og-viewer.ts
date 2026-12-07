@@ -11,6 +11,7 @@ import * as path from "path";
 import { glob } from "glob";
 import type { Plugin } from "vite";
 import type { ResolvedOptions } from "./types";
+import { hoistFrontmatterAboveComponentScript } from "./component-script";
 import { normalizeVitePressFrontmatter } from "./vitepress";
 import { markdownGlobPattern, stripMarkdownExtension } from "./markdown";
 
@@ -147,7 +148,9 @@ async function collectPages(options: ResolvedOptions, root: string): Promise<Pag
 
   for (const file of files.sort()) {
     const content = fs.readFileSync(file, "utf-8");
-    const frontmatter = normalizeVitePressFrontmatter(parseFrontmatter(content));
+    const frontmatter = normalizeVitePressFrontmatter(
+      parseFrontmatter(hoistFrontmatterAboveComponentScript(content)),
+    );
 
     // Skip entry layout pages (they are landing pages, not content pages)
     if (frontmatter.layout === "entry") continue;

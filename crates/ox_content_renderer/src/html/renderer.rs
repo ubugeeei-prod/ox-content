@@ -29,6 +29,7 @@ use super::toc::{InlineTocEntry, collect_inline_toc_entries, scan_document_for_r
 use crate::render::{RenderResult, Renderer};
 
 pub use hooks::{HtmlRenderContext, HtmlRenderControl, HtmlRenderHooks, NoHtmlRenderHooks};
+pub use mdx::IslandLoad;
 
 // Most pages have fewer than 64 distinct heading IDs. Reserving for every
 // heading wastes space when a long document repeats the same heading text;
@@ -106,6 +107,9 @@ pub struct HtmlRenderer {
     /// immutable options, so it is initialized once with the renderer and
     /// reused across renders. `None` when autolinking is disabled.
     autolink_index: Option<FirstByteIndex>,
+    /// Hydration timing per component binding, from the document's imports
+    /// (`with { island: "visible" }`). Empty unless the caller sets it.
+    island_loads: FxHashMap<String, IslandLoad>,
 }
 
 impl HtmlRenderer {
@@ -148,7 +152,15 @@ impl HtmlRenderer {
             in_link: false,
             in_mdx_island_children: false,
             autolink_index,
+            island_loads: FxHashMap::default(),
         }
+    }
+
+    /// Sets when each imported component hydrates, keyed by its local binding
+    /// (the part before the first `.` for member names such as `Icons.Star`).
+    /// Islands whose binding is not in the map keep the runtime default.
+    pub fn set_island_loads(&mut self, loads: FxHashMap<String, IslandLoad>) {
+        self.island_loads = loads;
     }
 
     /// Renders a document to HTML string.

@@ -122,9 +122,62 @@ component file invalidates the Markdown module through Vite HMR.
 | `import Name from './file.tsx'`                     | Yes, if `<Name />` is used         |
 | `import { Chart as Plot } from './file.tsx'`        | Yes, if `<Plot />` is used         |
 | Bare / npm / `https:` specifier                     | No. Reported, not resolved         |
-| `../` that leaves `srcDir`                          | No. Diagnostic, no import          |
+| `../` that leaves the project root                  | No. Diagnostic, no import          |
 | Same name in the document import and the global map | Document import wins for that file |
-| `.md` without `mdx: true`                           | No. ESM is not a document import   |
+| `.md` without `mdx: true` or a component `<script>` | No. ESM is not a document import   |
+
+A relative import may reach anywhere inside the Vite project, so a page under
+`docs/` can import `../components/Counter.vue`. Only a path that leaves the
+project root is rejected.
+
+### Component `<script>`
+
+Instead of bare `import` lines, a page can declare its components in a
+`<script>` block, the way a single-file component does. The block may come
+before or after the frontmatter, and it works in a plain `.md` file without
+`mdx: true`: a `.md` page that has one is compiled with MDX syntax on.
+
+```md
+<script>
+import Counter from "../components/Counter.vue" with { island: "visible" }
+</script>
+
+---
+
+title: Getting Started
+description: Learn how to use Ox Content
+---
+
+# Getting Started
+
+Here's an interactive demo:
+
+<Counter />
+```
+
+The block holds module syntax only — `import` and `export` statements. Any
+other statement is reported and left out of the page. It has to be a bare
+`<script>` (or `<script lang="ts">`) at the top of the document or straight
+after the frontmatter, and its first statement has to be an `import` or
+`export`; `<script type="module">`, `<script src>`, and scripts that start
+with ordinary code stay plain HTML. `mdx: false` turns the block off too.
+
+### Hydration timing per import
+
+An import attribute sets when every island of that component hydrates:
+
+| Import                                                 | Hydrates…                          |
+| ------------------------------------------------------ | ---------------------------------- |
+| `import A from "./A.vue"`                              | immediately (`eager`, the default) |
+| `import A from "./A.vue" with { island: "idle" }`      | during `requestIdleCallback`       |
+| `import A from "./A.vue" with { island: "visible" }`   | when it scrolls into view          |
+| `with { island: "media", media: "(min-width: 40em)" }` | when the media query matches       |
+
+The attribute is written to each island as `data-ox-load` (and `data-ox-media`),
+the same attributes the [`@ox-content/islands`](./packages/vite-plugin-ox-content.md)
+runtime reads, so it works the same in React, Vue, Svelte, and Solid. An
+unknown strategy is reported and ignored. Bare `import` lines in `.mdx` accept
+the attribute too.
 
 The global `components` map remains the backwards-compatible fallback for pages
 that do not declare a local import. Framework plugins may also pass an optional

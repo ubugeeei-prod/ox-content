@@ -79,6 +79,11 @@ impl From<ox_content_transform::MdxImport> for crate::MdxImport {
         Self {
             source: import.source,
             specifiers: import.specifiers.into_iter().map(Into::into).collect(),
+            attributes: import
+                .attributes
+                .into_iter()
+                .map(|attribute| (attribute.key, attribute.value))
+                .collect(),
         }
     }
 }

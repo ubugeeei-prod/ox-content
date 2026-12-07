@@ -891,6 +891,7 @@ export { transformMarkdown } from "./transform";
 export { createMarkdownProcessor, renderMarkdown } from "./render-markdown";
 export type { MarkdownProcessor } from "./render-markdown";
 export { isMdxFilePath, resolveMdxForFilePath } from "./markdown";
+export { hasComponentScript, hoistFrontmatterAboveComponentScript } from "./component-script";
 export {
   collectMdxIslandNamesFromHtml,
   collectMdxJsxNamesFromAst,

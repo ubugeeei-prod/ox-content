@@ -2,6 +2,8 @@
  * Deterministic blog reading-time estimates.
  */
 
+import { hoistFrontmatterAboveComponentScript } from "./component-script";
+
 const LATIN_WORDS_PER_MINUTE = 200;
 const CJK_CHARS_PER_MINUTE = 500;
 
@@ -35,7 +37,8 @@ export function readingTimeMinutes(markdown: string): number {
   return Math.max(1, Math.ceil(latin / LATIN_WORDS_PER_MINUTE + cjk / CJK_CHARS_PER_MINUTE));
 }
 
-function stripFrontmatter(markdown: string): string {
+function stripFrontmatter(source: string): string {
+  const markdown = hoistFrontmatterAboveComponentScript(source);
   if (!markdown.startsWith("---")) {
     return markdown;
   }

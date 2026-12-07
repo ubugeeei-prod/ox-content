@@ -32,9 +32,9 @@ describe("document-local React islands", () => {
     expect(second.code).toContain("import Chart from './b/Chart.tsx'");
   });
 
-  it("rejects an import that escapes the content root", async () => {
+  it("rejects an import that leaves the project", async () => {
     const result = await transformMarkdownWithReact(
-      "import Outside from '../../Outside.tsx'\n\n<Outside />\n",
+      "import Outside from '../../../Outside.tsx'\n\n<Outside />\n",
       "/repo/docs/nested/page.mdx",
       createOptions({ components: {} }),
     );

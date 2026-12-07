@@ -78,6 +78,7 @@ pub use frameworks::{
 };
 pub use html::{
     CodeAnnotationSyntax, HEADING_PERMALINK_CLASS, HtmlRenderContext, HtmlRenderControl,
-    HtmlRenderHooks, HtmlRenderer, HtmlRendererOptions, NoHtmlRenderHooks, slugify_heading,
+    HtmlRenderHooks, HtmlRenderer, HtmlRendererOptions, IslandLoad, NoHtmlRenderHooks,
+    slugify_heading,
 };
 pub use render::{RenderError, RenderResult, Renderer};

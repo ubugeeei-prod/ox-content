@@ -37,6 +37,7 @@ export async function discoverDocumentMdxIslands(
     documentPath: input.documentPath,
     contentRoot: input.contentRoot ?? resolveContentRootPath(input),
     srcDir: input.srcDir,
+    root: input.root,
   } satisfies ResolveDocumentComponentImportsInput);
   const localBindings = new Map(
     resolved.bindings.map((binding) => [binding.localName, binding] as const),

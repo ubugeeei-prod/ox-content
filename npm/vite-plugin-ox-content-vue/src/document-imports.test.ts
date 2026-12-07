@@ -16,6 +16,33 @@ describe("document-local Vue islands", () => {
     expect(result.code).toContain("ok");
   });
 
+  it("reads a component <script> in a plain .md page, before its frontmatter", async () => {
+    const result = await transformMarkdownWithVue(
+      [
+        "<script>",
+        'import Counter from "../components/Counter.vue" with { island: "visible" }',
+        "</script>",
+        "",
+        "---",
+        "title: Getting Started",
+        "---",
+        "",
+        "# Getting Started",
+        "",
+        "<Counter />",
+        "",
+      ].join("\n"),
+      "/repo/docs/getting-started.md",
+      createOptions({ components: new Map() }),
+    );
+
+    expect(result.frontmatter).toEqual({ title: "Getting Started" });
+    expect(result.usedComponents).toEqual(["Counter"]);
+    expect(result.code).toContain("import Counter from '../components/Counter.vue'");
+    expect(result.code).toContain('data-ox-island=\\"Counter\\" data-ox-load=\\"visible\\"');
+    expect(result.code).not.toContain("&lt;script");
+  });
+
   it("keeps the same local name on two documents as distinct imports", async () => {
     const first = await transformMarkdownWithVue(
       "import Chart from './a/Chart.vue'\n\n<Chart />\n",
@@ -32,9 +59,9 @@ describe("document-local Vue islands", () => {
     expect(second.code).toContain("import Chart from './b/Chart.vue'");
   });
 
-  it("rejects an import that escapes the content root", async () => {
+  it("rejects an import that leaves the project", async () => {
     const result = await transformMarkdownWithVue(
-      "import Outside from '../../Outside.vue'\n\n<Outside />\n",
+      "import Outside from '../../../Outside.vue'\n\n<Outside />\n",
       "/repo/docs/nested/page.mdx",
       createOptions({ components: new Map() }),
     );

@@ -25,14 +25,17 @@ describe("MDX module metadata", () => {
       {
         source: "./Alert",
         specifiers: [{ imported: "default", local: "Alert", kind: "default" }],
+        attributes: {},
       },
       {
         source: "./Chart",
         specifiers: [{ imported: "Chart", local: "Plot", kind: "named" }],
+        attributes: {},
       },
       {
         source: "./icons",
         specifiers: [{ imported: "*", local: "Icons", kind: "namespace" }],
+        attributes: {},
       },
     ]);
     expect(result.exports).toEqual(["title", "helper"]);
@@ -64,6 +67,7 @@ describe("MDX module metadata", () => {
       {
         source: "./throws-on-import.js",
         specifiers: [{ imported: "boom", local: "boom", kind: "named" }],
+        attributes: {},
       },
     ]);
     expect(result.exports).toEqual(["leaked"]);

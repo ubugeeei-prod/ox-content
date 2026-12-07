@@ -3,7 +3,10 @@
  *
  * Only `./` and `../` specifiers become island bindings. Bare, package, and
  * remote specifiers are reported and ignored. A specifier that leaves the
- * configured content root is rejected with a diagnostic.
+ * project (`root`) is rejected with a diagnostic, so a page can import a
+ * sibling folder such as `../components/Counter.vue` but not files outside the
+ * project. Callers that pass no `root` keep the older, stricter boundary: the
+ * content root.
  */
 
 import fs from "node:fs";
@@ -15,6 +18,8 @@ export interface ResolveDocumentComponentImportsInput {
   documentPath: string;
   contentRoot?: string;
   srcDir?: string;
+  /** Project root; imports must stay inside it. Defaults to the content root. */
+  root?: string;
 }
 
 export interface ResolvedDocumentComponentImport {
@@ -61,7 +66,8 @@ export function resolveDocumentComponentImports(
 ): ResolveDocumentComponentImportsResult {
   const documentPath = stripViteQuery(input.documentPath);
   const documentDir = path.dirname(documentPath);
-  const contentRoot = resolveContentRootPath(input);
+  const boundary = input.root ? path.resolve(input.root) : resolveContentRootPath(input);
+  const boundaryName = input.root ? "project root" : "content root";
   const diagnostics: DocumentImportDiagnostic[] = [];
   const candidates: ResolvedDocumentComponentImport[] = [];
 
@@ -82,10 +88,10 @@ export function resolveDocumentComponentImports(
       }
 
       const resolvedPath = resolveExistingPath(path.resolve(documentDir, specifier));
-      if (!isInsideRoot(resolvedPath, contentRoot)) {
+      if (!isInsideRoot(resolvedPath, boundary)) {
         diagnostics.push({
           code: "escapes-root",
-          message: `Document component import "${specifier}" escapes the content root.`,
+          message: `Document component import "${specifier}" escapes the ${boundaryName}.`,
           specifier,
           localName: spec.local,
         });
