@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.12.0] - 2026-12-07
+
+### Features
+
+- component <script> blocks and per-import island hydration (#1626) _(affects: crates: ox_content_napi, ox_content_renderer, ox_content_transform; npm: @ox-content/napi, @ox-content/vite-plugin, @ox-content/vite-plugin-react, @ox-content/vite-plugin-solid, @ox-content/vite-plugin-svelte, @ox-content/vite-plugin-vue; docs)_
+
 ## [3.11.2] - 2026-12-07
 
 ### Bug Fixes

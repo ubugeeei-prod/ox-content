@@ -227,10 +227,10 @@ If you want the lowest-level building blocks directly, use the Rust crates.
 
 ```toml
 [dependencies]
-ox_content_allocator = "3.11.2"
-ox_content_ast = "3.11.2"
-ox_content_parser = "3.11.2"
-ox_content_renderer = "3.11.2"
+ox_content_allocator = "3.12.0"
+ox_content_ast = "3.12.0"
+ox_content_parser = "3.12.0"
+ox_content_renderer = "3.12.0"
 ```
 
 ### Parse and Render in Rust
