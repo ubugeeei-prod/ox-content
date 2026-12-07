@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.11.1] - 2026-12-07
+
+### Documentation
+
+- match the theme gallery and OG viewer to the restyled docs (#1621) _(affects: npm: @ox-content/vite-plugin; docs, tooling)_
+
 ## [3.11.0] - 2026-12-07
 
 ### Bug Fixes
