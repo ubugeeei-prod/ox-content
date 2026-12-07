@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-32vcpu-ubuntu-2404, macos-latest, windows-latest]
+        os: [blacksmith-32vcpu-ubuntu-2404, macos-15, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
