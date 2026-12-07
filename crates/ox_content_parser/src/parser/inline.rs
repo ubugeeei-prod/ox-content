@@ -29,6 +29,7 @@ mod wiki_link;
 pub(in crate::parser) use self::bracket_match::BracketMatches;
 pub(in crate::parser) use self::brackets::{BracketKind, InlineRun, LinkText, OpenBracket};
 pub(in crate::parser) use self::code_runs::CodeRunMemo;
+use self::gfm_autolink::BareUrls;
 use self::marker_scan::InlineMarkerScan;
 use self::script_span::same_marker_neighbor;
 use super::line_scan::{is_line_ending_byte, line_terminator_end};
@@ -53,7 +54,7 @@ impl<'a> Parser<'a> {
         content: &'a str,
         offset: usize,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
-        let mut children = self.parse_inline(content, offset)?;
+        let mut children = self.parse_inline_with(content, offset, self.options.autolinks)?;
         let scan =
             self.options.autolinks.then(|| gfm_autolink::may_contain_autolink(content)).flatten();
         if let Some(scan) = scan {
@@ -69,10 +70,25 @@ impl<'a> Parser<'a> {
         self.options.mdx
     }
 
+    /// Parses inline content the GFM autolink rewrite does not reach: link
+    /// text, image alt text, wiki-link labels, JSX children.
     pub(super) fn parse_inline(
         &self,
         content: &'a str,
         offset: usize,
+    ) -> ParseResult<Vec<'a, Node<'a>>> {
+        self.parse_inline_with(content, offset, false)
+    }
+
+    /// Parses inline content. `bare_urls` is set where the GFM autolink
+    /// rewrite will look for links afterwards: there a `*` or `_` inside a
+    /// bare URL is text, not a delimiter, so the URL is not split by
+    /// emphasis before the rewrite sees it.
+    pub(super) fn parse_inline_with(
+        &self,
+        content: &'a str,
+        offset: usize,
+        bare_urls: bool,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
         profile_span!("parser::parse_inline");
         if self.top_level_only {
@@ -104,7 +120,14 @@ impl<'a> Parser<'a> {
         let span = Span::new(offset as u32, (offset + content.len()) as u32);
         let collected = self.enter_inline(span)?;
         let mut run = InlineRun::new(self, content.len());
-        let height = self.parse_inline_run(&mut run, content, offset, markers, first_special);
+        let mut bare_urls = bare_urls.then(BareUrls::new);
+        let height = self.parse_inline_run(
+            &mut run,
+            content,
+            offset,
+            (markers, first_special),
+            bare_urls.as_mut(),
+        );
         self.leave_inline(collected, height, span)?;
         Ok(run.children)
     }
@@ -115,8 +138,8 @@ impl<'a> Parser<'a> {
         run: &mut InlineRun<'a>,
         content: &'a str,
         offset: usize,
-        mut markers: InlineMarkerScan,
-        first_special: usize,
+        (mut markers, first_special): (InlineMarkerScan, usize),
+        mut bare_urls: Option<&mut BareUrls>,
     ) -> ParseResult<u32> {
         let bytes = content.as_bytes();
         let mut pos = 0;
@@ -179,7 +202,19 @@ impl<'a> Parser<'a> {
 
             let special = pos;
             let pushed = run.children.len();
-            if bytes[pos] == b'[' {
+            // Link text is not autolinked, so a URL there splits as before.
+            let autolinked = run.open.is_empty() && bare_urls.is_some();
+            let url_end = match bare_urls.as_deref_mut() {
+                Some(urls) if autolinked && matches!(bytes[pos], b'*' | b'_') => {
+                    urls.end_covering(content, pos)
+                }
+                _ => None,
+            };
+            if let Some(url_end) = url_end {
+                let end = (pos + Self::marker_run_len(bytes, pos, bytes[pos])).min(url_end);
+                Self::push_text(&mut run.children, &content[pos..end], offset + pos, offset + end);
+                pos = end;
+            } else if bytes[pos] == b'[' {
                 self.parse_link(run, content, offset, &mut pos)?;
             } else {
                 let mut relative = pos - base;
@@ -189,6 +224,7 @@ impl<'a> Parser<'a> {
                     &mut run.children,
                     &mut run.delimiters,
                     &mut relative,
+                    autolinked,
                 )?;
                 pos = base + relative;
             }
@@ -216,6 +252,7 @@ impl<'a> Parser<'a> {
         children: &mut Vec<'a, Node<'a>>,
         delimiters: &mut Vec<'a, emphasis::Delimiter>,
         pos: &mut usize,
+        autolinked: bool,
     ) -> ParseResult<()> {
         let bytes = content.as_bytes();
         match bytes[*pos] {
@@ -283,13 +320,13 @@ impl<'a> Parser<'a> {
                 && *pos + 1 < content.len()
                 && bytes[*pos + 1] == b'~' =>
             {
-                self.parse_strikethrough(content, offset, children, pos)?;
+                self.parse_strikethrough(content, offset, children, pos, autolinked)?;
             }
             b'~' if self.options.subscript && !same_marker_neighbor(bytes, *pos, b'~') => {
-                self.parse_subscript_span(content, offset, children, pos)?;
+                self.parse_subscript_span(content, offset, children, pos, autolinked)?;
             }
             b'^' if self.options.superscript && !same_marker_neighbor(bytes, *pos, b'^') => {
-                self.parse_superscript_span(content, offset, children, pos)?;
+                self.parse_superscript_span(content, offset, children, pos, autolinked)?;
             }
             b'$' if self.options.math => {
                 self.parse_inline_math(content, offset, children, pos);

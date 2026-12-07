@@ -12,8 +12,15 @@ impl<'a> Parser<'a> {
         offset: usize,
         children: &mut Vec<'a, Node<'a>>,
         pos: &mut usize,
+        autolinked: bool,
     ) -> ParseResult<()> {
-        self.parse_script_span(content, offset, children, pos, ScriptKind::Superscript)
+        self.parse_script_span(
+            content,
+            offset,
+            children,
+            pos,
+            (ScriptKind::Superscript, autolinked),
+        )
     }
 
     pub(super) fn parse_subscript_span(
@@ -22,8 +29,9 @@ impl<'a> Parser<'a> {
         offset: usize,
         children: &mut Vec<'a, Node<'a>>,
         pos: &mut usize,
+        autolinked: bool,
     ) -> ParseResult<()> {
-        self.parse_script_span(content, offset, children, pos, ScriptKind::Subscript)
+        self.parse_script_span(content, offset, children, pos, (ScriptKind::Subscript, autolinked))
     }
 
     fn parse_script_span(
@@ -32,7 +40,7 @@ impl<'a> Parser<'a> {
         offset: usize,
         children: &mut Vec<'a, Node<'a>>,
         pos: &mut usize,
-        kind: ScriptKind,
+        (kind, autolinked): (ScriptKind, bool),
     ) -> ParseResult<()> {
         let marker = kind.marker();
         let inner_start = *pos + 1;
@@ -62,7 +70,7 @@ impl<'a> Parser<'a> {
                 break;
             }
 
-            let inner_children = self.parse_inline(inner, offset + inner_start)?;
+            let inner_children = self.parse_inline_with(inner, offset + inner_start, autolinked)?;
             let span = Span::new((offset + *pos) as u32, (offset + inner_end + 1) as u32);
             let node = match kind {
                 ScriptKind::Superscript => Node::Superscript(

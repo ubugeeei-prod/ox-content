@@ -214,3 +214,80 @@ fn literal_unicode_punctuation_stays_inside_gfm_autolink() {
         assert_eq!(link.children.iter().map(super::flatten_text).collect::<String>(), expected);
     }
 }
+
+fn render_gfm(source: &str) -> String {
+    let allocator = Allocator::new();
+    let doc = parse_with_options(&allocator, source, ParserOptions::gfm());
+    ox_content_renderer::HtmlRenderer::new()
+        .render(&doc)
+        .trim()
+        .replace(r#" target="_blank" rel="noopener noreferrer""#, "")
+}
+
+#[test]
+fn emphasis_delimiters_inside_a_gfm_autolink_stay_in_the_url() {
+    // GFM spec "Autolinks (extension)": `*`, `_` and `~` may occur inside an
+    // autolink and are only trimmed from its end (ubugeeei-prod/ox-content#1632).
+    for (source, expected) in [
+        (
+            "https://x.com/_n13u_/status/2063108524587262130",
+            r#"<p><a href="https://x.com/_n13u_/status/2063108524587262130">https://x.com/_n13u_/status/2063108524587262130</a></p>"#,
+        ),
+        (
+            "see www.example.com/a_b_c/__d__/e now",
+            r#"<p>see <a href="http://www.example.com/a_b_c/__d__/e">www.example.com/a_b_c/__d__/e</a> now</p>"#,
+        ),
+        (
+            "https://example.com/*a*/b and *em*",
+            r#"<p><a href="https://example.com/*a*/b">https://example.com/*a*/b</a> and <em>em</em></p>"#,
+        ),
+        // Trailing delimiters are not part of the URL and still pair.
+        (
+            "_https://example.com/_a_/b_",
+            r#"<p><em><a href="https://example.com/_a_/b">https://example.com/_a_/b</a></em></p>"#,
+        ),
+        (
+            "**https://example.com/_a_**",
+            r#"<p><strong><a href="https://example.com/_a">https://example.com/_a</a>_</strong></p>"#,
+        ),
+        (
+            "~~https://x.com/_a_/b~~",
+            r#"<p><del><a href="https://x.com/_a_/b">https://x.com/_a_/b</a></del></p>"#,
+        ),
+    ] {
+        assert_eq!(render_gfm(source), expected, "for {source:?}");
+    }
+}
+
+#[test]
+fn emphasis_still_splits_a_url_where_gfm_does_not_autolink() {
+    let allocator = Allocator::new();
+    // Link text is not autolinked, so its delimiters pair as before.
+    let doc = parse_with_options(
+        &allocator,
+        "[https://x.com/_a_/b](https://y.example)",
+        ParserOptions::gfm(),
+    );
+    let Node::Paragraph(paragraph) = &doc.children[0] else {
+        panic!("expected paragraph, got {:?}", doc.children[0]);
+    };
+    let Node::Link(link) = &paragraph.children[0] else {
+        panic!("expected link, got {:?}", paragraph.children);
+    };
+    assert!(
+        link.children.iter().any(|child| matches!(child, Node::Emphasis(_))),
+        "got {:?}",
+        link.children
+    );
+
+    // With the extension off nothing guards the URL either.
+    let doc = parse_with_options(&allocator, "https://x.com/_a_/b", ParserOptions::default());
+    let Node::Paragraph(paragraph) = &doc.children[0] else {
+        panic!("expected paragraph, got {:?}", doc.children[0]);
+    };
+    assert!(
+        paragraph.children.iter().any(|child| matches!(child, Node::Emphasis(_))),
+        "got {:?}",
+        paragraph.children
+    );
+}
