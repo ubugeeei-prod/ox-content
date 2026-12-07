@@ -6,17 +6,7 @@
 
 use std::sync::LazyLock;
 
-use memchr::memmem;
-
 use super::super::options::{AutolinkPatterns, DEFAULT_AUTOLINK_PATTERNS};
-
-/// Process-wide finder for the default autolink gate (`://`).
-///
-/// `http://` / `https://` both contain this caseless needle. The previous
-/// gate looped `memchr(':')` and compared `//` after each hit, which
-/// restarted on every `Note:` / `Listing 3-2:` colon that is not a URL.
-static COLON_SLASH_SLASH: LazyLock<memmem::Finder<'static>> =
-    LazyLock::new(|| memmem::Finder::new(b"://"));
 
 static DEFAULT_AUTOLINK_INDEX: LazyLock<FirstByteIndex> =
     LazyLock::new(|| FirstByteIndex::from_pattern_slice(&DEFAULT_AUTOLINK_PATTERNS));
@@ -199,11 +189,11 @@ impl FirstByteIndex {
         let Some(gate) = self.gate else {
             return true;
         };
-        // Default patterns agree on `://`. One SIMD search rejects the
-        // colon-heavy prose that used to restart the candidate loop on
-        // every `:` that was not followed by `//`.
+        // Default patterns agree on `://`. One fixed-needle vector compare
+        // rejects the colon-heavy prose that used to restart the candidate
+        // loop on every `:` that was not followed by `//`.
         if gate == b':' && self.gate_tail_len == 2 && self.gate_tail == *b"//" {
-            return COLON_SLASH_SLASH.find(haystack).is_some();
+            return super::gate::contains_colon_slash_slash(haystack);
         }
         let tail = &self.gate_tail[..self.gate_tail_len];
         let mut from = 0;
