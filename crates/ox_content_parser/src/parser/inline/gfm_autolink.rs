@@ -4,9 +4,9 @@
 //!
 //! Runs as a post-pass over a parsed inline sequence so it cannot
 //! interfere with emphasis pairing, and recurses into emphasis-like
-//! containers while never descending into existing links. The inline walk
-//! keeps `*` and `_` inside a bare URL from pairing in the first place (see
-//! `guard.rs`), so the URL reaches this pass whole.
+//! containers while never descending into existing links. Before emphasis
+//! pairing, `guard.rs` keeps delimiters inside a bare URL literal, so the
+//! URL reaches this pass whole.
 
 use ox_content_allocator::Vec;
 use ox_content_ast::{Link, Node, Span, Text};
@@ -18,7 +18,7 @@ mod scan;
 mod trim;
 
 use self::candidate::CandidateScan;
-pub(super) use self::guard::BareUrls;
+pub(super) use self::guard::protect_delimiters;
 pub(super) use self::scan::may_contain_autolink;
 
 use crate::parser::Parser;

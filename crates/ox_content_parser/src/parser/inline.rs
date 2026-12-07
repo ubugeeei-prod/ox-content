@@ -29,7 +29,6 @@ mod wiki_link;
 pub(in crate::parser) use self::bracket_match::BracketMatches;
 pub(in crate::parser) use self::brackets::{BracketKind, InlineRun, LinkText, OpenBracket};
 pub(in crate::parser) use self::code_runs::CodeRunMemo;
-use self::gfm_autolink::BareUrls;
 use self::marker_scan::InlineMarkerScan;
 use self::script_span::same_marker_neighbor;
 use super::line_scan::{is_line_ending_byte, line_terminator_end};
@@ -120,14 +119,8 @@ impl<'a> Parser<'a> {
         let span = Span::new(offset as u32, (offset + content.len()) as u32);
         let collected = self.enter_inline(span)?;
         let mut run = InlineRun::new(self, content.len());
-        let mut bare_urls = bare_urls.then(BareUrls::new);
-        let height = self.parse_inline_run(
-            &mut run,
-            content,
-            offset,
-            (markers, first_special),
-            bare_urls.as_mut(),
-        );
+        let height =
+            self.parse_inline_run(&mut run, content, offset, (markers, first_special), bare_urls);
         self.leave_inline(collected, height, span)?;
         Ok(run.children)
     }
@@ -139,7 +132,7 @@ impl<'a> Parser<'a> {
         content: &'a str,
         offset: usize,
         (mut markers, first_special): (InlineMarkerScan, usize),
-        mut bare_urls: Option<&mut BareUrls>,
+        bare_urls: bool,
     ) -> ParseResult<u32> {
         let bytes = content.as_bytes();
         let mut pos = 0;
@@ -203,12 +196,8 @@ impl<'a> Parser<'a> {
             let special = pos;
             let pushed = run.children.len();
             // Link text is not autolinked, so a URL there splits as before.
-            let autolinked = run.open.is_empty() && bare_urls.is_some();
-            let url_text = bare_urls.as_deref_mut().filter(|_| autolinked);
-            if let Some(end) = url_text.and_then(|urls| urls.delimiter_text_end(content, pos)) {
-                Self::push_text(&mut run.children, &content[pos..end], offset + pos, offset + end);
-                pos = end;
-            } else if bytes[pos] == b'[' {
+            let autolinked = run.open.is_empty() && bare_urls;
+            if bytes[pos] == b'[' {
                 self.parse_link(run, content, offset, &mut pos)?;
             } else {
                 let mut relative = pos - base;
@@ -231,6 +220,12 @@ impl<'a> Parser<'a> {
             }
         }
 
+        if bare_urls
+            && !run.delimiters.is_empty()
+            && let Some(scan) = gfm_autolink::may_contain_autolink(content)
+        {
+            gfm_autolink::protect_delimiters(&run.children, &mut run.delimiters, scan);
+        }
         let emphasis = if run.delimiters.is_empty() {
             0
         } else {

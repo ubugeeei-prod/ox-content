@@ -35,6 +35,15 @@ pub(in crate::parser) struct Delimiter {
 }
 
 impl Delimiter {
+    pub(super) const fn node_index(&self) -> usize {
+        self.node_index
+    }
+
+    /// Leaves the run as literal text instead of pairing it as emphasis.
+    pub(super) fn keep_literal(&mut self) {
+        self.remaining = 0;
+    }
+
     /// Moves the run into a child list that starts at `first` of the list
     /// it was recorded against.
     pub(in crate::parser) fn rebase(&mut self, first: usize) {

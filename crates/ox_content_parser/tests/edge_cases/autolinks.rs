@@ -291,3 +291,31 @@ fn emphasis_still_splits_a_url_where_gfm_does_not_autolink() {
         paragraph.children
     );
 }
+
+#[test]
+fn emphasis_after_an_interrupted_gfm_url_still_pairs() {
+    for (source, expected) in [
+        (
+            "https://example.com/a`x`*b*",
+            r#"<p><a href="https://example.com/a">https://example.com/a</a><code>x</code><em>b</em></p>"#,
+        ),
+        (
+            "https://x.com/&#32;*em*/b",
+            r#"<p><a href="https://x.com/">https://x.com/</a> <em>em</em>/b</p>"#,
+        ),
+        (
+            "https://x.com/&Tab;*em*/b",
+            "<p><a href=\"https://x.com/\">https://x.com/</a>\t<em>em</em>/b</p>",
+        ),
+        (
+            "https://x.com/?q=x&amp;_a_/b",
+            r#"<p><a href="https://x.com/?q=x&amp;_a_/b">https://x.com/?q=x&amp;_a_/b</a></p>"#,
+        ),
+        (
+            "https://x.com/a`x`https://y.com/_a_/b",
+            r#"<p><a href="https://x.com/a">https://x.com/a</a><code>x</code><a href="https://y.com/_a_/b">https://y.com/_a_/b</a></p>"#,
+        ),
+    ] {
+        assert_eq!(render_gfm(source), expected, "for {source:?}");
+    }
+}
