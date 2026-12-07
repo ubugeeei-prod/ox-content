@@ -236,8 +236,8 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
       --tile-hover: color-mix(in srgb, var(--tile) 86%, var(--text) 4%);
       --tile-edge: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
       --hairline: color-mix(in srgb, var(--text) 9%, transparent);
-      --radius: 14px;
-      --radius-sm: 10px;
+      --radius: 10px;
+      --radius-sm: 7px;
       --ease: cubic-bezier(0.2, 0, 0, 1);
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable", system-ui, sans-serif;
@@ -275,7 +275,7 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
     .intro h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
     .intro p { margin-top: 10px; max-width: 60ch; color: var(--muted); font-size: 16px; text-wrap: pretty; }
     .summary { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .summary-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--tile); box-shadow: var(--tile-edge); }
+    .summary-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 6px; background: var(--tile); box-shadow: var(--tile-edge); }
     .summary-item strong { color: var(--text); font-weight: 600; }
     .summary-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .dot-error { background: var(--error); }
@@ -283,7 +283,7 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
     .dot-success { background: var(--success); }
     .toolbar { position: sticky; top: 64px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 8px 16px; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
     .seg { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--tile); box-shadow: var(--tile-edge); }
-    .filter-btn { padding: 4px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: color 140ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease); }
+    .filter-btn { padding: 4px 12px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: color 140ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease); }
     .filter-btn:hover { color: var(--text); }
     .filter-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px var(--hairline); }
     .search { position: relative; flex: 1; min-width: 220px; }
@@ -298,16 +298,16 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
     .card-title em { color: var(--error); font-style: normal; font-weight: 500; }
     .card-desc { font-size: 14px; color: var(--muted); margin-top: 4px; text-wrap: pretty; }
     .card-meta { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
-    .tag { padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 12px; color: var(--muted); }
+    .tag { padding: 2px 8px; border-radius: 4px; background: var(--bg); font-size: 12px; color: var(--muted); }
     .card-warnings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-    .warning-item { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+    .warning-item { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 5px; }
     .warning-item.error { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
     .warning-item.warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
     .card-previews { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
     @media (max-width: 768px) { .frame { padding-inline: 16px; } .card { padding: 18px; } .card-previews { grid-template-columns: 1fr; } .toolbar { top: 64px; } }
     .preview { min-width: 0; }
     .preview-label { margin-bottom: 8px; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .preview-card { overflow: hidden; border-radius: 12px; background: var(--bg); box-shadow: 0 0 0 1px var(--hairline); }
+    .preview-card { overflow: hidden; border-radius: 8px; background: var(--bg); box-shadow: 0 0 0 1px var(--hairline); }
     .preview-img { width: 100%; aspect-ratio: 1200/630; background: color-mix(in srgb, var(--tile) 55%, var(--bg)); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
     .preview-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .preview-body { padding: 10px 14px 12px; }
