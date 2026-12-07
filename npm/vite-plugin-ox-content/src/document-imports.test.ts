@@ -84,6 +84,29 @@ describe("resolveDocumentComponentImports", () => {
     ]);
   });
 
+  it("lets a page import a sibling folder inside the project root", () => {
+    const sibling = resolveDocumentComponentImports({
+      imports: [defaultImport("Counter", "../components/Counter.vue")],
+      documentPath: "/repo/docs/page.md",
+      contentRoot,
+      srcDir: "docs",
+      root: "/repo",
+    });
+    const outside = resolveDocumentComponentImports({
+      imports: [defaultImport("Outside", "../../Outside.vue")],
+      documentPath: "/repo/docs/page.md",
+      contentRoot,
+      srcDir: "docs",
+      root: "/repo",
+    });
+
+    expect(sibling.bindings.map((binding) => binding.resolvedPath)).toEqual([
+      "/repo/components/Counter.vue",
+    ]);
+    expect(outside.bindings).toEqual([]);
+    expect(outside.diagnostics[0]?.message).toContain("escapes the project root");
+  });
+
   it("ignores bare, package, and remote specifiers", () => {
     const result = resolveDocumentComponentImports({
       imports: [

@@ -1,4 +1,5 @@
 import * as path from "path";
+import { hasComponentScript } from "./component-script";
 
 export const DEFAULT_MARKDOWN_EXTENSIONS = [".md", ".markdown", ".mdx"] as const;
 
@@ -45,9 +46,19 @@ export function isMdxFilePath(filePath: string): boolean {
   return pathname.toLowerCase().endsWith(".mdx");
 }
 
-/** Explicit configuration wins; otherwise MDX follows the source extension. */
-export function resolveMdxForFilePath(filePath: string, configured?: boolean): boolean {
-  return configured ?? isMdxFilePath(filePath);
+/**
+ * Explicit configuration wins; otherwise MDX follows the source extension, and
+ * a `.md` page also opts in by declaring its components in a `<script>` block.
+ * Pass the source to allow that opt-in.
+ */
+export function resolveMdxForFilePath(
+  filePath: string,
+  configured?: boolean,
+  source?: string,
+): boolean {
+  return (
+    configured ?? (isMdxFilePath(filePath) || (source !== undefined && hasComponentScript(source)))
+  );
 }
 
 export function stripMarkdownExtension(

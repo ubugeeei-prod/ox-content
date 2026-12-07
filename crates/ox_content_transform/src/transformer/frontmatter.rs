@@ -9,6 +9,9 @@ pub struct PreparedMarkdownSource {
     pub content: String,
     pub frontmatter: FxHashMap<String, serde_json::Value>,
     pub source_origin: SourceOrigin,
+    /// Problems found while preparing the source (e.g. stray code in a
+    /// component `<script>`). The transform reports them with its own errors.
+    pub errors: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -108,7 +111,12 @@ pub(super) fn parse_frontmatter_with_origin(source: &str) -> PreparedMarkdownSou
     // offset gives JS/LSP consumers editor-native positions.
     let source_origin = source_origin_for_content(source, content);
 
-    PreparedMarkdownSource { content: content.to_string(), frontmatter, source_origin }
+    PreparedMarkdownSource {
+        content: content.to_string(),
+        frontmatter,
+        source_origin,
+        errors: Vec::new(),
+    }
 }
 
 fn split_frontmatter(source: &str) -> Option<(&str, &str)> {
@@ -134,6 +142,7 @@ pub(super) fn source_without_frontmatter(source: &str) -> PreparedMarkdownSource
         content: source.to_string(),
         frontmatter: FxHashMap::default(),
         source_origin: SourceOrigin { line: 1, column: 1, ..SourceOrigin::default() },
+        errors: Vec::new(),
     }
 }
 

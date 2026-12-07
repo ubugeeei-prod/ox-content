@@ -710,7 +710,7 @@ export async function transformMarkdown(
 
   const napiOptions = {
     gfm: options.gfm,
-    mdx: resolveMdxForFilePath(filePath, options.mdx),
+    mdx: resolveMdxForFilePath(filePath, options.mdx, source),
     footnotes: options.footnotes,
     semanticFootnotes: options.semanticFootnotes ?? false,
     taskLists: options.taskLists,

@@ -8,6 +8,14 @@ impl<'a> Cursor<'a> {
         Self { src, i: 0 }
     }
 
+    pub(super) fn at(src: &'a str, i: usize) -> Self {
+        Self { src, i }
+    }
+
+    pub(super) fn position(&self) -> usize {
+        self.i
+    }
+
     pub(super) fn is_eof(&self) -> bool {
         self.i >= self.src.len()
     }

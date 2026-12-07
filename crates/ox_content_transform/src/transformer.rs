@@ -1,4 +1,6 @@
+mod component_script;
 mod frontmatter;
+mod island_loads;
 mod options;
 #[cfg(test)]
 mod tests;
@@ -91,7 +93,8 @@ impl MarkdownTransformer {
         // that matches their actual AST footprint.
         let allocator = Allocator::for_source_len(content.len());
         let parse_result = self.parse_document(&allocator, content);
-        let mut errors = preprocessed.errors;
+        let mut errors = prepared.errors.clone();
+        errors.extend(preprocessed.errors);
 
         match parse_result {
             Ok(document) => self.finish(
@@ -130,7 +133,8 @@ impl MarkdownTransformer {
         let allocator = Allocator::for_source_len(content.len());
         let frontmatter =
             serde_json::to_string(&prepared.frontmatter).unwrap_or_else(|_| "{}".to_string());
-        let mut errors = preprocessed.errors;
+        let mut errors = prepared.errors.clone();
+        errors.extend(preprocessed.errors);
 
         match self.parse_document(&allocator, content) {
             Ok(document) => MdastTransform {
@@ -227,7 +231,10 @@ impl MarkdownTransformer {
         frontmatter: String,
         mut errors: Vec<String>,
     ) -> TransformResult {
-        let mut html = self.render_html(document);
+        let metadata = extract_mdx_metadata(document);
+        let mut renderer = HtmlRenderer::with_options(self.renderer_options.clone());
+        renderer.set_island_loads(island_loads::island_loads(&metadata.imports, &mut errors));
+        let mut html = renderer.render(document);
         if self.feature_options.has_postprocess() {
             let postprocessed = features::postprocess_html(&html, &self.feature_options);
             html = postprocessed.html;
@@ -237,7 +244,6 @@ impl MarkdownTransformer {
             html = crate::sanitize::sanitize_html(&html, self.sanitize_options.as_ref());
         }
 
-        let metadata = extract_mdx_metadata(document);
         TransformResult {
             html,
             frontmatter,
@@ -263,13 +269,25 @@ impl MarkdownTransformer {
     }
 
     pub fn prepare_source(&self, source: &str) -> PreparedMarkdownSource {
-        if self.frontmatter {
+        // With MDX on, a leading component `<script>` may come before the
+        // frontmatter. Swap the two so the ordinary split applies; the body
+        // after them keeps its offsets.
+        let hoisted = (self.parser_options.mdx && self.frontmatter)
+            .then(|| component_script::hoist_frontmatter(source))
+            .flatten();
+        let source = hoisted.as_deref().unwrap_or(source);
+
+        let mut prepared = if self.frontmatter {
             parse_frontmatter_with_origin(source)
         } else {
             // Frontmatter-disabled mode keeps a simple owned copy because this
             // value may cross NAPI as a prepared-source payload; the parse hot
             // path borrows from this string rather than reparsing YAML.
             source_without_frontmatter(source)
+        };
+        if self.parser_options.mdx {
+            component_script::blank_component_script(&mut prepared.content, &mut prepared.errors);
         }
+        prepared
     }
 }

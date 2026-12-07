@@ -118,14 +118,65 @@ specifier はそのファイルのディレクトリから解決されます。�
 静的な `import` として生成モジュールに入ります。コンポーネントファイルを
 変えると、Vite HMR がその Markdown モジュールを無効化します。
 
-| 形                                           | island として解決するか            |
-| -------------------------------------------- | ---------------------------------- |
-| `import Name from './file.tsx'`              | `<Name />` を使っていればする      |
-| `import { Chart as Plot } from './file.tsx'` | `<Plot />` を使っていればする      |
-| bare / npm / `https:` specifier              | しない。報告するだけで解決しない   |
-| `srcDir` を出る `../`                        | しない。診断を出し、import しない  |
-| 文書 import とグローバルマップに同じ名前     | そのファイルでは文書 import が勝つ |
-| `mdx: true` のない `.md`                     | しない。ESM は文書 import ではない |
+| 形                                                   | island として解決するか            |
+| ---------------------------------------------------- | ---------------------------------- |
+| `import Name from './file.tsx'`                      | `<Name />` を使っていればする      |
+| `import { Chart as Plot } from './file.tsx'`         | `<Plot />` を使っていればする      |
+| bare / npm / `https:` specifier                      | しない。報告するだけで解決しない   |
+| プロジェクトルートを出る `../`                       | しない。診断を出し、import しない  |
+| 文書 import とグローバルマップに同じ名前             | そのファイルでは文書 import が勝つ |
+| `mdx: true` もコンポーネント `<script>` もない `.md` | しない。ESM は文書 import ではない |
+
+相対 import は Vite プロジェクトの中ならどこでも指せるので、`docs/` 配下の
+ページから `../components/Counter.vue` を import できます。弾かれるのは
+プロジェクトルートの外を指すパスだけです。
+
+### コンポーネント `<script>`
+
+素の `import` 行の代わりに、単一ファイルコンポーネントのように `<script>`
+ブロックでコンポーネントを宣言できます。ブロックは frontmatter の前でも後でも
+構いません。`mdx: true` のない普通の `.md` でも動き、ブロックを持つ `.md`
+ページは MDX 構文を有効にしてコンパイルされます。
+
+```md
+<script>
+import Counter from "../components/Counter.vue" with { island: "visible" }
+</script>
+
+---
+
+title: はじめに
+description: Ox Content の使い方
+---
+
+# はじめに
+
+インタラクティブなデモです:
+
+<Counter />
+```
+
+ブロックに書けるのはモジュール構文、つまり `import` と `export` だけです。
+それ以外の文は報告され、ページには出ません。文書の先頭か frontmatter の直後に
+置いた素の `<script>`（または `<script lang="ts">`）で、最初の文が `import` か
+`export` のものだけが対象です。`<script type="module">`、`<script src>`、
+普通のコードで始まるスクリプトはそのまま HTML です。`mdx: false` でも無効になります。
+
+### import ごとのハイドレーションのタイミング
+
+import 属性で、そのコンポーネントのすべての island がいつ hydrate するかを決められます。
+
+| import                                                 | hydrate するタイミング       |
+| ------------------------------------------------------ | ---------------------------- |
+| `import A from "./A.vue"`                              | すぐ（`eager`、既定）        |
+| `import A from "./A.vue" with { island: "idle" }`      | `requestIdleCallback` の中で |
+| `import A from "./A.vue" with { island: "visible" }`   | 画面に入ったとき             |
+| `with { island: "media", media: "(min-width: 40em)" }` | メディアクエリが一致したとき |
+
+属性は各 island に `data-ox-load`（と `data-ox-media`）として書き出されます。
+[`@ox-content/islands`](./packages/vite-plugin-ox-content.md) のランタイムが読むのと
+同じ属性なので、React、Vue、Svelte、Solid で同じように動きます。未知の
+タイミングは報告され、無視されます。`.mdx` の素の `import` 行にも同じ属性を書けます。
 
 グローバルな `components` マップは、ローカル import を書かないページ向けの
 後方互換フォールバックのままです。フレームワークプラグインは任意で

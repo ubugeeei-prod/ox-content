@@ -1,6 +1,7 @@
 import {
   applyIslandSsrHtml,
   discoverDocumentMdxIslands,
+  hoistFrontmatterAboveComponentScript,
   renderIslandComponentImports,
   resolveContentRootPath,
   resolveMdxForFilePath,
@@ -40,8 +41,10 @@ export async function transformMarkdownWithSvelte(
   options: ResolvedSvelteOptions,
 ): Promise<SvelteTransformResult> {
   const components: ComponentsMap = options.components;
-  const { content: markdownContent, frontmatter } = extractFrontmatter(code);
-  const mdx = resolveMdxForFilePath(id, options.mdx);
+  const { content: markdownContent, frontmatter } = extractFrontmatter(
+    hoistFrontmatterAboveComponentScript(code),
+  );
+  const mdx = resolveMdxForFilePath(id, options.mdx, code);
 
   const baseOptions = {
     srcDir: options.srcDir,
@@ -113,6 +116,7 @@ export async function transformMarkdownWithSvelte(
       documentPath: id,
       contentRoot: resolveContentRootPath({ srcDir: options.srcDir, root: options.root }),
       srcDir: options.srcDir,
+      root: options.root,
     });
     if (options.mdxDocumentProps) {
       return compileSvelteResult(

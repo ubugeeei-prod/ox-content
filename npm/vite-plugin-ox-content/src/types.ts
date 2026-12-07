@@ -4039,6 +4039,13 @@ export interface MdxImport {
   source: string;
   /** Bindings created by the import. */
   specifiers: MdxImportSpecifier[];
+  /**
+   * Import attributes, e.g. `{ island: "visible" }` from
+   * `import Counter from "./Counter.vue" with { island: "visible" }`.
+   * `island` sets when that component's islands hydrate (`eager`, `idle`,
+   * `visible`, or `media` with a `media` query).
+   */
+  attributes?: Record<string, string>;
 }
 
 /**

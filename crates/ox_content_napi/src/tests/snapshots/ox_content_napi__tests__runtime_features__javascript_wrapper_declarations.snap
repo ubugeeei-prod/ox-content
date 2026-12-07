@@ -3342,6 +3342,11 @@ export interface MdxImport {
   source: string
   /** Bindings created by the import. */
   specifiers: Array<MdxImportSpecifier>
+  /**
+   * Import attributes, e.g. `{ island: "visible" }` from
+   * `with { island: "visible" }`. Empty when the statement has none.
+   */
+  attributes: Record<string, string>
 }
 
 /** How a specifier was imported. */

@@ -69,6 +69,10 @@ pub struct MdxImport {
 
     /// Bindings created by the import.
     pub specifiers: Vec<MdxImportSpecifier>,
+
+    /// Import attributes, e.g. `{ island: "visible" }` from
+    /// `with { island: "visible" }`. Empty when the statement has none.
+    pub attributes: HashMap<String, String>,
 }
 
 /// Transform result containing HTML, frontmatter, TOC, and MDX metadata.

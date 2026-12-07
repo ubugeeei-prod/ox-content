@@ -1,6 +1,7 @@
 import {
   applyIslandSsrHtml,
   discoverDocumentMdxIslands,
+  hoistFrontmatterAboveComponentScript,
   resolveContentRootPath,
   resolveMdxForFilePath,
   transformMarkdown as baseTransformMarkdown,
@@ -17,9 +18,9 @@ export async function transformMarkdownWithSolid(
   // `frontmatter: false` means the body is taken verbatim, so a leading `---`
   // block stays in the rendered document instead of becoming module exports.
   const { content: markdownContent, frontmatter } = options.frontmatter
-    ? extractFrontmatter(code)
+    ? extractFrontmatter(hoistFrontmatterAboveComponentScript(code))
     : { content: code, frontmatter: {} };
-  const mdx = resolveMdxForFilePath(id, options.mdx);
+  const mdx = resolveMdxForFilePath(id, options.mdx, code);
   const baseOptions = createBaseOptions(options, mdx);
 
   if (mdx) {
@@ -35,6 +36,7 @@ export async function transformMarkdownWithSolid(
         root: options.root,
       }),
       srcDir: options.srcDir,
+      root: options.root,
     });
     const html = options.renderIsland
       ? await applyIslandSsrHtml(

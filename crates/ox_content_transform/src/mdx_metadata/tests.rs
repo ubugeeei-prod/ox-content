@@ -2,8 +2,8 @@ use ox_content_allocator::Allocator;
 use ox_content_parser::{Parser, ParserOptions};
 
 use super::{
-    MdxImport, MdxImportSpecifier, MdxImportSpecifierKind, MdxMetadata, extract_mdx_metadata,
-    specifier,
+    MdxImport, MdxImportAttribute, MdxImportSpecifier, MdxImportSpecifierKind, MdxMetadata,
+    extract_mdx_metadata, specifier,
 };
 
 fn parse_doc(source: &str) -> MdxMetadata {
@@ -32,6 +32,7 @@ fn collects_default_named_and_namespace_imports() {
             MdxImport {
                 source: "./Alert".into(),
                 specifiers: vec![spec("default", "Alert", MdxImportSpecifierKind::Default)],
+                attributes: vec![],
             },
             MdxImport {
                 source: "./Chart".into(),
@@ -39,10 +40,12 @@ fn collects_default_named_and_namespace_imports() {
                     spec("Chart", "Chart", MdxImportSpecifierKind::Named),
                     spec("Foo", "Bar", MdxImportSpecifierKind::Named),
                 ],
+                attributes: vec![],
             },
             MdxImport {
                 source: "./icons".into(),
                 specifiers: vec![spec("*", "Icons", MdxImportSpecifierKind::Namespace)],
+                attributes: vec![],
             },
             MdxImport {
                 source: "./mixed".into(),
@@ -50,8 +53,9 @@ fn collects_default_named_and_namespace_imports() {
                     spec("default", "Def", MdxImportSpecifierKind::Default),
                     spec("A", "A", MdxImportSpecifierKind::Named),
                 ],
+                attributes: vec![],
             },
-            MdxImport { source: "./side-effect".into(), specifiers: vec![] },
+            MdxImport { source: "./side-effect".into(), specifiers: vec![], attributes: vec![] },
         ]
     );
 }
@@ -86,6 +90,7 @@ fn collects_type_only_imports_and_export_declarations() {
             MdxImport {
                 source: "./Props".into(),
                 specifiers: vec![spec("default", "Props", MdxImportSpecifierKind::Default)],
+                attributes: vec![],
             },
             MdxImport {
                 source: "./chart".into(),
@@ -93,6 +98,7 @@ fn collects_type_only_imports_and_export_declarations() {
                     spec("ChartData", "ChartData", MdxImportSpecifierKind::Named),
                     spec("Series", "ChartSeries", MdxImportSpecifierKind::Named),
                 ],
+                attributes: vec![],
             },
         ]
     );
@@ -130,4 +136,36 @@ fn empty_when_mdx_nodes_are_absent() {
     let document = Parser::new(&allocator, "# Hello").parse().unwrap();
     let meta = extract_mdx_metadata(&document);
     assert_eq!(meta, MdxMetadata::default());
+}
+
+#[test]
+fn collects_import_attributes_and_keeps_parsing_after_them() {
+    let meta = parse_doc(
+        "import Counter from './Counter.vue' with { island: \"visible\" }\n\
+         import { Chart } from './Chart' with { island: 'media', \"media\": \"(min-width: 40em)\" };\n\
+         import data from './data.json' assert { type: 'json' }\n\
+         import Broken from './Broken' with { island }\n\
+         import After from './After'\n",
+    );
+
+    let attribute =
+        |key: &str, value: &str| MdxImportAttribute { key: key.into(), value: value.into() };
+    assert_eq!(meta.imports.len(), 5);
+    assert_eq!(meta.imports[0].attributes, vec![attribute("island", "visible")]);
+    assert_eq!(meta.imports[0].attribute("island"), Some("visible"));
+    assert_eq!(
+        meta.imports[1].attributes,
+        vec![attribute("island", "media"), attribute("media", "(min-width: 40em)")]
+    );
+    assert_eq!(meta.imports[2].attributes, vec![attribute("type", "json")]);
+    assert_eq!(meta.imports[3].source, "./Broken");
+    assert!(meta.imports[3].attributes.is_empty());
+    assert_eq!(
+        meta.imports[4],
+        MdxImport {
+            source: "./After".into(),
+            specifiers: vec![spec("default", "After", MdxImportSpecifierKind::Default)],
+            attributes: vec![],
+        }
+    );
 }

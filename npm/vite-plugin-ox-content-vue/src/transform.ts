@@ -5,6 +5,7 @@
 import {
   applyIslandSsrHtml,
   discoverDocumentMdxIslands,
+  hoistFrontmatterAboveComponentScript,
   renderIslandComponentImports,
   resolveContentRootPath,
   resolveMdxForFilePath,
@@ -45,8 +46,10 @@ export async function transformMarkdownWithVue(
   options: TransformOptions,
 ): Promise<VueTransformResult> {
   const { components } = options;
-  const { content: markdownContent, frontmatter } = extractFrontmatter(code);
-  const mdx = resolveMdxForFilePath(id, options.mdx);
+  const { content: markdownContent, frontmatter } = extractFrontmatter(
+    hoistFrontmatterAboveComponentScript(code),
+  );
+  const mdx = resolveMdxForFilePath(id, options.mdx, code);
 
   const baseOptions = {
     srcDir: options.srcDir,
@@ -115,6 +118,7 @@ export async function transformMarkdownWithVue(
       documentPath: id,
       contentRoot: resolveContentRootPath({ srcDir: options.srcDir, root: options.root }),
       srcDir: options.srcDir,
+      root: options.root,
     });
     const html = options.renderIsland
       ? await applyIslandSsrHtml(

@@ -35,9 +35,9 @@ describe("document-local Solid islands", () => {
     expect(second.code).not.toContain("./a/Chart.tsx");
   });
 
-  it("rejects an import that escapes the content root", async () => {
+  it("rejects an import that leaves the project", async () => {
     const result = await transformMarkdownWithSolid(
-      "import Outside from '../../Outside.tsx'\n\n<Outside />\n",
+      "import Outside from '../../../Outside.tsx'\n\n<Outside />\n",
       "/repo/docs/nested/page.mdx",
       createOptions({ components: {} }),
     );
