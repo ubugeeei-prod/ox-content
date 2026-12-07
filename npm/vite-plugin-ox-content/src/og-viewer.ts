@@ -217,113 +217,151 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OG Viewer - ox-content</title>
+  <title>OG Viewer — ox-content</title>
   <style>
+    /*
+     * Drawn to match the Ox Content docs: neutral off-black / off-white
+     * surfaces, a monochrome accent, no dividing rules, and rounded tiles one
+     * step off the page wherever something needs a boundary. Inter and
+     * JetBrains Mono are used when installed; nothing is fetched.
+     */
     :root {
       --bg: #ffffff;
-      --bg-card: #f5f7fb;
-      --bg-preview: #ffffff;
-      --text: #131a30;
-      --text-muted: #4f607b;
-      --border: #d2dbea;
-      --accent: #4f6fae;
-      --accent-light: #eef2fa;
-      --error: #dc2626;
-      --error-bg: #fef2f2;
-      --warning: #d97706;
-      --warning-bg: #fffbeb;
-      --success: #16a34a;
-      --tag-bg: #ecf3ff;
-      --radius: 16px;
+      --tile: #f6f6f7;
+      --text: #18181b;
+      --muted: #5f5f67;
+      --error: #c8323f;
+      --warning: #a16207;
+      --success: #15803d;
+      --tile-hover: color-mix(in srgb, var(--tile) 86%, var(--text) 4%);
+      --tile-edge: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
+      --hairline: color-mix(in srgb, var(--text) 9%, transparent);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI Variable", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
+      color-scheme: light dark;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #060816;
-        --bg-card: #0d1528;
-        --bg-preview: #10172d;
-        --text: #ebf2ff;
-        --text-muted: #8ea0bf;
-        --border: #223252;
-        --accent: #86a4da;
-        --accent-light: #151730;
-        --error: #f87171;
-        --error-bg: #450a0a;
-        --warning: #fbbf24;
-        --warning-bg: #451a03;
-        --success: #4ade80;
-        --tag-bg: #131b33;
+        --bg: #09090b;
+        --tile: #131316;
+        --text: #ececef;
+        --muted: #8e8e96;
+        --error: #ff7b86;
+        --warning: #e8c170;
+        --success: #7ee2a8;
       }
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at top left, rgba(79,111,174,0.10), transparent 24%), radial-gradient(circle at 85% 14%, rgba(145,237,233,0.08), transparent 22%), var(--bg); color: var(--text); }
-    .header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-    .header svg { width: 28px; height: 28px; color: var(--accent); }
-    .header h1 { font-size: 18px; font-weight: 600; }
-    .header h1 span { color: var(--text-muted); font-weight: 400; }
+    html { font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }
+    ::selection { background: color-mix(in srgb, var(--text) 18%, transparent); }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+    button, input { font: inherit; color: inherit; }
+    .frame { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
+    .header { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+    .header-inner { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+    .header svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+    .header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+    .header h1 span { color: var(--muted); font-weight: 400; }
     .header-actions { margin-left: auto; }
-    .btn { padding: 6px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text); cursor: pointer; font-size: 13px; transition: all 0.15s; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .summary { padding: 12px 24px; display: flex; gap: 20px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-muted); flex-wrap: wrap; align-items: center; }
-    .summary-item { display: flex; align-items: center; gap: 4px; }
-    .summary-item strong { color: var(--text); }
-    .summary-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .btn { padding: 6px 14px; border: 0; border-radius: var(--radius-sm); background: var(--tile); box-shadow: var(--tile-edge); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 220ms var(--ease), transform 220ms var(--ease); }
+    .btn:hover { background: var(--tile-hover); }
+    .btn:disabled { color: var(--muted); cursor: progress; }
+    .intro { padding-block: 40px 20px; }
+    .intro h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+    .intro p { margin-top: 10px; max-width: 60ch; color: var(--muted); font-size: 16px; text-wrap: pretty; }
+    .summary { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .summary-item { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--tile); box-shadow: var(--tile-edge); }
+    .summary-item strong { color: var(--text); font-weight: 600; }
+    .summary-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .dot-error { background: var(--error); }
     .dot-warning { background: var(--warning); }
     .dot-success { background: var(--success); }
-    .toolbar { padding: 12px 24px; display: flex; gap: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
-    .filter-btn { padding: 4px 12px; border: 1px solid var(--border); border-radius: 16px; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 12px; transition: all 0.15s; }
-    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .search-input { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 13px; flex: 1; min-width: 200px; }
-    .search-input::placeholder { color: var(--text-muted); }
-    .container { padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1200px; margin: 0 auto; }
-    .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); overflow: hidden; }
-    .card-header { padding: 16px; border-bottom: 1px solid var(--border); }
-    .card-path { font-size: 12px; color: var(--text-muted); font-family: monospace; margin-bottom: 4px; }
-    .card-title { font-size: 16px; font-weight: 600; }
-    .card-desc { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
-    .card-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
-    .tag { padding: 2px 8px; background: var(--tag-bg); border-radius: 4px; font-size: 11px; color: var(--text-muted); }
-    .card-warnings { padding: 8px 16px; display: flex; flex-direction: column; gap: 4px; }
-    .warning-item { font-size: 12px; padding: 4px 8px; border-radius: 4px; }
-    .warning-item.error { background: var(--error-bg); color: var(--error); }
-    .warning-item.warning { background: var(--warning-bg); color: var(--warning); }
-    .card-previews { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .card-previews { grid-template-columns: 1fr; } }
-    .preview { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-    .preview-label { padding: 6px 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--bg); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
-    .preview-card { background: var(--bg-preview); }
-    .preview-img { width: 100%; aspect-ratio: 1200/630; background: linear-gradient(135deg, var(--accent-light), var(--bg-card)); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; overflow: hidden; }
-    .preview-img img { width: 100%; height: 100%; object-fit: cover; }
-    .preview-body { padding: 10px 12px; }
-    .preview-url { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .preview-title { font-size: 14px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .preview-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .empty { text-align: center; padding: 60px; color: var(--text-muted); }
-    .spin { animation: spin 0.6s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .toolbar { position: sticky; top: 64px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 8px 16px; background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+    .seg { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--tile); box-shadow: var(--tile-edge); }
+    .filter-btn { padding: 4px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: color 140ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease); }
+    .filter-btn:hover { color: var(--text); }
+    .filter-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px var(--hairline); }
+    .search { position: relative; flex: 1; min-width: 220px; }
+    .search svg { position: absolute; left: 12px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input { width: 100%; padding: 7px 12px 7px 34px; border: 0; border-radius: var(--radius-sm); background: var(--tile); box-shadow: var(--tile-edge); font-size: 13px; transition: box-shadow 220ms var(--ease); }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { outline: none; box-shadow: var(--tile-edge), 0 0 0 2px var(--hairline); }
+    .container { display: flex; flex-direction: column; gap: 16px; padding-block: 8px 64px; }
+    .card { border-radius: var(--radius); background: var(--tile); box-shadow: var(--tile-edge); padding: 24px; }
+    .card-path { font: 12px/1.5 var(--mono); color: var(--muted); margin-bottom: 6px; overflow-wrap: anywhere; }
+    .card-title { font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+    .card-title em { color: var(--error); font-style: normal; font-weight: 500; }
+    .card-desc { font-size: 14px; color: var(--muted); margin-top: 4px; text-wrap: pretty; }
+    .card-meta { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .tag { padding: 2px 8px; border-radius: 6px; background: var(--bg); font-size: 12px; color: var(--muted); }
+    .card-warnings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .warning-item { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+    .warning-item.error { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .warning-item.warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .card-previews { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    @media (max-width: 768px) { .frame { padding-inline: 16px; } .card { padding: 18px; } .card-previews { grid-template-columns: 1fr; } .toolbar { top: 64px; } }
+    .preview { min-width: 0; }
+    .preview-label { margin-bottom: 8px; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .preview-card { overflow: hidden; border-radius: 12px; background: var(--bg); box-shadow: 0 0 0 1px var(--hairline); }
+    .preview-img { width: 100%; aspect-ratio: 1200/630; background: color-mix(in srgb, var(--tile) 55%, var(--bg)); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+    .preview-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .preview-body { padding: 10px 14px 12px; }
+    .preview-url { font-size: 12px; color: var(--muted); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-title { font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .preview-desc { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .empty { padding: 72px 24px; border-radius: var(--radius); background: var(--tile); box-shadow: var(--tile-edge); text-align: center; color: var(--muted); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:active, .filter-btn:active { transform: scale(0.97); transition-duration: 80ms; }
+      .intro, .summary, .toolbar { animation: rise 720ms var(--ease-out) both; }
+      .summary { animation-delay: 60ms; }
+      .toolbar { animation-delay: 120ms; }
+      .card { animation: rise 480ms var(--ease-out) both; }
+      .card:nth-child(2) { animation-delay: 50ms; }
+      .card:nth-child(3) { animation-delay: 100ms; }
+      .card:nth-child(n + 4) { animation-delay: 150ms; }
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-    <h1>OG Viewer <span>/ ox-content</span></h1>
-    <div class="header-actions">
-      <button class="btn" id="refresh-btn" onclick="refresh()">Refresh</button>
+  <header class="header">
+    <div class="frame header-inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <h1>OG Viewer <span>/ ox-content</span></h1>
+      <div class="header-actions">
+        <button class="btn" id="refresh-btn" type="button" onclick="refresh()">Refresh</button>
+      </div>
     </div>
-  </div>
-  <div class="summary" id="summary">
-    <div class="summary-item"><strong id="s-pages">${pages.length}</strong>&nbsp;pages</div>
-    <div class="summary-item"><span class="summary-dot dot-error"></span>&nbsp;<strong id="s-errors">${totalErrors}</strong>&nbsp;errors</div>
-    <div class="summary-item"><span class="summary-dot dot-warning"></span>&nbsp;<strong id="s-warnings">${totalWarnings}</strong>&nbsp;warnings</div>
-    <div class="summary-item"><span class="summary-dot ${generateOgImage ? "dot-success" : "dot-warning"}"></span>&nbsp;ogImage: <strong>${generateOgImage ? "enabled" : "disabled"}</strong></div>
-  </div>
-  <div class="toolbar">
-    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
-    <button class="filter-btn" data-filter="warnings" onclick="setFilter('warnings')">Warnings</button>
-    <button class="filter-btn" data-filter="errors" onclick="setFilter('errors')">Errors</button>
-    <input class="search-input" type="text" placeholder="Search pages..." oninput="applyFilters()" id="search-input">
-  </div>
-  <div class="container" id="container"></div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <h2>Open Graph preview</h2>
+      <p>Every page's title, description and card image as social networks will see them, checked for the problems that make a share look broken.</p>
+    </section>
+    <div class="summary" id="summary">
+      <div class="summary-item"><strong id="s-pages">${pages.length}</strong> pages</div>
+      <div class="summary-item"><span class="summary-dot dot-error"></span><strong id="s-errors">${totalErrors}</strong> errors</div>
+      <div class="summary-item"><span class="summary-dot dot-warning"></span><strong id="s-warnings">${totalWarnings}</strong> warnings</div>
+      <div class="summary-item"><span class="summary-dot ${generateOgImage ? "dot-success" : "dot-warning"}"></span>ogImage <strong>${generateOgImage ? "enabled" : "disabled"}</strong></div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Filter pages">
+        <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all" onclick="setFilter('all')">All</button>
+        <button class="filter-btn" type="button" aria-pressed="false" data-filter="warnings" onclick="setFilter('warnings')">Warnings</button>
+        <button class="filter-btn" type="button" aria-pressed="false" data-filter="errors" onclick="setFilter('errors')">Errors</button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-input" type="text" placeholder="Search pages…" aria-label="Search pages" oninput="applyFilters()" id="search-input">
+      </label>
+    </div>
+    <div class="container" id="container"></div>
+  </main>
 
   <script>
     let pages = ${inlineScriptJson(pages)};
@@ -331,7 +369,11 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
 
     function setFilter(f) {
       currentFilter = f;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const on = b.dataset.filter === f;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       applyFilters();
     }
 
@@ -370,14 +412,14 @@ export function renderViewerHtml(pages: PageOgData[], options: ResolvedOptions):
         return '<div class="card">'
           + '<div class="card-header">'
           + '<div class="card-path">' + esc(p.path) + ' &rarr; ' + esc(p.urlPath) + '</div>'
-          + '<div class="card-title">' + (esc(p.title) || '<em style="color:var(--error)">No title</em>') + '</div>'
+          + '<div class="card-title">' + (esc(p.title) || '<em>No title</em>') + '</div>'
           + (p.description ? '<div class="card-desc">' + esc(p.description) + '</div>' : '')
           + (tags || author ? '<div class="card-meta">' + author + tags + '</div>' : '')
-          + '</div>'
           + (warnings ? '<div class="card-warnings">' + warnings + '</div>' : '')
+          + '</div>'
           + '<div class="card-previews">'
-          + '<div class="preview"><div class="preview-label">Twitter (summary_large_image)</div><div class="preview-card"><div class="preview-img">' + imgHtml + '</div><div class="preview-body"><div class="preview-url">' + esc(siteHost) + '</div><div class="preview-title">' + esc(p.title) + '</div><div class="preview-desc">' + esc(p.description) + '</div></div></div></div>'
-          + '<div class="preview"><div class="preview-label">Facebook (Open Graph)</div><div class="preview-card"><div class="preview-img">' + imgHtml + '</div><div class="preview-body"><div class="preview-url">' + esc(siteHost) + '</div><div class="preview-title">' + esc(p.title) + '</div><div class="preview-desc">' + esc(p.description) + '</div></div></div></div>'
+          + '<div class="preview"><div class="preview-label">X / Twitter · summary_large_image</div><div class="preview-card"><div class="preview-img">' + imgHtml + '</div><div class="preview-body"><div class="preview-url">' + esc(siteHost) + '</div><div class="preview-title">' + esc(p.title) + '</div><div class="preview-desc">' + esc(p.description) + '</div></div></div></div>'
+          + '<div class="preview"><div class="preview-label">Facebook · Open Graph</div><div class="preview-card"><div class="preview-img">' + imgHtml + '</div><div class="preview-body"><div class="preview-url">' + esc(siteHost) + '</div><div class="preview-title">' + esc(p.title) + '</div><div class="preview-desc">' + esc(p.description) + '</div></div></div></div>'
           + '</div>'
           + '</div>';
       }).join('');
