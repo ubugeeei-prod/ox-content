@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.11.2] - 2026-12-07
+
+### Bug Fixes
+
+- lay skin features out as a grid instead of stacked boxes (#1624) _(affects: npm: @ox-content/theme-analog-film, @ox-content/theme-atlas, @ox-content/theme-aurora, @ox-content/theme-bauhaus, @ox-content/theme-blueprint, @ox-content/theme-blur-glass, @ox-content/theme-brutalist, @ox-content/theme-clay (+19 more); tooling)_
+
 ## [3.11.1] - 2026-12-07
 
 ### Documentation
