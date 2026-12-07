@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.11.0] - 2026-12-07
+
+### Bug Fixes
+
+- drop the focus ring on the search modal's input (#1609) _(affects: crates: ox_content_ssg)_
+- prepare browser libraries in Workers Builds (#1614) _(affects: docs, tooling)_
+- simplify links and repair mobile navigation (#1612) _(affects: crates: ox_content_ssg; npm: @ox-content/vite-plugin; docs)_
+
+### Documentation
+
+- clarify first-time GitHub authorization (#1613) _(affects: docs)_
+- draw OG cards to match the restyled site (#1611) _(affects: docs)_
+- restyle the docs site — monochrome palette, seamless chrome, Inter type and motion (#1608) _(affects: docs)_
+
 ## [3.10.2] - 2026-11-26
 
 ### Bug Fixes
