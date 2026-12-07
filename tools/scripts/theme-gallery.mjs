@@ -290,7 +290,7 @@ const html = `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<style>${readFileSync(join(HERE, "theme-gallery.css"), "utf-8")}</style>
+<style>${["theme-gallery.css", "theme-gallery-stage.css"].map((f) => readFileSync(join(HERE, f), "utf-8")).join("\n")}</style>
 <div id="app"></div>
 <script type="application/json" id="data">${JSON.stringify(DATA).replace(/</g, "\\u003c")}</script>
 <script>${readFileSync(join(HERE, "theme-gallery.js"), "utf-8")}</script>

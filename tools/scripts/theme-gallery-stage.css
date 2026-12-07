@@ -1,0 +1,181 @@
+/*
+ * Theme gallery chrome, part two: the control bar, preview frame, motion and
+ * the narrow-screen layout. Tokens and the sidebar live in theme-gallery.css.
+ */
+
+/* ---------- Stage ---------- */
+
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+  min-width: 0;
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 0.75rem;
+  background: color-mix(in srgb, var(--g-bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-tile);
+  box-shadow: var(--g-tile-edge);
+}
+
+.seg button {
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--g-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--g-dur-fast) var(--g-ease),
+    background-color var(--g-dur) var(--g-ease),
+    box-shadow var(--g-dur) var(--g-ease),
+    transform var(--g-dur) var(--g-ease);
+}
+
+.seg button:hover {
+  color: var(--g-text);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--g-bg);
+  color: var(--g-text);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--g-hairline);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.recipe {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--g-tile);
+  box-shadow: var(--g-tile-edge);
+  color: var(--g-muted);
+  font: 12px/1.4 var(--g-mono);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.frame-wrap {
+  min-height: 0;
+  padding: 0.25rem 1.5rem 0;
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 640px;
+  border: 0;
+  border-radius: var(--g-radius);
+  background: var(--g-tile);
+  box-shadow:
+    0 0 0 1px var(--g-hairline),
+    0 24px 64px -32px rgb(0 0 0 / 0.35);
+}
+
+.meta {
+  margin: 0;
+  max-width: 96ch;
+  padding: 1rem 1.5rem 1.75rem;
+  color: var(--g-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.meta strong {
+  color: var(--g-text);
+  font-weight: 500;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes g-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opt:active,
+  .seg button:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  .panel,
+  .controls,
+  .frame-wrap {
+    animation: g-rise 720ms var(--g-ease-out) both;
+  }
+
+  .controls {
+    animation-delay: 70ms;
+  }
+
+  .frame-wrap {
+    animation-delay: 140ms;
+  }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  #app {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    position: static;
+    max-height: none;
+    padding: 1.25rem 1rem 0.5rem;
+  }
+
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .controls {
+    padding-inline: 1rem;
+  }
+
+  .frame-wrap {
+    padding-inline: 1rem;
+  }
+
+  .meta {
+    padding-inline: 1rem;
+  }
+
+  iframe {
+    min-height: 520px;
+  }
+}
