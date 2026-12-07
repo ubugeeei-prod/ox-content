@@ -10,6 +10,7 @@ mod angle;
 mod autolink;
 mod bracket_match;
 mod brackets;
+mod byte_skip;
 mod code_runs;
 mod code_span;
 mod emphasis;

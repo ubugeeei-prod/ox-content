@@ -13,6 +13,7 @@
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
+use super::byte_skip::next_bracket_byte;
 use crate::parser::Parser;
 
 /// Brackets recorded so far, keyed by the address of the `[`.
@@ -133,7 +134,15 @@ impl<'a> Parser<'a> {
         let give_up = start.saturating_add(DIRECT_SCAN_BYTES);
         let mut depth = 1usize;
         let mut cursor = start;
+        let limit = give_up.min(bytes.len());
         while cursor < bytes.len() {
+            if cursor >= give_up {
+                return None;
+            }
+            cursor = next_bracket_byte(bytes, cursor, limit);
+            if cursor >= bytes.len() {
+                break;
+            }
             if cursor >= give_up {
                 return None;
             }
@@ -169,6 +178,11 @@ impl<'a> Parser<'a> {
         let mut cursor = start;
         let mut found = None;
         while cursor < bytes.len() {
+            // Plain bytes would only step by one, which is never recorded.
+            cursor = next_bracket_byte(bytes, cursor, bytes.len());
+            if cursor >= bytes.len() {
+                break;
+            }
             match self.bracket_step(content, cursor) {
                 Step::Open => {
                     open.push(cursor);

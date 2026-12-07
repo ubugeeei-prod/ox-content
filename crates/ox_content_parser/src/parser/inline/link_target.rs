@@ -5,6 +5,7 @@
 //! and the surrounding whitespace rules. Escaped destinations/titles are
 //! unescaped into the arena so the AST keeps borrowing from parser memory.
 
+use super::byte_skip::next_destination_byte;
 use crate::parser::Parser;
 #[allow(unused_imports)]
 use crate::profile_span_detail;
@@ -138,6 +139,11 @@ pub(in crate::parser) fn parse_destination(content: &str, i: usize) -> Option<(&
     let mut needs_unescape = false;
     let mut j = i;
     while j < bytes.len() {
+        // Skip the URL bytes the match below would only step over.
+        j = next_destination_byte(bytes, j);
+        if j >= bytes.len() {
+            break;
+        }
         match bytes[j] {
             b'\\' if is_escape(bytes, j) => {
                 needs_unescape = true;
