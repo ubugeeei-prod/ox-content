@@ -273,6 +273,11 @@ body .mobile-footer {
   display: block;
   width: 100%;
   height: auto;
+  /* The source shots are clipped to each skin's hero, so their heights vary
+     slightly; pin the ratio so every row lines up. */
+  aspect-ratio: 1048 / 632;
+  object-fit: cover;
+  object-position: top;
   margin: 0;
   border: 0;
   border-radius: var(--docs-radius-sm);
