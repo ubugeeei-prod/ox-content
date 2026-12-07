@@ -204,14 +204,8 @@ impl<'a> Parser<'a> {
             let pushed = run.children.len();
             // Link text is not autolinked, so a URL there splits as before.
             let autolinked = run.open.is_empty() && bare_urls.is_some();
-            let url_end = match bare_urls.as_deref_mut() {
-                Some(urls) if autolinked && matches!(bytes[pos], b'*' | b'_') => {
-                    urls.end_covering(content, pos)
-                }
-                _ => None,
-            };
-            if let Some(url_end) = url_end {
-                let end = (pos + Self::marker_run_len(bytes, pos, bytes[pos])).min(url_end);
+            let url_text = bare_urls.as_deref_mut().filter(|_| autolinked);
+            if let Some(end) = url_text.and_then(|urls| urls.delimiter_text_end(content, pos)) {
                 Self::push_text(&mut run.children, &content[pos..end], offset + pos, offset + end);
                 pos = end;
             } else if bytes[pos] == b'[' {

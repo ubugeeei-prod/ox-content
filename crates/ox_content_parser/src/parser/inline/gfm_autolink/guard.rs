@@ -31,13 +31,24 @@ impl BareUrls {
         Self { ranges: None }
     }
 
-    /// End of the bare URL whose interior holds byte `pos` of `content`,
-    /// or `None` when no URL covers it.
-    pub(in crate::parser::inline) fn end_covering(
+    /// End of the text a `*`/`_` run at `pos` makes when it sits inside a
+    /// bare URL: the run, cut off where the URL ends. `None` leaves the run
+    /// to be read as a delimiter.
+    pub(in crate::parser::inline) fn delimiter_text_end(
         &mut self,
         content: &str,
         pos: usize,
     ) -> Option<usize> {
+        let bytes = content.as_bytes();
+        let marker = *bytes.get(pos).filter(|byte| matches!(byte, b'*' | b'_'))?;
+        let url_end = self.end_covering(content, pos)?;
+        let run = bytes[pos..].iter().take_while(|&&byte| byte == marker).count();
+        Some((pos + run).min(url_end))
+    }
+
+    /// End of the bare URL whose interior holds byte `pos` of `content`,
+    /// or `None` when no URL covers it.
+    fn end_covering(&mut self, content: &str, pos: usize) -> Option<usize> {
         let ranges = self.ranges.get_or_insert_with(|| url_ranges(content));
         let index = ranges.partition_point(|&(_, end)| end <= pos);
         ranges.get(index).filter(|&&(start, _)| start < pos).map(|&(_, end)| end)
