@@ -61,7 +61,7 @@
   },
   "dependencies": {
     "@ox-content/napi": "workspace:*",
-    "@rollup/pluginutils": "^5.5.1",
+    "@rollup/pluginutils": "^5.6.0",
     "markdown-it": "^15.0.2",
     "markdown-it-anchor": "^10.1.0",
     "rehype-parse": "^9.0.1",
