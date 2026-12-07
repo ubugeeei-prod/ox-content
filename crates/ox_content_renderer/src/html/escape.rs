@@ -49,8 +49,13 @@ static URL_ESCAPE_FLAG: [u8; 256] = {
     t
 };
 
+static ESCAPE_PADDED: [Padded; 256] = fused::padded(&ESCAPE_TABLE);
+static URL_ESCAPE_PADDED: [Padded; 256] = fused::padded(&URL_ESCAPE_TABLE);
+
+mod fused;
 mod nibble;
 
+use fused::Padded;
 use nibble::{ESCAPE_NIBBLES, NibbleTables, URL_ESCAPE_NIBBLES, first_flagged_simd};
 
 const ONES: u64 = 0x0101_0101_0101_0101;
@@ -229,12 +234,14 @@ fn escape_into(
     mask_of: impl Fn(u64) -> u64,
     flags: &[u8; 256],
     table: &[&'static str; 256],
+    padded: &[Padded; 256],
     tables: &NibbleTables,
 ) {
     // The invariant: bytes in `s[start..i]` have not been copied yet, and
     // everything before `start` has already been emitted in escaped form.
+    // The vector pass handles all but the last few bytes of longer strings.
     let bytes = s.as_bytes();
-    let mut start = 0usize;
+    let mut start = fused::escape_prefix(out, s, padded, tables);
 
     loop {
         let i = first_flagged(bytes, start, &mask_of, flags, tables);
@@ -259,7 +266,7 @@ pub(super) fn write_escaped_into(out: &mut String, s: &str) {
     // `reserve(s.len())` covers the no-escape case exactly and reduces growth
     // even when replacements make the final output longer.
     out.reserve(s.len());
-    escape_into(out, s, escape_mask, &ESCAPE_FLAG, &ESCAPE_TABLE, &ESCAPE_NIBBLES);
+    escape_into(out, s, escape_mask, &ESCAPE_FLAG, &ESCAPE_TABLE, &ESCAPE_PADDED, &ESCAPE_NIBBLES);
 }
 
 pub(super) fn write_url_escaped_into(out: &mut String, s: &str) {
@@ -268,7 +275,15 @@ pub(super) fn write_url_escaped_into(out: &mut String, s: &str) {
     // Ampersand stays HTML-escaped because the result is written inside an
     // HTML attribute, while spaces and tag delimiters are percent encoded to
     // keep the URL value itself stable.
-    escape_into(out, s, url_escape_mask, &URL_ESCAPE_FLAG, &URL_ESCAPE_TABLE, &URL_ESCAPE_NIBBLES);
+    escape_into(
+        out,
+        s,
+        url_escape_mask,
+        &URL_ESCAPE_FLAG,
+        &URL_ESCAPE_TABLE,
+        &URL_ESCAPE_PADDED,
+        &URL_ESCAPE_NIBBLES,
+    );
 }
 
 /// Escapes attribute values, including line endings, directly into the output.

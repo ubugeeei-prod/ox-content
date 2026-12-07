@@ -187,3 +187,45 @@ fn short_run_copy_keeps_multibyte_sequences_intact() {
         }
     }
 }
+
+#[test]
+fn vector_pass_appends_after_existing_output_and_keeps_chars_whole() {
+    // Multi-byte characters straddling every 16-byte step boundary, with
+    // escapes on either side, appended to buffers that are already
+    // non-empty and sized to force the vector pass to grow them.
+    for len in 14..70usize {
+        for at in 0..len {
+            let mut s = "a".repeat(len);
+            s.replace_range(at..=at, if at % 3 == 0 { "é" } else { "漢" });
+            for escaped in [0, len / 2, len.saturating_sub(1)] {
+                let mut with_escape = s.clone();
+                if with_escape.is_char_boundary(escaped) {
+                    with_escape.insert(escaped, if escaped % 2 == 0 { '"' } else { '<' });
+                }
+                for capacity in [0, 7, with_escape.len() + 7] {
+                    let mut out = String::with_capacity(capacity);
+                    out.push_str("prefix:");
+                    write_escaped_into(&mut out, &with_escape);
+                    let expected =
+                        format!("prefix:{}", reference(&with_escape, &ESCAPE_FLAG, &ESCAPE_TABLE));
+                    assert_eq!(out, expected, "{with_escape:?} capacity {capacity}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn vector_pass_grows_the_buffer_for_dense_replacements() {
+    // Every byte expands (`"` to six bytes), so the spare-capacity bound is
+    // re-established after almost every step.
+    for len in [16usize, 17, 31, 32, 33, 64, 1000, 4099] {
+        for byte in ["\"", "&", "<", "'", " "] {
+            let s = byte.repeat(len);
+            check(&s);
+            let mut out = String::from("x");
+            write_escaped_into(&mut out, &s);
+            assert_eq!(out.len(), 1 + reference(&s, &ESCAPE_FLAG, &ESCAPE_TABLE).len());
+        }
+    }
+}
