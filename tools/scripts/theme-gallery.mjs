@@ -277,8 +277,20 @@ const schemeData = palettes.flatMap((p) => {
 
 const DATA = { skins, schemes: schemeData, base: `${SSG_CSS}\n${ENTRY_CSS}`, landing, article };
 
-const html = `<title>Ox Content Theme Gallery</title>
-<style>${readFileSync(join(HERE, "theme-gallery.css"), "utf-8")}</style>
+const html = `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Gallery — Ox Content</title>
+<meta name="description" content="Every Ox Content skin paired with every color scheme, rendered with the real SSG stylesheet.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml">
+<!-- Same faces as the docs site (docs/vite.config.ts). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>${["theme-gallery.css", "theme-gallery-stage.css"].map((f) => readFileSync(join(HERE, f), "utf-8")).join("\n")}</style>
 <div id="app"></div>
 <script type="application/json" id="data">${JSON.stringify(DATA).replace(/</g, "\\u003c")}</script>
 <script>${readFileSync(join(HERE, "theme-gallery.js"), "utf-8")}</script>

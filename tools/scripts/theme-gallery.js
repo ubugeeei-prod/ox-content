@@ -30,23 +30,29 @@
     return list;
   }
 
+  // The gallery ships next to the docs' own wordmarks, so it wears the same
+  // logo and links home the way the docs header does.
+  const groupTitle = (label, pkg) =>
+    el("div", { className: "group-title" }, [`${label} · `, el("code", { textContent: pkg })]);
+
   const panel = el("aside", { className: "panel" });
   panel.append(
+    el("a", { className: "brand-home", href: "./", ariaLabel: "Ox Content home" }, [
+      el("img", { className: "logo-light", src: "oxcontent-dark.svg", alt: "Ox Content" }),
+      el("img", { className: "logo-dark", src: "oxcontent-light.svg", alt: "Ox Content" }),
+    ]),
     el("h1", { className: "brand", textContent: "Theme Gallery" }),
     el("p", {
       className: "brand-sub",
-      textContent: `${DATA.skins.length} skins × ${DATA.schemes.length} color schemes = ${DATA.skins.length * DATA.schemes.length} combinations`,
+      textContent: `${DATA.skins.length} skins × ${DATA.schemes.length} color schemes = ${(DATA.skins.length * DATA.schemes.length).toLocaleString("en-US")} combinations`,
     }),
-    el("div", { className: "group-title", textContent: "Skin — @ox-content/theme-*" }),
+    groupTitle("Skin", "@ox-content/theme-*"),
   );
 
   const skinList = optionList(DATA.skins, "skin", (button, item) => {
     button.append(el("span", { textContent: item.title }));
   });
-  panel.append(
-    skinList,
-    el("div", { className: "group-title", textContent: "Color — @ox-content/theme-color-*" }),
-  );
+  panel.append(skinList, groupTitle("Color", "@ox-content/theme-color-*"));
 
   const schemeList = optionList(DATA.schemes, "scheme", (button, item) => {
     button.append(swatchStrip(item.dark), el("span", { textContent: item.title }));
@@ -154,7 +160,12 @@ ${skin.head || ""}<style>${DATA.base}</style><style>${scheme.css}</style><style>
 
     const camel = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
     recipe.textContent = `theme: [${camel(skin.id)}, ${camel(scheme.id)}]`;
-    meta.textContent = `${skin.title} — ${skin.description}. ${scheme.title} — ${scheme.description}.`;
+    meta.replaceChildren(
+      el("strong", { textContent: skin.title }),
+      ` — ${skin.description}. `,
+      el("strong", { textContent: scheme.title }),
+      ` — ${scheme.description}.`,
+    );
     document.documentElement.setAttribute("data-theme", state.mode);
   }
 
