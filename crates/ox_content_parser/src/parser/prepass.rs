@@ -17,8 +17,9 @@
 use std::rc::Rc;
 use std::sync::LazyLock;
 
-use memchr::{memchr, memmem, memrchr2};
+use memchr::{memmem, memrchr2};
 
+use self::candidate::has_definition_candidate;
 use super::Parser;
 use super::footnote::{FootnoteLabels, normalize_footnote_label, parse_footnote_opener};
 use super::line_scan::{line_end as scan_line_end, line_terminator_end, next_line_start};
@@ -29,6 +30,7 @@ use super::reference::{
 #[allow(unused_imports)]
 use crate::{profile_span, profile_span_detail};
 
+mod candidate;
 mod chunk;
 
 /// Three-byte fence-run searchers, built once for the process.
@@ -42,9 +44,6 @@ static BACKTICK_RUN: LazyLock<memmem::Finder<'static>> =
     LazyLock::new(|| memmem::Finder::new("```"));
 static TILDE_RUN: LazyLock<memmem::Finder<'static>> = LazyLock::new(|| memmem::Finder::new("~~~"));
 
-/// Reused finder for the rare token every reference or footnote definition contains.
-static DEF_CLOSER: LazyLock<memmem::Finder<'static>> = LazyLock::new(|| memmem::Finder::new("]:"));
-
 /// Start of the first line at or after `from` holding a run of three
 /// `fence_byte`s, or `None` when the rest of the source holds none.
 fn next_fence_run_line(bytes: &[u8], from: usize, fence_byte: u8) -> Option<usize> {
@@ -55,57 +54,6 @@ fn next_fence_run_line(bytes: &[u8], from: usize, fence_byte: u8) -> Option<usiz
     let at = from + finder.find(&bytes[from..])?;
     // `from` is a line start, so the match's line starts at or after it.
     Some(memrchr2(b'\n', b'\r', &bytes[from..at]).map_or(from, |off| from + off + 1))
-}
-
-/// Whether the source contains the minimum shape of a definition opener.
-///
-/// A bare `]:` anywhere is not enough: ordinary prose can mention the token
-/// and force the much more expensive structural pre-pass. The opening `[` of
-/// either a reference or footnote definition must begin a block line after
-/// quote markers and at most three spaces. Reference labels are capped at
-/// 1,000 bytes; footnote labels are line-bounded but have no length cap. This
-/// scanner only proves that necessary shape exists; the full pre-pass remains
-/// responsible for validating syntax and block context.
-fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
-    let bytes = source.as_bytes();
-    if DEF_CLOSER.find(bytes).is_none() {
-        return false;
-    }
-    let Some(mut open) = memchr(b'[', bytes) else {
-        return false;
-    };
-
-    let mut line_start = previous_line_start(bytes, open);
-    loop {
-        let prefix = strip_quote_markers(&source[line_start..open]);
-        if prefix.len() <= 3 && prefix.as_bytes().iter().all(|&byte| byte == b' ') {
-            let candidate_end = if footnotes && bytes.get(open + 1) == Some(&b'^') {
-                // Footnote labels cannot span lines, but unlike reference
-                // labels their parser deliberately has no length cap.
-                scan_line_end(bytes, open + 2)
-            } else {
-                // label_start..=closing bracket spans at most 1,001 bytes,
-                // with one final byte needed for the colon after it.
-                open.saturating_add(1003).min(bytes.len())
-            };
-            if memmem::find(&bytes[open + 1..candidate_end], b"]:").is_some() {
-                return true;
-            }
-        }
-
-        let search_start = open + 1;
-        let Some(next) = memchr(b'[', &bytes[search_start..]) else {
-            return false;
-        };
-        open = search_start + next;
-        if memrchr2(b'\n', b'\r', &bytes[search_start..open]).is_some() {
-            line_start = previous_line_start(bytes, open);
-        }
-    }
-}
-
-fn previous_line_start(bytes: &[u8], before: usize) -> usize {
-    memrchr2(b'\n', b'\r', &bytes[..before]).map_or(0, |off| off + 1)
 }
 
 impl<'a> Parser<'a> {
@@ -299,52 +247,5 @@ fn footnote_scan_line(
         if let Some((label, _)) = parse_footnote_opener(line) {
             labels.insert(normalize_footnote_label(label));
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::has_definition_candidate;
-
-    #[test]
-    fn definition_candidate_rejects_inline_prose_decoys() {
-        let source = "Earlier [link](https://example.com).\n- Skip the scan when no `]:` exists.";
-        assert!(!has_definition_candidate(source, false));
-        assert!(!has_definition_candidate("    [indented]: /code", false));
-    }
-
-    #[test]
-    fn definition_candidate_accepts_valid_block_prefixes() {
-        for source in [
-            "[plain]: /url",
-            "   [indented]: /url",
-            "> [quoted]: /url",
-            "> > [nested]: /url",
-            "[multi\nline]: /url",
-            "[^footnote]: body",
-        ] {
-            assert!(has_definition_candidate(source, true), "missed {source:?}");
-        }
-    }
-
-    #[test]
-    fn definition_candidate_keeps_the_label_length_boundary() {
-        fn definition_with_label_len(prefix: &str, len: usize) -> compact_str::CompactString {
-            let mut source = compact_str::CompactString::with_capacity(prefix.len() + len + 7);
-            source.push_str(prefix);
-            source.extend(std::iter::repeat_n('a', len));
-            source.push_str("]: /url");
-            source
-        }
-
-        let max_label = definition_with_label_len("[", 1000);
-        let too_long = definition_with_label_len("[", 1001);
-
-        assert!(has_definition_candidate(&max_label, false));
-        assert!(!has_definition_candidate(&too_long, false));
-
-        let long_footnote = definition_with_label_len("[^", 1001);
-        assert!(has_definition_candidate(&long_footnote, true));
-        assert!(!has_definition_candidate(&long_footnote, false));
     }
 }
