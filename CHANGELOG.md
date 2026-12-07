@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.12.1] - 2026-12-07
+
+### Bug Fixes
+
+- keep emphasis delimiters inside GFM autolinks (#1633) _(affects: crates: ox_content_parser; ci)_
+- update serde_json to 1.0.157 for RUSTSEC-2026-0649 (#1631) _(affects: workspace metadata)_
+
+### Performance
+
+- classify and copy escaped text in one vector pass (#1630) _(affects: crates: ox_content_renderer)_
+- skip plain bytes in link scans with vector compares (#1628) _(affects: crates: ox_content_parser)_
+- test the default autolink gate with fixed-needle vector compares (#1629) _(affects: crates: ox_content_renderer)_
+
 ## [3.12.0] - 2026-12-07
 
 ### Features
