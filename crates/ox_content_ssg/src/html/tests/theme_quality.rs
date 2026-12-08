@@ -164,3 +164,24 @@ fn default_theme_css_payload_stays_visible() {
     assert!(bytes > 40_000, "default stylesheet is unexpectedly small: {bytes}");
     assert!(bytes < 90_000, "default stylesheet grew past the visible budget: {bytes}");
 }
+
+#[test]
+fn entry_hero_shows_one_theme_image_per_scheme() {
+    // `.hero-image img { display: block }` outranks the base `.theme-asset--dark`
+    // toggle, so the entry stylesheet must hide the other scheme's image itself.
+    assert!(
+        ENTRY_CSS.contains(
+            ".hero-image img.theme-asset--dark,\n[data-theme=\"dark\"] .hero-image img.theme-asset--light {\n  display: none;\n}"
+        ) && ENTRY_CSS
+            .contains("[data-theme=\"dark\"] .hero-image img.theme-asset--dark {\n  display: block;\n}"),
+        "an explicit data-theme must show exactly one hero image"
+    );
+    assert!(
+        ENTRY_CSS.contains(
+            ":root:not([data-theme=\"light\"]) .hero-image img.theme-asset--light {\n    display: none;"
+        ) && ENTRY_CSS.contains(
+            ":root:not([data-theme=\"light\"]) .hero-image img.theme-asset--dark {\n    display: block;"
+        ),
+        "the system color scheme must show exactly one hero image"
+    );
+}

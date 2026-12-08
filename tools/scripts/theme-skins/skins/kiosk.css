@@ -79,7 +79,8 @@
   --octc-skin-sidebar-bg: var(--octc-ki-board);
   background: var(--octc-ki-board);
   border-right: 0;
-  padding: 0;
+  /* Rails start at the top of the viewport (details.css): clear the header. */
+  padding: var(--octc-header-height) 0 0;
 }
 /* Everything on the board takes the inverted ink — except the highlight band,
  * which is a light band and keeps board-coloured type of its own. */
