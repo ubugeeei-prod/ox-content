@@ -34,3 +34,16 @@ harness = false
 [[bench]]
 name = "search_scopes"
 harness = false
+
+[[bench]]
+name = "search_materialization"
+harness = false
+
+[[bench]]
+name = "search_allocations"
+harness = false
+
+[[bench]]
+name = "search_tokenization"
+harness = false
+
