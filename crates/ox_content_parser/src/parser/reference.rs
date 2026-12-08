@@ -41,32 +41,74 @@ pub(super) struct ParsedDefinition<'a> {
     pub consumed: usize,
 }
 
+/// Longest label the ASCII fast path normalizes on the stack.
+const ASCII_LABEL_BUFFER: usize = 128;
+
+/// [`Parser::normalize_reference_label`] for short ASCII labels: lowercase
+/// and collapse whitespace into a stack buffer, then build the key once.
+/// The char-by-char path pushes every char through `CompactString::push`,
+/// with its own capacity check and UTF-8 encoding, and runs
+/// `char::to_lowercase` per char.
+///
+/// ASCII whitespace is exactly what `char::is_whitespace` accepts below
+/// 0x80, and ASCII lowercasing is `to_lowercase` there, so the result is
+/// the same.
+fn normalize_ascii_label(label: &str) -> Option<CompactString> {
+    let bytes = label.as_bytes();
+    if bytes.len() > ASCII_LABEL_BUFFER || !bytes.is_ascii() {
+        return None;
+    }
+    let mut buffer = [0u8; ASCII_LABEL_BUFFER];
+    let mut len = 0;
+    let mut pending_space = false;
+    for &byte in bytes {
+        if matches!(byte, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r') {
+            pending_space = len > 0;
+        } else {
+            if pending_space {
+                buffer[len] = b' ';
+                len += 1;
+                pending_space = false;
+            }
+            buffer[len] = byte.to_ascii_lowercase();
+            len += 1;
+        }
+    }
+    // Only ASCII bytes were written.
+    std::str::from_utf8(&buffer[..len]).ok().map(CompactString::from)
+}
+
+/// The general form of [`Parser::normalize_reference_label`].
+fn normalize_label_chars(label: &str) -> CompactString {
+    let mut out = CompactString::default();
+    let mut pending_space = false;
+    for ch in label.chars() {
+        if ch.is_whitespace() {
+            pending_space = !out.is_empty();
+        } else {
+            if pending_space {
+                out.push(' ');
+                pending_space = false;
+            }
+            for lowered in ch.to_lowercase() {
+                // Case folding (not just lowercasing): the sharp s
+                // folds to "ss", so [SS] and [ẞ] label-match.
+                if lowered == 'ß' {
+                    out.push_str("ss");
+                } else {
+                    out.push(lowered);
+                }
+            }
+        }
+    }
+    out
+}
+
 impl<'a> Parser<'a> {
     /// Normalizes a reference label: trim, collapse internal whitespace to
     /// single spaces, lowercase (approximating Unicode case fold).
     pub(super) fn normalize_reference_label(label: &str) -> CompactString {
-        let mut out = CompactString::default();
-        let mut pending_space = false;
-        for ch in label.chars() {
-            if ch.is_whitespace() {
-                pending_space = !out.is_empty();
-            } else {
-                if pending_space {
-                    out.push(' ');
-                    pending_space = false;
-                }
-                for lowered in ch.to_lowercase() {
-                    // Case folding (not just lowercasing): the sharp s
-                    // folds to "ss", so [SS] and [ẞ] label-match.
-                    if lowered == 'ß' {
-                        out.push_str("ss");
-                    } else {
-                        out.push(lowered);
-                    }
-                }
-            }
-        }
-        out
+        normalize_ascii_label(label).unwrap_or_else(|| normalize_label_chars(label))
     }
 
     pub(super) fn lookup_reference(&self, raw_label: &str) -> Option<&ReferenceDef<'a>> {
@@ -218,5 +260,40 @@ impl<'a> Parser<'a> {
 
     fn unescape_reference_component(&self, raw: &'a str) -> &'a str {
         self.unescape_link_component(raw)
+    }
+}
+
+#[cfg(test)]
+mod ascii_label_tests {
+    use super::{normalize_ascii_label, normalize_label_chars};
+
+    #[test]
+    fn ascii_fast_path_matches_the_char_path() {
+        // Every ASCII byte, weighted toward whitespace and letters of both
+        // cases, at lengths through the stack buffer.
+        let alphabet: &[u8] = b"  \t\n\r\x0b\x0caAzZ09-_[]\\.!~\x7f\x01";
+        let mut state = 0x9E37_79B9_7F4A_7C15u64;
+        let mut storage = [0u8; 160];
+        for len in 0..160usize {
+            for _ in 0..50 {
+                for slot in &mut storage[..len] {
+                    state ^= state << 13;
+                    state ^= state >> 7;
+                    state ^= state << 17;
+                    *slot = alphabet[(state % alphabet.len() as u64) as usize];
+                }
+                let label = std::str::from_utf8(&storage[..len]).expect("ASCII");
+                match normalize_ascii_label(label) {
+                    Some(fast) => assert_eq!(fast, normalize_label_chars(label), "{label:?}"),
+                    None => assert!(len > 128, "{label:?}"),
+                }
+            }
+        }
+        for byte in 0u8..0x80 {
+            let label = [b'a', byte, b'B'];
+            let label = std::str::from_utf8(&label).expect("ASCII");
+            assert_eq!(normalize_ascii_label(label), Some(normalize_label_chars(label)));
+        }
+        assert_eq!(normalize_ascii_label("Straße"), None);
     }
 }

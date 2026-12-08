@@ -21,6 +21,13 @@ pub struct SearchIndexBuildOptions {
     pub mdx: Option<bool>,
     /// Conditional blocks are resolved before extracting searchable content.
     pub conditional_blocks: Option<ConditionalBlockOptions>,
+    /// Page file extension of the generated site (for example `.html`).
+    ///
+    /// When set, document URLs point at the emitted page files the same way
+    /// SSG navigation hrefs do (`guide/index.html`), so static hosts without
+    /// extensionless fallbacks can serve them. When omitted, URLs are the
+    /// document id appended to `base`.
+    pub page_extension: Option<String>,
 }
 
 pub fn extract_search_document_from_source(
@@ -104,6 +111,23 @@ pub fn search_document_id(src_dir: &Path, file: &str, extensions: &[String]) -> 
     crate::strip_markdown_extension(&relative_path, extensions)
 }
 
+/// Builds the public URL of a search document from its id.
+///
+/// Without `page_extension` the id is appended to `base` as is. With one, the
+/// URL follows the SSG page layout: `index` maps to `{base}index{ext}`,
+/// `guide/index` to `{base}guide/index{ext}`, and `guide` to
+/// `{base}guide/index{ext}`.
+pub fn search_document_url(base: &str, id: &str, page_extension: Option<&str>) -> String {
+    let Some(extension) = page_extension else {
+        return format!("{base}{id}");
+    };
+    if id == "index" || id.ends_with("/index") {
+        format!("{base}{id}{extension}")
+    } else {
+        format!("{base}{id}/index{extension}")
+    }
+}
+
 pub fn build_search_index_from_directory(
     src_dir: &str,
     base: &str,
@@ -122,6 +146,7 @@ pub fn build_search_index_from_directory_with_options(
     let src_path = Path::new(src_dir);
     let default_parser_options = ParserOptions::gfm();
     let publish_state = options.and_then(|opts| opts.publish_state.as_ref());
+    let page_extension = options.and_then(|opts| opts.page_extension.as_deref());
     let transform_options = options.and_then(|opts| {
         opts.conditional_blocks.as_ref().map(|conditional_blocks| TransformOptions {
             conditional_blocks: Some(conditional_blocks.clone()),
@@ -138,7 +163,7 @@ pub fn build_search_index_from_directory_with_options(
                 }
             }
             let id = search_document_id(src_path, &file, extensions);
-            let url = format!("{base}{id}");
+            let url = search_document_url(base, &id, page_extension);
 
             let mut parser_options = default_parser_options.clone();
             parser_options.mdx = options.and_then(|opts| opts.mdx).unwrap_or_else(|| {

@@ -64,24 +64,6 @@ body.entry-page .layout {
   height: clamp(60px, 7.6vw, 108px);
   margin: 0;
 }
-/* entry.css gives `.hero-image img` display:block, which outranks the
-   `.theme-asset--*` toggles and leaves the other theme's wordmark visible. */
-.hero-image img.theme-asset--dark,
-[data-theme="dark"] .hero-image img.theme-asset--light {
-  display: none;
-}
-[data-theme="dark"] .hero-image img.theme-asset--dark {
-  display: block;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hero-image img.theme-asset--light {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .hero-image img.theme-asset--dark {
-    display: block;
-  }
-}
-
 .hero-content {
   grid-area: content;
   max-width: none;

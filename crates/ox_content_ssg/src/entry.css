@@ -134,6 +134,24 @@
   display: block;
 }
 
+/* `.hero-image img` outranks the base `.theme-asset--*` toggles, so a
+   light/dark hero pair repeats them here: exactly one image per scheme. */
+.hero-image img.theme-asset--dark,
+[data-theme="dark"] .hero-image img.theme-asset--light {
+  display: none;
+}
+[data-theme="dark"] .hero-image img.theme-asset--dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .hero-image img.theme-asset--dark {
+    display: block;
+  }
+}
+
 /* Authored `width`/`height` attributes size the image; `object-fit` keeps a
    mismatched pair from distorting it. Without them it spans the image column. */
 .hero-image img:not([width], [height]) {
