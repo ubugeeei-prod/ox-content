@@ -24,11 +24,21 @@ fn push_escaped(out: &mut String, text: &str) {
     }
 }
 
-/// Emits one styled run, splitting it across lines so every line stays a
+/// Emits styled runs, splitting them across lines so every line stays a
 /// self-contained `<span class="line">`.
+///
+/// Runs are coalesced as they arrive. Two neighbours with the same color
+/// share one span, and whitespace joins whichever span is beside it, because
+/// a space has no color to get wrong. A grammar reports `const`, ` `, `a`,
+/// ` ` and `=` as five runs; three spans say the same thing in about half the
+/// markup, and markup is most of what a highlighted page weighs.
 struct Writer {
     out: String,
     open_line: bool,
+    /// The token of the span currently open on this line, if one is.
+    open_span: Option<Token>,
+    /// Whitespace seen since the line began, waiting for a span to join.
+    indent: String,
 }
 
 impl Writer {
@@ -43,7 +53,7 @@ impl Writer {
         out.push_str(");");
         theme::push_color(&mut out, FOREGROUND);
         out.push_str("\" tabindex=\"0\"><code>");
-        Self { out, open_line: false }
+        Self { out, open_line: false, open_span: None, indent: String::new() }
     }
 
     fn open_line(&mut self) {
@@ -53,10 +63,48 @@ impl Writer {
         }
     }
 
+    fn close_span(&mut self) {
+        if self.open_span.take().is_some() {
+            self.out.push_str("</span>");
+        }
+    }
+
     fn end_line(&mut self) {
         self.open_line();
+        self.close_span();
+        // A line of nothing but whitespace never met a span to join.
+        if !self.indent.is_empty() {
+            push_escaped(&mut self.out, &self.indent);
+            self.indent.clear();
+        }
         self.out.push_str("</span>\n");
         self.open_line = false;
+    }
+
+    /// Writes one piece of a single line under `token`.
+    fn push_piece(&mut self, piece: &str, token: Token) {
+        self.open_line();
+        let blank = piece.bytes().all(|byte| byte == b' ' || byte == b'\t');
+        if blank {
+            if self.open_span.is_some() {
+                push_escaped(&mut self.out, piece);
+            } else {
+                self.indent.push_str(piece);
+            }
+            return;
+        }
+        if self.open_span != Some(token) {
+            self.close_span();
+            self.out.push_str("<span style=\"");
+            theme::push_color(&mut self.out, token);
+            self.out.push_str("\">");
+            self.open_span = Some(token);
+            if !self.indent.is_empty() {
+                push_escaped(&mut self.out, &self.indent);
+                self.indent.clear();
+            }
+        }
+        push_escaped(&mut self.out, piece);
     }
 
     /// Writes `text` under `token`, breaking runs at newlines.
@@ -68,12 +116,7 @@ impl Writer {
             if piece.is_empty() {
                 continue;
             }
-            self.open_line();
-            self.out.push_str("<span style=\"");
-            theme::push_color(&mut self.out, token.unwrap_or(FOREGROUND));
-            self.out.push_str("\">");
-            push_escaped(&mut self.out, piece);
-            self.out.push_str("</span>");
+            self.push_piece(piece, token.unwrap_or(FOREGROUND));
         }
     }
 
@@ -82,6 +125,10 @@ impl Writer {
         // highlighter emitted for the final newline, and the CSS line-number
         // counter is written against it.
         self.open_line();
+        self.close_span();
+        if !self.indent.is_empty() {
+            push_escaped(&mut self.out, &self.indent);
+        }
         self.out.push_str("</span></code></pre>");
         self.out
     }
@@ -111,18 +158,32 @@ where
 {
     let mut writer = Writer::new(code.len() * 4);
     let mut stack: Vec<Option<Token>> = Vec::new();
+    // How many of the open highlights are comments. A comment is a comment to
+    // its last character: where a grammar builds one out of tokens — Lua's
+    // `--`, Rust's `//!`, Scala's `//` — the delimiter is a node of its own,
+    // and the baseline that paints operators would otherwise color it as one.
+    let mut comments = 0usize;
 
     for event in events {
         match event.ok()? {
             HighlightEvent::HighlightStart(highlight) => {
-                stack.push(capture_name(highlight.0).and_then(theme::token_for));
+                let token = capture_name(highlight.0).and_then(theme::token_for);
+                comments += usize::from(token == Some(theme::COMMENT));
+                stack.push(token);
             }
             HighlightEvent::HighlightEnd => {
-                stack.pop();
+                if stack.pop() == Some(Some(theme::COMMENT)) {
+                    comments = comments.saturating_sub(1);
+                }
             }
             HighlightEvent::Source { start, end } => {
                 let text = code.get(start..end)?;
-                writer.push_run(text, stack.last().copied().flatten());
+                let token = if comments > 0 {
+                    Some(theme::COMMENT)
+                } else {
+                    stack.last().copied().flatten()
+                };
+                writer.push_run(text, token);
             }
         }
     }

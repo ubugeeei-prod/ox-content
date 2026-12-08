@@ -1,0 +1,25 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«constant|title »«keyword|= »«string|"demo"»
+
+«punctuation|[»«constant|package»«punctuation|]»
+«constant|name »«keyword|= »«string|"demo"»
+«constant|version »«keyword|= »«string|"0.1.0"»
+«constant|publish »«keyword|= »«constant|false»
+«constant|ports »«keyword|= »«punctuation|[»«constant|8000»«punctuation|, »«constant|8001»«punctuation|]»
+«constant|ratio »«keyword|= »«constant|-1.5e3»
+«constant|date »«keyword|= »«string|1979-05-27T07:32:00Z»
+«string|"quoted key" »«keyword|= »«string|'literal'»
+«constant|multi »«keyword|= »«string|"""»
+«string|text"""»
+
+«punctuation|[»«constant|dependencies»«punctuation|.»«constant|serde»«punctuation|]»
+«constant|version »«keyword|= »«string|"1"»
+«constant|features »«keyword|= »«punctuation|[»«string|"derive"»«punctuation|]»
+«constant|inline »«keyword|= »«punctuation|{ »«constant|a »«keyword|= »«constant|1»«punctuation|, »«constant|b »«keyword|= »«constant|true »«punctuation|}»
+
+«punctuation|[[»«constant|bin»«punctuation|]]»
+«constant|name »«keyword|= »«string|"x"»

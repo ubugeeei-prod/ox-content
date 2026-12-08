@@ -1,0 +1,10 @@
+; comment
+# another comment
+[core]
+editor = vim
+autocrlf = false
+count = 42
+
+[remote "origin"]
+url = https://github.com/example/demo.git
+fetch = +refs/heads/*:refs/remotes/origin/*

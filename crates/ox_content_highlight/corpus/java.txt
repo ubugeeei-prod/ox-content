@@ -1,0 +1,28 @@
+package com.example.demo;
+
+import java.util.List;
+import static java.util.Map.entry;
+
+/** Javadoc. */
+@SuppressWarnings("unchecked")
+public final class Main<T extends Comparable<T>> implements Runnable {
+    private static final int MAX = 10;
+    private final List<T> items;
+
+    public Main(List<T> items) { this.items = items; }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < MAX; i++) {
+            if (items.isEmpty()) break;
+            System.out.printf("%d: %s%n", i, items.get(i));
+        }
+        try { throw new IllegalStateException("boom"); }
+        catch (RuntimeException | Error e) { return; }
+        finally { var x = 1.5f + 0x1F + 'c'; }
+    }
+
+    record Point(int x, int y) {}
+    enum Color { RED, GREEN }
+    static <R> R id(R value) { return value == null ? null : value; }
+}

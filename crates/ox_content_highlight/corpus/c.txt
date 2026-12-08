@@ -1,0 +1,22 @@
+#include <stdio.h>
+#include "local.h"
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#ifdef DEBUG
+#endif
+
+typedef struct node { int value; struct node *next; } node_t;
+enum color { RED, GREEN = 2 };
+static const char *names[] = { "a", "b" };
+
+/* block comment */
+int main(int argc, char **argv) {
+    unsigned long total = 0UL;
+    for (int i = 0; i < argc; ++i) {
+        if (argv[i] == NULL) continue;
+        total += sizeof(node_t) * MAX(i, 1);
+    }
+    switch (total) { case 0: break; default: goto done; }
+done:
+    printf("%lu %c %f\n", total, '\n', 1.5e3f);
+    return 0;
+}

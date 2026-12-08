@@ -28,63 +28,127 @@ code go through the native tree-sitter engine. Languages with no native
 grammar stay as ordinary `<pre><code>` — they are not highlighted.
 Adjacent formats without their own bundled grammar use best-effort aliases
 when the existing grammar keeps source text safe: `jsonc` / `json5` /
-`webmanifest` use JSON, `vue` / `svelte` / `astro` / `angular` use HTML,
+`webmanifest` use JSON, `vue` / `angular` / `mdx` use HTML,
 `flow` / `javascriptreact` use JavaScript, and `typescriptreact` uses TSX.
-Dotfile and config tags such as `dotenv`, `.env`, `gitignore`, `npmrc`,
-`ini`, and `conf` render as escaped plain text.
+Tags that name a file with no syntax to speak of — `text`, `gitignore`,
+`dockerignore`, `conf` — render as escaped plain text.
 
 ### Supported languages
 
 Native grammars tokenize the fence tags below. Aliases in a cell resolve to
-the same grammar. Vue, Svelte, Astro, and Angular still use the HTML grammar
-— crates.io does not currently ship maintained dedicated grammars that match
-this tree-sitter line.
+the same grammar.
 
-| Language   | Fence tags                                                         |
-| ---------- | ------------------------------------------------------------------ |
-| TypeScript | `typescript`, `ts`, `cts`, `mts`                                   |
-| TSX        | `tsx`, `typescriptreact`                                           |
-| JavaScript | `javascript`, `js`, `cjs`, `mjs`, `jsx`, `javascriptreact`, `flow` |
-| Rust       | `rust`, `rs`                                                       |
-| JSON       | `json`, `jsonc`, `json5`, `webmanifest`                            |
-| CSS        | `css`                                                              |
-| Less       | `less`                                                             |
-| HTML       | `html`, `vue`, `svelte`, `astro`, `angular`, `mdx`                 |
-| XML        | `xml`, `svg`, `xsl`, `xslt`, `rss`, `atom`, `plist`, `xsd`         |
-| Python     | `python`, `py`                                                     |
-| Go         | `go`, `golang`                                                     |
-| Java       | `java`                                                             |
-| C          | `c`, `h`                                                           |
-| C++        | `cpp`, `c++`, `cc`, `hpp`, `cxx`                                   |
-| YAML       | `yaml`, `yml`                                                      |
-| Markdown   | `markdown`, `md`                                                   |
-| Bash       | `bash`, `sh`, `shell`, `zsh`, `shellscript`                        |
-| Fish       | `fish`                                                             |
-| TOML       | `toml`                                                             |
-| WGSL       | `wgsl`                                                             |
-| SQL        | `sql`                                                              |
-| GraphQL    | `graphql`, `gql`                                                   |
-| Dockerfile | `dockerfile`, `docker`, `containerfile`                            |
-| Ruby       | `ruby`, `rb`                                                       |
-| PHP        | `php`                                                              |
-| Nix        | `nix`                                                              |
-| Nushell    | `nu`, `nushell`                                                    |
-| C#         | `csharp`, `cs`                                                     |
-| Swift      | `swift`                                                            |
-| Kotlin     | `kotlin`, `kt`                                                     |
-| GLSL       | `glsl`                                                             |
-| Lua        | `lua`                                                              |
-| HCL        | `hcl`, `terraform`, `tf`, `tfvars`                                 |
-| Make       | `make`, `makefile`, `mk`                                           |
-| CMake      | `cmake`                                                            |
-| Vimscript  | `vimscript`, `vim`                                                 |
-| Diff       | `diff`, `patch`, `udiff`                                           |
-| PowerShell | `powershell`, `pwsh`, `ps1`, `psm1`                                |
-| Zig        | `zig`, `zon`                                                       |
-| Haskell    | `haskell`, `hs`                                                    |
-| Elixir     | `elixir`, `ex`, `exs`                                              |
-| Scala      | `scala`, `sc`, `sbt`                                               |
-| R          | `r`, `rscript`                                                     |
+| Language         | Fence tags                                                         |
+| ---------------- | ------------------------------------------------------------------ |
+| TypeScript       | `typescript`, `ts`, `cts`, `mts`                                   |
+| TSX              | `tsx`, `typescriptreact`                                           |
+| JavaScript       | `javascript`, `js`, `cjs`, `mjs`, `jsx`, `javascriptreact`, `flow` |
+| JSON             | `json`, `jsonc`, `json5`, `webmanifest`                            |
+| HTML             | `html`, `vue`, `angular`, `mdx`                                    |
+| Svelte           | `svelte`                                                           |
+| Astro            | `astro`                                                            |
+| CSS              | `css`                                                              |
+| SCSS             | `scss`                                                             |
+| Less             | `less`                                                             |
+| XML              | `xml`, `svg`, `xsl`, `xslt`, `rss`, `atom`, `plist`, `xsd`         |
+| Markdown         | `markdown`, `md`                                                   |
+| YAML             | `yaml`, `yml`                                                      |
+| TOML             | `toml`                                                             |
+| INI              | `ini`, `cfg`, `npmrc`, `editorconfig`, `gitconfig`                 |
+| Properties       | `properties`, `dotenv`, `env`, `.env`                              |
+| KDL              | `kdl`                                                              |
+| Diff             | `diff`, `patch`, `udiff`                                           |
+| Regex            | `regex`, `regexp`                                                  |
+| Bash             | `bash`, `sh`, `shell`, `zsh`, `shellscript`                        |
+| Fish             | `fish`                                                             |
+| PowerShell       | `powershell`, `pwsh`, `ps1`, `psm1`                                |
+| Batch            | `batch`, `bat`, `cmd`, `dosbatch`                                  |
+| Nushell          | `nu`, `nushell`                                                    |
+| Rust             | `rust`, `rs`                                                       |
+| Go               | `go`, `golang`                                                     |
+| C                | `c`, `h`                                                           |
+| C++              | `cpp`, `c++`, `cc`, `hpp`, `cxx`                                   |
+| Zig              | `zig`, `zon`                                                       |
+| Assembly         | `asm`, `assembly`, `nasm`                                          |
+| Python           | `python`, `py`                                                     |
+| Ruby             | `ruby`, `rb`                                                       |
+| PHP              | `php`                                                              |
+| Perl             | `perl`, `pl`, `pm`                                                 |
+| Lua              | `lua`                                                              |
+| Luau             | `luau`                                                             |
+| R                | `r`, `rscript`                                                     |
+| MATLAB           | `matlab`, `octave`                                                 |
+| Java             | `java`                                                             |
+| Kotlin           | `kotlin`, `kt`                                                     |
+| Scala            | `scala`, `sc`, `sbt`                                               |
+| Groovy           | `groovy`, `gradle`                                                 |
+| C#               | `csharp`, `cs`                                                     |
+| Swift            | `swift`                                                            |
+| Dart             | `dart`                                                             |
+| Haskell          | `haskell`, `hs`                                                    |
+| Elixir           | `elixir`, `ex`, `exs`                                              |
+| Erlang           | `erlang`, `erl`, `hrl`                                             |
+| Elm              | `elm`                                                              |
+| Gleam            | `gleam`                                                            |
+| Scheme           | `scheme`, `scm`                                                    |
+| Emacs Lisp       | `elisp`, `emacs-lisp`, `el`                                        |
+| Solidity         | `solidity`, `sol`                                                  |
+| GDScript         | `gdscript`, `gd`                                                   |
+| SQL              | `sql`                                                              |
+| GraphQL          | `graphql`, `gql`                                                   |
+| Prisma           | `prisma`                                                           |
+| Protocol Buffers | `proto`, `protobuf`, `proto3`                                      |
+| Dockerfile       | `dockerfile`, `docker`, `containerfile`                            |
+| Nix              | `nix`                                                              |
+| HCL              | `hcl`, `terraform`, `tf`, `tfvars`                                 |
+| Bicep            | `bicep`                                                            |
+| Starlark         | `starlark`, `bazel`, `bzl`                                         |
+| Make             | `make`, `makefile`, `mk`                                           |
+| CMake            | `cmake`                                                            |
+| nginx            | `nginx`                                                            |
+| pip requirements | `requirements`, `pip-requirements`                                 |
+| Vimscript        | `vimscript`, `vim`                                                 |
+| ERB              | `erb`, `rhtml`                                                     |
+| EJS              | `ejs`                                                              |
+| Jinja            | `jinja`, `jinja2`, `j2`, `nunjucks`, `njk`                         |
+| HEEx             | `heex`                                                             |
+| GLSL             | `glsl`                                                             |
+| WGSL             | `wgsl`                                                             |
+
+### Embedded languages
+
+A block that holds more than one language is highlighted in each of them:
+
+- **Single-file components.** In `vue`, `html` and `svelte` fences,
+  `<script lang="ts">` is highlighted as TypeScript (`lang="tsx"` as TSX) and
+  `<style lang="scss">` / `lang="less"` as SCSS / Less. Without a `lang`,
+  scripts are JavaScript and styles are CSS. Svelte expressions such as
+  `{count > 0}` and `{#if ready}` follow the script's language.
+- **Astro.** Frontmatter and `<script>` are TypeScript, `<style>` is CSS, and
+  expressions in the template are TSX.
+- **Markdown.** A fence inside a `md` block is highlighted in the language it
+  names, at any depth, and YAML or TOML frontmatter in its own.
+- **Templates.** `erb` embeds Ruby, `ejs` embeds JavaScript, and `heex`
+  embeds Elixir, each inside HTML.
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+const count = ref<number>(0);
+</script>
+
+<template>
+  <button :disabled="count > 9" @click="count++">{{ count }}</button>
+</template>
+
+<style scoped lang="scss">
+$brand: #ff0066;
+button {
+  color: $brand;
+}
+</style>
+```
 
 ```nix
 {
@@ -122,10 +186,10 @@ function! s:Run(cmd) abort
 endfunction
 ```
 
-Unknown tags stay ordinary `<pre><code>` — for example `perl`, `elm`,
-`assembly`, `asm`, `llvm`, `clojure`, and `brainfuck`. Do not alias those onto
-an unrelated grammar. Plain tags such as
-`text`, `dotenv`, and `ini` are escaped but not tokenized.
+Unknown tags stay ordinary `<pre><code>` — for example `llvm`, `clojure`,
+`ocaml`, `julia`, and `brainfuck`. Do not alias those onto an unrelated
+grammar. Plain tags such as `text` and `gitignore` are escaped but not
+tokenized.
 
 ```ts
 import { oxContent } from "@ox-content/vite-plugin";
@@ -144,6 +208,28 @@ Token colors are `--octc-syntax-*` CSS custom properties on
 color scheme the properties fall back to GitHub Dark. After highlighting, code
 block metadata (annotations, line numbers) is merged back into the native
 output.
+
+A `diff` fence paints added and removed lines with
+`--octc-syntax-token-inserted` and `--octc-syntax-token-deleted`. A color
+scheme that defines neither keeps its string and keyword colors for them.
+
+Every `@ox-content/theme-color-*` scheme keeps each syntax color at WCAG AA
+(4.5:1) against the code surface and against that surface under every line
+annotation — highlight, focus, warning, error and diff. Where an upstream
+palette falls short, the scheme keeps the hue and moves the lightness.
+
+A few custom properties tune how a block is set:
+
+| Property                     | Default                  | Effect                                                     |
+| ---------------------------- | ------------------------ | ---------------------------------------------------------- |
+| `--octc-code-tab-size`       | `4`                      | Columns a tab character occupies.                          |
+| `--octc-code-pad-inline`     | `1.15rem`                | Inline padding between frame and code.                     |
+| `--octc-code-pad-block`      | `1.1rem`                 | Block padding between frame and code.                      |
+| `--octc-code-pad-inline-end` | `--octc-code-pad-inline` | Inline padding on the far side. The copy button widens it. |
+
+Code is always laid out left to right, on right-to-left pages too. With
+[`ssg.a11y`](./a11y.md) enabled, a printed page wraps long lines instead of
+cutting them off at the margin and keeps each block's background.
 
 ### Optional Highlights backend
 

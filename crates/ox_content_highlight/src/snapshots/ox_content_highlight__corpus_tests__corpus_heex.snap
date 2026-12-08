@@ -1,0 +1,14 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|<%!-- comment --%>»
+«punctuation|<»«keyword|div »«constant|class»«keyword|=»«string|"list" »«constant|id»«keyword|=»«punctuation|{»«constant|@id»«punctuation|}>»
+«punctuation|  <%= »«keyword|for» item «keyword|<- »«constant|@items »«keyword|do »«punctuation|%>»
+«punctuation|    <.»«function|item »«constant|name»«keyword|=»«punctuation|{»item«keyword|.»«constant|name»«punctuation|} »«constant|active»«keyword|=»«punctuation|{»item«keyword|.»«constant|active?»«punctuation|} />»
+«punctuation|  <% »«keyword|end»«punctuation| %>»
+«punctuation|  <»«constant|MyApp.Components»«punctuation|.»«function|card »«keyword|:if=»«punctuation|{»«constant|@show»«punctuation|} »«constant|title»«keyword|=»«string|"Hi"»«punctuation|>»
+«punctuation|    <:»«keyword|header»«punctuation|>»Head«punctuation|</:»«keyword|header»«punctuation|>»
+«punctuation|    {»«constant|@inner»«punctuation|}»
+«punctuation|  </»«constant|MyApp.Components»«punctuation|.»«function|card»«punctuation|>»
+«punctuation|</»«keyword|div»«punctuation|>»

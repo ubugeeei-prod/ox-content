@@ -1,0 +1,15 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«parameter|@brand»«punctuation|: »«constant|#ff0066»«punctuation|;»
+«parameter|@gap»«punctuation|: »«constant|1.5rem»«punctuation|;»
+«punctuation|.»«function|mixin»«punctuation|(»«parameter|@radius»«punctuation|: »«constant|4px»«punctuation|) { »«constant|border-radius»«punctuation|: »«parameter|@radius»«punctuation|; }»
+«comment|// line comment»
+«function|.card »«punctuation|{»
+«constant|  color»«punctuation|: »«function|darken»«punctuation|(»«parameter|@brand»«punctuation|, »«constant|10%»«punctuation|);»
+«constant|  margin»«punctuation|: (»«parameter|@gap »«keyword|* »«constant|2»«punctuation|)» auto«punctuation|;»
+«punctuation|  .»«function|mixin»«punctuation|(»«constant|8px»«punctuation|);»
+«keyword|  &»«punctuation|:»«function|hover »«punctuation|{ »«constant|color»«punctuation|: »«function|lighten»«punctuation|(»«parameter|@brand»«punctuation|, »«constant|10%»«punctuation|); }»
+«keyword|  @media »«punctuation|(»«constant|min-width»«punctuation|: »«constant|640px»«punctuation|) { »«constant|padding»«punctuation|: »«parameter|@gap»«punctuation|; }»
+«punctuation|}»

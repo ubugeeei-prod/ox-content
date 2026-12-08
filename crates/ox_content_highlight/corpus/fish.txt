@@ -1,0 +1,18 @@
+#!/usr/bin/env fish
+function greet --argument-names who
+  set -l branch (git branch --show-current)
+  if test -n "$who"; and not string match -q 'x*' $who
+    echo "Hello, $who on $branch" | string upper
+  else if set -q argv[1]
+    return 1
+  end
+  for f in *.md
+    cat $f > /dev/null # comment
+  end
+  switch $who
+    case a b
+      echo one
+    case '*'
+      echo other
+  end
+end

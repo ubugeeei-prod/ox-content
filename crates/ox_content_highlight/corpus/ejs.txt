@@ -1,0 +1,6 @@
+<%# comment %>
+<ul class="list">
+  <% for (const item of items) { %>
+    <li><%= item.name %> <%- item.html %></li>
+  <% } %>
+</ul>

@@ -1,0 +1,20 @@
+%% comment
+-module(demo).
+-export([greet/1, sum/2]).
+-include_lib("kernel/include/logger.hrl").
+-define(MAX, 10).
+-record(user, {name :: binary(), age = 0 :: non_neg_integer()}).
+-type result() :: {ok, term()} | {error, atom()}.
+
+-spec greet(binary() | undefined) -> binary().
+greet(undefined) -> <<"Hello, world!\n">>;
+greet(Name) when is_binary(Name), byte_size(Name) > 0 ->
+    <<"Hello, ", Name/binary, "!">>.
+
+sum(List, Acc) ->
+    F = fun(X, A) -> X * 2 + A end,
+    case lists:foldl(F, Acc, List) of
+        N when N > ?MAX -> {error, too_big};
+        N -> {ok, N, #user{name = <<"a">>}, [H || H <- List, H rem 2 =:= 0], $c, 1.5e3, 16#FF}
+    end,
+    try throw(boom) catch _:Reason -> io:format("~p~n", [Reason]) after ok end.

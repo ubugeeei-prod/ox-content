@@ -1,0 +1,11 @@
+;; comment
+(define (fact n)
+  (if (<= n 1)
+      1
+      (* n (fact (- n 1)))))
+(define-syntax swap!
+  (syntax-rules () ((_ a b) (let ((tmp a)) (set! a b) (set! b tmp)))))
+(let loop ((i 0) (acc '()))
+  (cond ((> i 3) (reverse acc))
+        (else (loop (+ i 1) (cons (* i 1.5) acc)))))
+(display "hello\n") #t #f #\a 'sym `(a ,b ,@c) (lambda (x . rest) x)

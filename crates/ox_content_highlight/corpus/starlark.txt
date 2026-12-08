@@ -1,0 +1,20 @@
+# comment
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+SRCS = glob(["src/*.cc"], exclude = ["src/*_test.cc"])
+
+def _impl(ctx, name = "x", **kwargs):
+    """Docs."""
+    if not ctx.attr.deps and len(SRCS) > 0:
+        fail("no deps: %s" % name)
+    for dep in ctx.attr.deps:
+        print(dep.label, True, None, 0x1F, 1.5)
+    return [DefaultInfo(files = depset([f for f in ctx.files.srcs if f.extension == "cc"]))]
+
+cc_binary(
+    name = "app",
+    srcs = SRCS,
+    deps = [":core", "//lib:util"],
+    visibility = ["//visibility:public"],
+)
+my_rule = rule(implementation = _impl, attrs = {"deps": attr.label_list()})

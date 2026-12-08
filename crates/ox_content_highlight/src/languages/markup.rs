@@ -1,25 +1,7 @@
 //! Markup, config, and shell grammars.
 
 use super::Grammar;
-
-/// Markdown ships as a pair of grammars: a block one that leaves each run of
-/// prose as a single `inline` node, and a separate inline one for what is
-/// inside it. Injecting the second into the first is what gets emphasis, links
-/// and code spans highlighted; the block grammar alone sees only headings,
-/// fences and punctuation.
-///
-/// `injection.include-children` is load-bearing. Without it the injected layer
-/// is created — the language callback even fires — and then emits nothing at
-/// all, because the range handed to it has the content node's children carved
-/// out of it. It fails silently, as unhighlighted prose.
-fn markdown_block_injections() -> String {
-    format!(
-        "{}\n((inline) @injection.content \
-         (#set! injection.language \"markdown_inline\") \
-         (#set! injection.include-children))",
-        tree_sitter_md::INJECTION_QUERY_BLOCK,
-    )
-}
+use crate::query::Recipe;
 
 pub(super) fn grammars() -> &'static [Grammar] {
     &[
@@ -35,9 +17,10 @@ pub(super) fn grammars() -> &'static [Grammar] {
             "markdown",
             ["markdown", "md"],
             tree_sitter_md::LANGUAGE,
-            tree_sitter_md::HIGHLIGHT_QUERY_BLOCK,
-            markdown_block_injections(),
+            include_str!("../../queries/markdown-highlights.scm"),
+            include_str!("../../queries/markdown-injections.scm"),
             "",
+            Recipe::MARKUP,
         ),
         // Reachable only as an injection target, never as a fence tag.
         grammar!(
@@ -47,6 +30,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_md::HIGHLIGHT_QUERY_INLINE,
             tree_sitter_md::INJECTION_QUERY_INLINE,
             "",
+            Recipe::MARKUP.extra(include_str!("../../queries/extra/markdown_inline.scm")),
         ),
         grammar!(
             "bash",
@@ -55,6 +39,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_bash::HIGHLIGHT_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/bash.scm")),
         ),
         grammar!(
             "fish",
@@ -63,6 +48,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_fish::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/fish.scm")),
         ),
         grammar!(
             "powershell",
@@ -71,6 +57,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_powershell::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/powershell.scm")),
         ),
         grammar!(
             "toml",
@@ -87,14 +74,16 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_xml::XML_HIGHLIGHT_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/xml.scm")),
         ),
         grammar!(
             "diff",
             ["diff", "patch", "udiff"],
             tree_sitter_diff::LANGUAGE,
-            tree_sitter_diff::HIGHLIGHTS_QUERY,
+            include_str!("../../queries/diff-highlights.scm"),
             "",
             "",
+            Recipe::MARKUP,
         ),
         grammar!(
             "hcl",
@@ -111,6 +100,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_make::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/make.scm")),
         ),
         grammar!(
             "cmake",

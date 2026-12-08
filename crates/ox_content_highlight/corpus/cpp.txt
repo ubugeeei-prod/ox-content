@@ -1,0 +1,27 @@
+#include <vector>
+#include <string>
+namespace app::core {
+
+template <typename T, std::size_t N = 4>
+class Buffer final : public Base<T> {
+public:
+    explicit Buffer(std::string name) noexcept : name_(std::move(name)) {}
+    virtual ~Buffer() override = default;
+    [[nodiscard]] constexpr auto size() const -> std::size_t { return N; }
+    T& operator[](std::size_t index) { return data_[index]; }
+private:
+    std::string name_;
+    T data_[N]{};
+};
+
+auto run(const std::vector<int>& xs) -> int {
+    int total = 0;
+    for (const auto& x : xs) {
+        if (x == nullptr || !true) throw std::runtime_error("bad");
+        total += static_cast<int>(x * 1.5);
+    }
+    auto fn = [&](int y) { return y + total; };
+    try { delete new int(1); } catch (...) { return -1; }
+    return fn(0x1F);
+}
+} // namespace app::core

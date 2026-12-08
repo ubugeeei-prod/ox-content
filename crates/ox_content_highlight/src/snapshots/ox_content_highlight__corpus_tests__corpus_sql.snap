@@ -1,0 +1,20 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|-- comment»
+«keyword|CREATE TABLE »«constant|users »«punctuation|(»
+  id «constant|SERIAL »«keyword|PRIMARY KEY»«punctuation|,»
+  name «constant|VARCHAR»«punctuation|(»«constant|255»«punctuation|) »«keyword|NOT »«constant|NULL DEFAULT »«string|'anon'»«punctuation|,»
+  active «constant|BOOLEAN DEFAULT TRUE»«punctuation|,»
+  created_at «constant|TIMESTAMP »«keyword|WITH »«constant|TIME »«keyword|ZONE»
+«punctuation|);»
+«comment|/* block */»
+«keyword|SELECT »«constant|u»«punctuation|.»«constant|id»«punctuation|, »«function|COUNT»«punctuation|(»«keyword|*»«punctuation|) »«keyword|AS» n«punctuation|, »«function|COALESCE»«punctuation|(»«constant|u»«punctuation|.»«constant|name»«punctuation|, »«string|'x'»«punctuation|) »«keyword|FROM »«constant|users» u
+«keyword|LEFT JOIN »«constant|orders» o «keyword|ON »«constant|o»«punctuation|.»«constant|user_id »«keyword|= »«constant|u»«punctuation|.»«constant|id»
+«keyword|WHERE »«constant|u»«punctuation|.»«constant|active »«keyword|= »«constant|TRUE »«keyword|AND »«constant|o»«punctuation|.»«constant|total »«keyword|> »«constant|10.5 »«keyword|AND »«constant|u»«punctuation|.»«constant|name »«keyword|LIKE »«string|'a%' »«keyword|OR »«constant|u»«punctuation|.»«constant|id »«keyword|IN »«punctuation|(»«constant|1»«punctuation|, »«constant|2»«punctuation|)»
+«keyword|GROUP BY »«constant|u»«punctuation|.»«constant|id »«keyword|HAVING »«function|COUNT»«punctuation|(»«keyword|*»«punctuation|) »«keyword|> »«constant|1 »«keyword|ORDER BY »«constant|n DESC »«keyword|LIMIT »«constant|10»«punctuation|;»
+«keyword|INSERT INTO »«constant|users »«punctuation|(»name«punctuation|) »«keyword|VALUES »«punctuation|(»«string|'a'»«punctuation|), (»«constant|NULL»«punctuation|);»
+«keyword|UPDATE »«constant|users »«keyword|SET »«constant|name »«keyword|= »«string|'b' »«keyword|WHERE »«constant|id »«keyword|= »«constant|1»«punctuation|;»
+«keyword|DELETE FROM »«constant|users »«keyword|WHERE »«constant|id »«keyword|IS NOT »«constant|NULL»«punctuation|;»
+«keyword|BEGIN»«punctuation|; »«keyword|COMMIT»«punctuation|;»

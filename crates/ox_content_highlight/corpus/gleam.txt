@@ -1,0 +1,26 @@
+import gleam/io
+import gleam/list.{map, filter}
+import gleam/option.{type Option, None, Some}
+
+/// Docs.
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+const max: Int = 10
+
+pub fn area(shape: Shape) -> Float {
+  case shape {
+    Circle(r) -> 3.14 *. r *. r
+    Rect(w, h) if w >. 0.0 -> w *. h
+    _ -> 0.0
+  }
+}
+
+pub fn main() {
+  let xs = [1, 2, 3] |> map(fn(x) { x * 2 }) |> filter(fn(x) { x > max })
+  let assert Ok(first) = list.first(xs)
+  io.println("first: " <> int.to_string(first) <> "\n") // comment
+  use value <- result.try(Some(0x1F))
+  todo as "later"
+}

@@ -1,0 +1,17 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# syntax=docker/dockerfile:1»
+«keyword|ARG »«constant|NODE_VERSION»«keyword|=»22
+«keyword|FROM» node«keyword|:»«punctuation|${»«constant|NODE_VERSION»«punctuation|}»-alpine «keyword|AS» build
+«keyword|WORKDIR» /app
+«keyword|ENV »«constant|NODE_ENV»«keyword|=»production «constant|PORT»«keyword|=»3000
+«keyword|COPY »«constant|--chown=node:node» package.json ./
+«keyword|RUN --mount=»«constant|type»«keyword|=»«constant|cache»«punctuation|,»«constant|target»«keyword|=»«constant|/root/.npm» \
+«function|    npm» ci «keyword|&& »«function|echo »«string|"done"»
+«keyword|EXPOSE »«constant|3000/tcp»
+«keyword|USER» node
+«keyword|HEALTHCHECK »«constant|--interval=30s »«keyword|CMD »«function|wget »«constant|-qO-» http://localhost:3000/ «keyword||| »«function|exit »«constant|1»
+«keyword|ENTRYPOINT »«punctuation|[»«string|"node"»«punctuation|, »«string|"server.js"»«punctuation|]»
+«keyword|CMD »«punctuation|[»«string|"--port"»«punctuation|, »«string|"3000"»«punctuation|]»

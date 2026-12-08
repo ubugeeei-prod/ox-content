@@ -1,0 +1,25 @@
+package com.example.demo
+
+import kotlinx.coroutines.*
+
+/** KDoc. */
+@Serializable
+data class User(val name: String, var age: Int = 0) : Base(), Comparable<User> {
+    companion object { const val MAX = 10 }
+    override fun compareTo(other: User): Int = age - other.age
+}
+
+sealed interface Result<out T>
+object Empty : Result<Nothing>
+enum class Color { RED, GREEN }
+
+suspend fun <T : Any> run(items: List<T>, block: (T) -> Unit = {}): Int? {
+    var total = 0
+    for ((index, item) in items.withIndex()) {
+        if (index % 2 == 0) continue
+        total += when (item) { is String -> item.length; null -> return null; else -> 1 }
+    }
+    try { delay(1_000L) } catch (e: Exception) { throw e } finally { println("total=$total ${items.size}\n") }
+    val lambda = { x: Int -> x * 2 }
+    return total + lambda(0x1F) + 1.5f.toInt() // comment
+}

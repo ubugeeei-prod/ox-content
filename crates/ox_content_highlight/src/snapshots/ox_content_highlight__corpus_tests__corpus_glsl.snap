@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|#version »«constant|300 es»
+«keyword|precision highp »«constant|float»«punctuation|;»
+«comment|// comment»
+«keyword|uniform »«constant|sampler2D» u_texture«punctuation|;»
+«keyword|uniform »«constant|float» u_time«punctuation|;»
+«keyword|in »«constant|vec2» v_uv«punctuation|;»
+«keyword|out »«constant|vec4» fragColor«punctuation|;»
+«keyword|#define »«constant|PI 3.14159»
+
+«constant|float »«function|wave»«punctuation|(»«constant|vec2 »«parameter|p»«punctuation|, »«constant|float »«parameter|t»«punctuation|) { »«keyword|return »«function|sin»«punctuation|(»p«punctuation|.»«constant|x »«keyword|* »«constant|10.0 »«keyword|+» t«punctuation|) »«keyword|* »«constant|0.5 »«keyword|+ »«constant|0.5»«punctuation|; }»
+
+«constant|void »«function|main»«punctuation|() {»
+«constant|  vec3» color «keyword|= »«function|texture»«punctuation|(»u_texture«punctuation|,» v_uv«punctuation|).»«constant|rgb»«punctuation|;»
+«keyword|  for »«punctuation|(»«constant|int» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|3»«punctuation|;» i«keyword|++»«punctuation|) {»
+«keyword|    if »«punctuation|(»color«punctuation|.»«constant|r »«keyword|> »«constant|0.5»«punctuation|) {» color «keyword|*= »«function|wave»«punctuation|(»v_uv«punctuation|,» u_time«punctuation|); } »«keyword|else »«punctuation|{» discard«punctuation|; }»
+«punctuation|  }»
+  fragColor «keyword|= »«function|vec4»«punctuation|(»color«punctuation|, »«constant|true »«keyword|? »«constant|1.0 »«punctuation|: »«constant|0.0»«punctuation|);»
+«punctuation|}»

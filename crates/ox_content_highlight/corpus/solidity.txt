@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+
+/// @title Token
+contract Token is Ownable {
+    uint256 public constant MAX = 1_000 ether;
+    mapping(address => uint256) private balances;
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    error Insufficient(uint256 available, uint256 required);
+    struct Holder { address account; bool active; }
+    enum State { Open, Closed }
+
+    modifier onlyPositive(uint256 amount) { require(amount > 0, "zero"); _; }
+
+    constructor() Ownable(msg.sender) {}
+
+    function transfer(address to, uint256 amount) external onlyPositive(amount) returns (bool) {
+        if (balances[msg.sender] < amount) revert Insufficient(balances[msg.sender], amount);
+        unchecked { balances[msg.sender] -= amount; }
+        balances[to] += amount;
+        emit Transfer(msg.sender, to, amount);
+        for (uint i = 0; i < 3; i++) { assembly { let x := 0x1F } }
+        return true; /* comment */
+    }
+    receive() external payable {}
+}

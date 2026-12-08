@@ -1,0 +1,15 @@
+#Requires -Version 7
+param([string]$Name = "world", [switch]$Force)
+
+function Get-Greeting {
+  [CmdletBinding()]
+  param([Parameter(Mandatory)][string]$Who)
+  if ($Who -eq $null -or -not $Force) { return "Hello, $Who!" }
+  foreach ($i in 1..3) { Write-Host "n=$i" -ForegroundColor Green }
+  try { throw "boom" } catch [System.Exception] { Write-Error $_.Exception.Message } finally { }
+  # comment
+  $map = @{ a = 1; b = $true; c = @(1, 2.5) }
+  Get-ChildItem *.md | Where-Object { $_.Length -gt 1kb } | ForEach-Object Name
+}
+<# block
+comment #>

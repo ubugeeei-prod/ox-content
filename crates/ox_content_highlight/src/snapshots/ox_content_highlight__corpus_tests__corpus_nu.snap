@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|#!/usr/bin/env nu»
+«keyword|use» std «function|log»
+«keyword|const» VERSION «keyword|= »«string|"1.0"»
+
+«keyword|def »«function|greet »«punctuation|[»«parameter|name»«punctuation|: »«constant|string»«punctuation|, --»«constant|loud »«punctuation|(-»«constant|l»«punctuation|), ...»«parameter|rest»«punctuation|: »«constant|int»«punctuation|] -»«constant|> »«parameter|string »«punctuation|{»
+«keyword|  let »«parameter|msg »«keyword|= »«string|$"Hello, »«punctuation|($»«parameter|name»«punctuation|)»«string|!"»
+«keyword|  if »«punctuation|$»«parameter|loud »«punctuation|{ $»«parameter|msg »«keyword|| »«function|str »«parameter|upcase »«punctuation|} »«keyword|else »«punctuation|{ $»«parameter|msg »«punctuation|}»
+«punctuation|}»
+
+«keyword|let »«parameter|expensive »«keyword|= »«function|open »«parameter|usage.json»
+«keyword|  | »«function|where »«parameter|cost »«keyword|> »«constant|10 »«keyword|and »«parameter|project »«keyword|!= »«constant|null»
+«keyword|  | »«function|get »«parameter|project»
+«keyword|  | »«function|uniq»
+
+«keyword|for» item «keyword|in »«punctuation|[»«constant|1 2»«punctuation|.»«constant|5 true null»«punctuation|] { »«function|print »«punctuation|$»«parameter|item »«punctuation|}»
+«keyword|match »«punctuation|$»«parameter|expensive »«punctuation|{ [] »«keyword|=> »«string|"none"», _ «keyword|=> »«string|"some" »«punctuation|}»
+«punctuation|$»«constant|env»«punctuation|.»«parameter|PATH »«keyword|= »«punctuation|($»«constant|env»«punctuation|.»«parameter|PATH »«keyword|| »«function|append »«parameter|~/bin»«punctuation|)»
+«function|ls »«keyword|err> »«parameter|errors.log »«comment|# comment»

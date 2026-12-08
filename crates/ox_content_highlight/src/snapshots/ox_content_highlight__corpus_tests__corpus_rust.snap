@@ -1,0 +1,33 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|//! Crate docs.»
+«keyword|use» std«punctuation|::{»collections«punctuation|::»«constant|HashMap»«punctuation|,» fmt«punctuation|::»«constant|Display»«punctuation|};»
+
+«constant|#»«punctuation|[»«constant|derive»«punctuation|(»«constant|Debug»«punctuation|, »«constant|Clone»«punctuation|, »«constant|PartialEq»«punctuation|)]»
+«keyword|pub struct »«constant|Config»«punctuation|<»«keyword|'a»«punctuation|> {»
+«constant|    name»«punctuation|: »«keyword|&'a »«constant|str»«punctuation|,»
+«constant|    retries»«punctuation|: »«constant|u32»«punctuation|,»
+«punctuation|}»
+
+«comment|/// A doc comment.»
+«keyword|impl»«punctuation|<»«keyword|'a»«punctuation|> »«constant|Config»«punctuation|<»«keyword|'a»«punctuation|> {»
+«keyword|    pub const »«constant|DEFAULT»«punctuation|: »«constant|u32 »«keyword|= »«constant|3»«punctuation|;»
+«keyword|    pub fn »«function|new»«punctuation|(»«parameter|name»«punctuation|: »«keyword|&'a »«constant|str»«punctuation|) »«keyword|-> »«constant|Self »«punctuation|{ »«constant|Self »«punctuation|{» name«punctuation|, »«constant|retries»«punctuation|: »«constant|Self»«punctuation|::»«constant|DEFAULT »«punctuation|} }»
+«punctuation|}»
+
+«keyword|pub trait »«constant|Render»«punctuation|: »«constant|Send »«keyword|+ »«constant|Sync »«punctuation|{ »«keyword|fn »«function|render»«punctuation|(»«keyword|&»«constant|self»«punctuation|, »«parameter|out»«punctuation|: »«keyword|&mut »«constant|String»«punctuation|) »«keyword|-> »«constant|Result»«punctuation|<(), »«constant|Error»«punctuation|>; }»
+«keyword|enum »«constant|Mode »«punctuation|{ »«constant|Fast»«punctuation|, »«constant|Slow»«punctuation|(»«constant|u8»«punctuation|), »«constant|Custom »«punctuation|{ »«constant|level»«punctuation|: »«constant|i32 »«punctuation|} }»
+
+«keyword|async fn »«function|run»«punctuation|<»«constant|T»«punctuation|: »«constant|Display »«keyword|+ ?»«constant|Sized»«punctuation|>(»«parameter|items»«punctuation|: »«keyword|&»«punctuation|[»«constant|T»«punctuation|]) »«keyword|-> »«constant|Option»«punctuation|<»«constant|usize»«punctuation|> {»
+«keyword|    let mut» total «keyword|= »«constant|0usize»«punctuation|;»
+«keyword|    for »«punctuation|(»index«punctuation|,» item«punctuation|) »«keyword|in» items«punctuation|.»«function|iter»«punctuation|().»«function|enumerate»«punctuation|() {»
+«keyword|        if» index «keyword|% »«constant|2 »«keyword|== »«constant|0 »«punctuation|{ »«keyword|continue»«punctuation|; }»
+        total «keyword|+= match »«function|format!»«punctuation|(»«string|"{item}"»«punctuation|).»«function|len»«punctuation|() { »«constant|0 »«keyword|=> return »«constant|None»«punctuation|,» n «keyword|@ »«constant|1»«keyword|..=»«constant|9 »«keyword|=>» n«punctuation|,» _ «keyword|=> »«constant|10 »«punctuation|};»
+«punctuation|    }»
+«keyword|    let» text «keyword|= »«string|r#"raw "string""#»«punctuation|; »«keyword|let» ch «keyword|= »«string|'\n'»«punctuation|; »«keyword|let» bytes «keyword|= »«string|b"»«constant|\x00»«string|"»«punctuation|;»
+«function|    println!»«punctuation|(»«string|"{total:>5} {}"»«punctuation|, »«constant|1_000.5e-3_f64 »«keyword|as »«constant|i64»«punctuation|);»
+«keyword|    unsafe »«punctuation|{» std«punctuation|::»hint«punctuation|::»«function|unreachable_unchecked»«punctuation|() }»
+«punctuation|}»
+«keyword|macro_rules!» square «punctuation|{ (»«parameter|$x»«punctuation|:»«keyword|expr»«punctuation|) »«keyword|=> »«punctuation|{ »«parameter|$x »«keyword|* »«parameter|$x »«punctuation|}; }»

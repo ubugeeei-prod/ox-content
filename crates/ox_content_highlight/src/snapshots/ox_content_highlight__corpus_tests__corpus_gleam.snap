@@ -1,0 +1,30 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«constant|gleam»«keyword|/»«constant|io»
+«keyword|import »«constant|gleam»«keyword|/»«constant|list»«punctuation|.{»map«punctuation|,» filter«punctuation|}»
+«keyword|import »«constant|gleam»«keyword|/»«constant|option»«punctuation|.{»«keyword|type »«constant|Option»«punctuation|, »«constant|None»«punctuation|, »«constant|Some»«punctuation|}»
+
+«comment|/// Docs.»
+«keyword|pub type »«constant|Shape »«punctuation|{»
+«function|  Circle»«punctuation|(»«constant|radius»«punctuation|: »«constant|Float»«punctuation|)»
+«function|  Rect»«punctuation|(»«constant|width»«punctuation|: »«constant|Float»«punctuation|, »«constant|height»«punctuation|: »«constant|Float»«punctuation|)»
+«punctuation|}»
+«keyword|const» max«punctuation|: »«constant|Int »«punctuation|= »«constant|10»
+
+«keyword|pub fn» area«punctuation|(»shape«punctuation|: »«constant|Shape»«punctuation|) -> »«constant|Float »«punctuation|{»
+«keyword|  case» shape «punctuation|{»
+«function|    Circle»«punctuation|(»r«punctuation|) -> »«constant|3.14 »«keyword|*.» r «keyword|*.» r
+«function|    Rect»«punctuation|(»w«punctuation|,» h«punctuation|) »«keyword|if» w «keyword|>. »«constant|0.0 »«punctuation|->» w «keyword|*.» h
+«comment|    _ »«punctuation|-> »«constant|0.0»
+«punctuation|  }»
+«punctuation|}»
+
+«keyword|pub fn» main«punctuation|() {»
+«keyword|  let» xs «punctuation|= [»«constant|1»«punctuation|, »«constant|2»«punctuation|, »«constant|3»«punctuation|] »«keyword||>» map«punctuation|(»«keyword|fn»«punctuation|(»x«punctuation|) {» x «keyword|* »«constant|2 »«punctuation|}) »«keyword||>» filter«punctuation|(»«keyword|fn»«punctuation|(»x«punctuation|) {» x «keyword|>» max «punctuation|})»
+«keyword|  let assert »«function|Ok»«punctuation|(»first«punctuation|) =» list«punctuation|.»«constant|first»«punctuation|(»xs«punctuation|)»
+  io«punctuation|.»«constant|println»«punctuation|(»«string|"first: " »«keyword|<>» int«punctuation|.»«constant|to_string»«punctuation|(»first«punctuation|) »«keyword|<> »«string|"»«constant|\n»«string|"»«punctuation|) »«comment|// comment»
+«keyword|  use» value «punctuation|<-» result«punctuation|.»«constant|try»«punctuation|(»«function|Some»«punctuation|(»«constant|0x1F»«punctuation|))»
+«keyword|  todo as »«string|"later"»
+«punctuation|}»

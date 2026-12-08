@@ -1,0 +1,14 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|diff --git a/src/index.ts b/src/index.ts»
+«comment|index 83db48f..bf2a3c1 100644»
+«deleted|--- a/src/index.ts»
+«inserted|+++ b/src/index.ts»
+«constant|@@ -1,5 +1,5 @@ export function main() {»
+ const keep = 1;
+«deleted|-const removed = 2;»
+«inserted|+const added = 3;»
+ const context = 4;
+\ No newline at end of file

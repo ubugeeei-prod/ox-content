@@ -1,0 +1,14 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|<?»«keyword|xml »«constant|version»«keyword|=»«punctuation|"»«constant|1.0»«punctuation|" »«constant|encoding»«keyword|=»«punctuation|"»«string|UTF-8»«punctuation|"?>»
+«punctuation|<!»«keyword|DOCTYPE »«constant|note »«keyword|SYSTEM »«punctuation|"»«link|note.dtd»«punctuation|">»
+«comment|<!-- comment -->»
+«punctuation|<»«keyword|rss »«constant|version»«punctuation|="»«string|2.0»«punctuation|" »«constant|xmlns:atom»«punctuation|="»«string|http://www.w3.org/2005/Atom»«punctuation|">»
+«punctuation|  <»«keyword|channel»«punctuation|>»
+«punctuation|    <»«keyword|title»«punctuation|>»Feed «constant|&amp;» more«punctuation|</»«keyword|title»«punctuation|>»
+«punctuation|    <»«keyword|atom:link »«constant|href»«punctuation|="»«string|https://example.com/rss.xml»«punctuation|" »«constant|rel»«punctuation|="»«string|self»«punctuation|" />»
+«punctuation|    <»«keyword|item »«constant|id»«punctuation|="»«string|1»«punctuation|">»«function|<![»«keyword|CDATA»«punctuation|[»«string|<b>raw</b>»«function|]]>»«punctuation|</»«keyword|item»«punctuation|>»
+«punctuation|  </»«keyword|channel»«punctuation|>»
+«punctuation|</»«keyword|rss»«punctuation|>»

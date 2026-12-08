@@ -1,0 +1,27 @@
+{-# LANGUAGE OverloadedStrings #-}
+module Main (main, greet) where
+
+import qualified Data.Map as M
+import Data.Maybe (fromMaybe)
+
+-- | Docs.
+data Shape = Circle Double | Rect { width :: Double, height :: Double } deriving (Show, Eq)
+newtype Name = Name String
+class Describable a where describe :: a -> String
+instance Describable Shape where
+  describe (Circle r) = "circle " ++ show r
+  describe _ = "rect"
+
+greet :: Maybe String -> Int -> String
+greet name n
+  | n > 1 = concat (replicate n hello)
+  | otherwise = hello
+  where hello = "Hello, " <> fromMaybe "world" name <> "!\n"
+
+main :: IO ()
+main = do
+  let xs = [x * 2 | x <- [1 .. 10], even x]
+  mapM_ print xs
+  case M.lookup 'a' (M.fromList [('a', 1.5e3)]) of
+    Just v -> putStrLn (greet Nothing 2) >> print (v :: Double)
+    Nothing -> if True then pure () else error "no"
