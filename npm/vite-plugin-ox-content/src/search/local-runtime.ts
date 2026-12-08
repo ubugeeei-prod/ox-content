@@ -1,5 +1,6 @@
 import type { ResolvedSearchOptions } from "../types";
 import { embedSearchJson } from "./hosted-module";
+import { LOCAL_SEARCH_FUZZY_RUNTIME } from "./local-runtime-fuzzy";
 import { LOCAL_SEARCH_QUERY_RUNTIME } from "./local-runtime-query";
 import { LOCAL_SEARCH_RICH_RUNTIME } from "./local-runtime-rich";
 
@@ -69,32 +70,6 @@ function tokensForValues(values) {
     for (const token of tokenizeQuery(value)) pushUnique(tokens, token);
   }
   return tokens;
-}
-
-function fuzzyWeight(query, term) {
-  if (query.length < MIN_FUZZY_MATCH_LENGTH || term.length < MIN_FUZZY_MATCH_LENGTH) return 0;
-  const maxDistance = Math.max(query.length, term.length) >= 6 ? 2 : 1;
-  if (Math.abs(query.length - term.length) > maxDistance) return 0;
-  let previous = Array.from({ length: term.length + 1 }, (_, index) => index);
-  for (let row = 1; row <= query.length; row++) {
-    const current = [row];
-    let rowMin = row;
-    const queryCode = query.charCodeAt(row - 1);
-    for (let column = 1; column <= term.length; column++) {
-      const cost = queryCode === term.charCodeAt(column - 1) ? 0 : 1;
-      const value = Math.min(
-        previous[column] + 1,
-        current[column - 1] + 1,
-        previous[column - 1] + cost,
-      );
-      current[column] = value;
-      if (value < rowMin) rowMin = value;
-    }
-    if (rowMin > maxDistance) return 0;
-    previous = current;
-  }
-  const distance = previous[term.length];
-  return distance === 1 ? 0.65 : distance === 2 ? 0.4 : 0;
 }
 
 async function loadIndex() {
@@ -313,7 +288,12 @@ export function generateLocalSearchModule(
   options: ResolvedSearchOptions,
   indexPath: string,
 ): string {
-  return [LOCAL_SEARCH_QUERY_RUNTIME, LOCAL_SEARCH_RICH_RUNTIME, LOCAL_SEARCH_RUNTIME]
+  return [
+    LOCAL_SEARCH_QUERY_RUNTIME,
+    LOCAL_SEARCH_RICH_RUNTIME,
+    LOCAL_SEARCH_FUZZY_RUNTIME,
+    LOCAL_SEARCH_RUNTIME,
+  ]
     .join("\n")
     .replace("__OX_CONTENT_SEARCH_OPTIONS__", embedSearchJson(localSearchRuntimeOptions(options)))
     .replace("__OX_CONTENT_SEARCH_INDEX_PATH__", embedSearchJson(indexPath));
