@@ -1,0 +1,46 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// Package main is a demo.»
+«keyword|package »«constant|main»
+
+«keyword|import »«punctuation|(»
+«string|	"context"»
+«string|	"fmt"»
+«punctuation|)»
+
+«keyword|type »«constant|Server »«keyword|struct »«punctuation|{»
+«constant|	Port    int »«string|`json:"port"`»
+«constant|	handler »«keyword|func»«punctuation|(»«parameter|ctx» context«punctuation|.»«constant|Context»«punctuation|) »«constant|error»
+«punctuation|}»
+
+«keyword|type »«constant|Runner »«keyword|interface»«punctuation|{ »«constant|Run»«punctuation|() »«constant|error »«punctuation|}»
+
+«keyword|const »«punctuation|(»
+«constant|	A »«keyword|= »«constant|iota»
+«constant|	B»
+«punctuation|)»
+
+«keyword|func »«punctuation|(»«parameter|s »«keyword|*»«constant|Server»«punctuation|) »«function|Run»«punctuation|() (»«parameter|err »«constant|error»«punctuation|) {»
+«keyword|	defer func»«punctuation|() { »«function|recover»«punctuation|() }()»
+«keyword|	if» s«punctuation|.»«constant|Port »«keyword|== »«constant|0 »«punctuation|{»
+«keyword|		return» fmt«punctuation|.»«function|Errorf»«punctuation|(»«string|"no port: %d»«constant|\n»«string|"»«punctuation|,» s«punctuation|.»«constant|Port»«punctuation|)»
+«punctuation|	}»
+	ch «keyword|:= »«function|make»«punctuation|(»«keyword|chan »«constant|int»«punctuation|, »«constant|1»«punctuation|)»
+«keyword|	go func»«punctuation|() {» ch «keyword|<- »«constant|1 »«punctuation|}()»
+«keyword|	for» i«punctuation|,» v «keyword|:= range »«punctuation|[]»«constant|string»«punctuation|{»«string|"a"»«punctuation|, »«string|`raw`»«punctuation|} {»
+«keyword|		switch »«punctuation|{»
+«keyword|		case» i «keyword|> »«constant|1»«punctuation|:»
+			fmt«punctuation|.»«function|Println»«punctuation|(»v«punctuation|, »«constant|true»«punctuation|, »«constant|nil»«punctuation|, »«string|'x'»«punctuation|, »«constant|0x1f»«punctuation|, »«constant|1.5e3»«punctuation|)»
+«keyword|		default»«punctuation|:»
+«keyword|			continue»
+«punctuation|		}»
+«punctuation|	}»
+«keyword|	select »«punctuation|{»
+«keyword|	case <-»ch«punctuation|:»
+«punctuation|	}»
+«keyword|	var» m «keyword|map»«punctuation|[»«constant|string»«punctuation|][]»«constant|byte»
+	_ «keyword|=» m
+«keyword|	return »«constant|nil»
+«punctuation|}»

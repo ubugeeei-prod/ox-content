@@ -1,0 +1,21 @@
+// comment
+targetScope = 'resourceGroup'
+
+@description('Docs.')
+@minLength(3)
+param name string = 'demo'
+param location string = resourceGroup().location
+param count int = 2
+var tags = { env: 'prod', enabled: true, ratio: 1 }
+
+resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = [for i in range(0, count): {
+  name: '${name}${i}'
+  location: location
+  sku: { name: i == 0 ? 'Standard_LRS' : 'Standard_GRS' }
+  kind: 'StorageV2'
+  tags: tags
+  properties: { supportsHttpsTrafficOnly: true }
+}]
+
+module network './network.bicep' = if (count > 0) { name: 'net', params: { name: name } }
+output ids array = [for s in storage: s.id] /* block */

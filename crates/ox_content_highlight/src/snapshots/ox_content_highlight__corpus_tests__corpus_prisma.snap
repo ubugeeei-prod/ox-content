@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// comment»
+«keyword|generator» client «punctuation|{»
+  provider «keyword|= »«string|"prisma-client-js"»
+«punctuation|}»
+
+«keyword|datasource» db «punctuation|{»
+  provider «keyword|= »«string|"postgresql"»
+  url      «keyword|=» env«punctuation|(»«string|"DATABASE_URL"»«punctuation|)»
+«punctuation|}»
+
+«comment|/// Docs.»
+«keyword|model» User «punctuation|{»
+  id        «constant|Int      »«keyword|@id @default»«punctuation|(»«constant|autoincrement»«punctuation|())»
+  email     «constant|String   »«keyword|@unique»
+  name      «constant|String»«punctuation|?»
+  role      «constant|Role     »«keyword|@default»«punctuation|(»«constant|USER»«punctuation|)»
+  posts     «constant|Post»«punctuation|[]»
+  createdAt «constant|DateTime »«keyword|@default»«punctuation|(»«constant|now»«punctuation|()) »«keyword|@map»«punctuation|(»«string|"created_at"»«punctuation|)»
+
+«keyword|  @@index»«punctuation|([»«constant|email»«punctuation|,»«constant| name»«punctuation|])»
+«keyword|  @@map»«punctuation|(»«string|"users"»«punctuation|)»
+«punctuation|}»
+
+«keyword|enum» Role «punctuation|{»
+«constant|  USER»
+«constant|  ADMIN»
+«punctuation|}»

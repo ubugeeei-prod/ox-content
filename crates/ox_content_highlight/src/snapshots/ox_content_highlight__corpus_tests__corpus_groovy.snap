@@ -1,0 +1,28 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«function|plugins »«punctuation|{»
+«function|    id »«string|'java'»
+«function|    id »«string|"org.springframework.boot" »«function|version »«string|"3.2.0"»
+«punctuation|}»
+«comment|// comment»
+«keyword|def» version «keyword|= »«string|'1.0'»
+ext«punctuation|.»«constant|libs »«keyword|= »«punctuation|[»«constant|junit»«punctuation|: »«string|"org.junit:junit:${version}"»«punctuation|, »«constant|count»«punctuation|: »«constant|3»«punctuation|, »«constant|ratio»«punctuation|: »«constant|2.5»«punctuation|, »«constant|on»«punctuation|: »«constant|true»«punctuation|, »«constant|none»«punctuation|: »«constant|null»«punctuation|]»
+
+«function|dependencies »«punctuation|{»
+«function|    implementation »«string|"com.example:core:$version"»
+«function|    testImplementation» libs«punctuation|.»junit
+«punctuation|}»
+
+«keyword|class »«constant|Greeter»«punctuation|<»«constant|T»«punctuation|> »«keyword|extends »«constant|Base »«keyword|implements »«constant|Runnable »«punctuation|{»
+«keyword|    static final »«constant|int MAX »«keyword|= »«constant|10»
+«constant|    String» name
+«constant|    void »«function|run»«punctuation|() {»
+«keyword|        for »«punctuation|(»«constant|int» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|MAX»«punctuation|;» i«keyword|++»«punctuation|) { »«keyword|if »«punctuation|(»i «keyword|% »«constant|2 »«keyword|== »«constant|0»«punctuation|) »«keyword|continue»«punctuation|; »«function|println »«string|"i=${i}»«constant|\n»«string|" »«punctuation|}»
+«keyword|        try »«punctuation|{ »«keyword|throw new »«constant|IllegalStateException»«punctuation|(»«string|'boom'»«punctuation|) } »«keyword|catch »«punctuation|(»«constant|Exception »«parameter|e»«punctuation|) { »«keyword|return »«punctuation|} »«keyword|finally »«punctuation|{ }»
+«keyword|        def» doubled «keyword|= »«punctuation|[»«constant|1»«punctuation|, »«constant|2»«punctuation|].»«function|collect »«punctuation|{» it «keyword|* »«constant|2 »«punctuation|}»
+«keyword|        assert» doubled «keyword|instanceof »«constant|List »«comment|/* block */»
+«punctuation|    }»
+«punctuation|}»
+«function|task» hello«punctuation|(»«constant|type»«punctuation|: »«parameter|Copy»«punctuation|) { »«function|doLast »«punctuation|{ »«function|println »«string|"hi" »«punctuation|} }»

@@ -1,0 +1,7 @@
+# comment
+-r base.txt
+--index-url https://pypi.org/simple
+requests>=2.31,<3.0
+django[argon2]==5.0.1 ; python_version >= "3.10"
+git+https://github.com/example/pkg.git@v1.0#egg=pkg
+./local/package

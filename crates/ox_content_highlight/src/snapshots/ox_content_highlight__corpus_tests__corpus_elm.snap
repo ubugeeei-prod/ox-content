@@ -1,0 +1,28 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|module »«constant|Main »«keyword|exposing »«punctuation|(»Model«punctuation|,» Msg«punctuation|(»..«punctuation|),» main«punctuation|,» update«punctuation|)»
+
+«keyword|import »«constant|Browser»
+«keyword|import »«constant|Html »«keyword|exposing »«punctuation|(»Html«punctuation|,» button«punctuation|,» div«punctuation|,» text«punctuation|)»
+«keyword|import »«constant|Html»«punctuation|.»«constant|Events »«keyword|exposing »«punctuation|(»onClick«punctuation|)»
+
+«comment|-- comment»
+«comment|{-| Docs. -}»
+«keyword|type alias »«constant|Model »«keyword|= »«punctuation|{ »«constant|count »«keyword|: »«constant|Int»«punctuation|, »«constant|name »«keyword|: »«constant|String »«punctuation|}»
+«keyword|type »«constant|Msg »«keyword|= »«constant|Increment »«keyword|| »«constant|Decrement »«keyword|| »«constant|Reset Int»
+
+«function|update »«keyword|: »«constant|Msg »«keyword|-> »«constant|Model »«keyword|-> »«constant|Model»
+«function|update »«parameter|msg »«function|model »«keyword|=»
+«keyword|    case» msg «keyword|of»
+«constant|        Increment »«keyword|-> »«punctuation|{ »«function|model »«keyword|| »«constant|count »«keyword|= »«function|model»«punctuation|.»«constant|count »«keyword|+ »«constant|1 »«punctuation|}»
+«constant|        Decrement »«keyword|-> if »«function|model»«punctuation|.»«constant|count »«keyword|> »«constant|0 »«keyword|then »«punctuation|{ »«function|model »«keyword|| »«constant|count »«keyword|= »«function|model»«punctuation|.»«constant|count »«keyword|- »«constant|1 »«punctuation|} »«keyword|else» model
+«constant|        Reset »«function|n »«keyword|-> »«punctuation|{ »«function|model »«keyword|| »«constant|count »«keyword|=» n «punctuation|}»
+
+«function|view »«keyword|: »«constant|Model »«keyword|-> »«constant|Html Msg»
+«function|view »«parameter|model »«keyword|=»
+«keyword|    let »«function|label »«keyword|= »«string|"Count: " »«keyword|++ »«function|String»«punctuation|.»«function|fromInt model»«punctuation|.»«constant|count »«keyword|++ »«string|"\n"»
+«keyword|    in »«function|div »«punctuation|[] [ »«function|button »«punctuation|[ »«function|onClick »«constant|Increment »«punctuation|] [ »«function|text »«string|"+" »«punctuation|], »«function|text» label«punctuation|, »«function|text »«punctuation|(»«function|String»«punctuation|.»«function|fromFloat »«constant|1.5e3»«punctuation|) ]»
+
+«function|main »«keyword|= »«function|Browser»«punctuation|.»«function|sandbox »«punctuation|{ »«constant|init »«keyword|= »«punctuation|{ »«constant|count »«keyword|= »«constant|0»«punctuation|, »«constant|name »«keyword|= »«string|"x" »«punctuation|}, »«constant|update »«keyword|=» update«punctuation|, »«constant|view »«keyword|=» view «punctuation|}»

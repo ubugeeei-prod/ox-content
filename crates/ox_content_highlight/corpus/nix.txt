@@ -1,0 +1,20 @@
+{ pkgs ? import <nixpkgs> { }, lib, ... }:
+let
+  version = "1.0";
+  makePath = name: ./packages/${name};
+  inherit (lib) mkIf optionals;
+in
+rec {
+  # comment
+  programs.git = {
+    enable = true;
+    extraConfig.core.editor = "vim";
+  };
+  packages = with pkgs; [ git ripgrep ] ++ optionals stdenv.isDarwin [ darwin.cctools ];
+  script = ''
+    echo "${version}" ''${HOME}
+  '';
+  url = https://example.com/pkg;
+  count = if version == "1.0" then 1 else 2.5;
+  assertion = assert count > 0; null;
+}

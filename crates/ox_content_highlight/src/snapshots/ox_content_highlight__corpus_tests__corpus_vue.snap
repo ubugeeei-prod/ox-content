@@ -1,0 +1,33 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|<»«keyword|script »«constant|setup lang»«punctuation|=»«string|"ts"»«punctuation|>»
+«keyword|import »«punctuation|{» computed«punctuation|,» ref «punctuation|} »«keyword|from »«string|"vue"»«punctuation|;»
+
+«keyword|interface »«constant|Props »«punctuation|{ »«constant|label»«punctuation|?: »«constant|string»«punctuation|; »«constant|step»«punctuation|: »«constant|number »«punctuation|}»
+«keyword|const» props «keyword|= »«function|withDefaults»«punctuation|(»«function|defineProps»«punctuation|<»«constant|Props»«punctuation|>(), { »«constant|label»«punctuation|: »«string|"Count" »«punctuation|});»
+«keyword|const» emit «keyword|= »«function|defineEmits»«punctuation|<{ (»«parameter|event»«punctuation|: »«string|"change"»«punctuation|, »«parameter|value»«punctuation|: »«constant|number»«punctuation|): »«constant|void »«punctuation|}>();»
+«keyword|const» count «keyword|= »«function|ref»«punctuation|<»«constant|number»«punctuation|>(»«constant|0»«punctuation|);»
+«keyword|const» doubled «keyword|= »«function|computed»«punctuation|(() »«keyword|=>» count«punctuation|.»«constant|value »«keyword|* »«constant|2»«punctuation|);»
+«keyword|function »«function|increment»«punctuation|(): »«constant|void »«punctuation|{»
+  count«punctuation|.»«constant|value »«keyword|+=» props«punctuation|.»«constant|step»«punctuation|;»
+«function|  emit»«punctuation|(»«string|"change"»«punctuation|,» count«punctuation|.»«constant|value»«punctuation|);»
+«punctuation|}»
+«punctuation|</»«keyword|script»«punctuation|>»
+
+«punctuation|<»«keyword|template»«punctuation|>»
+«comment|  <!-- comment -->»
+«punctuation|  <»«keyword|button »«constant|class»«punctuation|=»«string|"counter" »«constant|:disabled»«punctuation|=»«string|"count > 9" »«constant|@click»«punctuation|=»«string|"increment" »«constant|v-if»«punctuation|=»«string|"props.step"»«punctuation|>»
+    {{ label }}: {{ count }} ({{ doubled }})
+«punctuation|  </»«keyword|button»«punctuation|>»
+«punctuation|  <»«keyword|MyList »«constant|v-for»«punctuation|=»«string|"item in items" »«constant|:key»«punctuation|=»«string|"item.id" »«constant|v-model»«punctuation|=»«string|"item.value" »«constant|#default»«punctuation|=»«string|"{ row }" »«punctuation|/>»
+«punctuation|</»«keyword|template»«punctuation|>»
+
+«punctuation|<»«keyword|style »«constant|scoped lang»«punctuation|=»«string|"scss"»«punctuation|>»
+«parameter|$brand»«punctuation|: »«constant|#ff0066»«punctuation|;»
+«function|.counter »«punctuation|{»
+«constant|  color»«punctuation|: »«parameter|$brand»«punctuation|;»
+«keyword|  &»«punctuation|:»«function|hover »«punctuation|{ »«constant|opacity»«punctuation|: »«constant|0.8»«punctuation|; }»
+«punctuation|}»
+«punctuation|</»«keyword|style»«punctuation|>»

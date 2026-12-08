@@ -1,0 +1,5 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«constant|^»«punctuation|(?<»«constant|year»«punctuation|>»«constant|\d»«punctuation|{»«constant|4»«punctuation|})»«string|-»«punctuation|(?:»«string|0»«punctuation|[»«string|1»«keyword|-»«string|9»«punctuation|]»«keyword||»«string|1»«punctuation|[»«string|0»«keyword|-»«string|2»«punctuation|])»«string|-»«punctuation|[»«string|0»«keyword|-»«string|3»«punctuation|]»«constant|\d»«punctuation|(?»«keyword|=»«string|T»«keyword||»«constant|\s»«keyword||»«constant|$»«punctuation|)[»«keyword|^»«string|a»«keyword|-»«string|z»«punctuation|]»«keyword|*»?«constant|\b\w»«keyword|+»«constant|\.»«punctuation|(»«string|png»«keyword||»«string|jpe»«keyword|?»«string|g»«punctuation|)»«constant|$»

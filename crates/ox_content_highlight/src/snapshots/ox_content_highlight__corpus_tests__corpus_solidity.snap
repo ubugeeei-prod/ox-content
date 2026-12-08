@@ -1,0 +1,32 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// SPDX-License-Identifier: MIT»
+«keyword|pragma solidity ^0.8.20»«punctuation|;»
+
+«keyword|import »«punctuation|{»Ownable«punctuation|} »«keyword|from »«string|"@openzeppelin/contracts/access/Ownable.sol"»«punctuation|;»
+
+«comment|/// @title Token»
+«keyword|contract »«constant|Token »«keyword|is »«constant|Ownable »«punctuation|{»
+«constant|    uint256 »«keyword|public constant» MAX «keyword|= »«constant|1_000 »«keyword|ether»«punctuation|;»
+«keyword|    mapping»«punctuation|(»«constant|address »«keyword|=> »«constant|uint256»«punctuation|) »«keyword|private» balances«punctuation|;»
+«keyword|    event »«constant|Transfer»«punctuation|(»«constant|address »«keyword|indexed »«parameter|from»«punctuation|, »«constant|address »«keyword|indexed »«parameter|to»«punctuation|, »«constant|uint256 »«parameter|value»«punctuation|);»
+«keyword|    error» Insufficient«punctuation|(»«constant|uint256» available«punctuation|, »«constant|uint256» required«punctuation|);»
+«keyword|    struct »«constant|Holder »«punctuation|{ »«constant|address account»«punctuation|; »«constant|bool active»«punctuation|; }»
+«keyword|    enum »«constant|State »«punctuation|{ »«constant|Open»«punctuation|, »«constant|Closed »«punctuation|}»
+
+«keyword|    modifier »«function|onlyPositive»«punctuation|(»«constant|uint256 »«parameter|amount»«punctuation|) { »«function|require»«punctuation|(»amount «keyword|> »«constant|0»«punctuation|, »«string|"zero"»«punctuation|);» _«punctuation|; }»
+
+«function|    constructor»«punctuation|() »«function|Ownable»«punctuation|(»msg«punctuation|.»«constant|sender»«punctuation|) {}»
+
+«keyword|    function »«function|transfer»«punctuation|(»«constant|address »«parameter|to»«punctuation|, »«constant|uint256 »«parameter|amount»«punctuation|) »«keyword|external »«function|onlyPositive»«punctuation|(»amount«punctuation|) »«keyword|returns »«punctuation|(»«constant|bool»«punctuation|) {»
+«keyword|        if »«punctuation|(»balances«punctuation|[»msg«punctuation|.»«constant|sender»«punctuation|] »«keyword|<» amount«punctuation|) »«keyword|revert» Insufficient«punctuation|(»balances«punctuation|[»msg«punctuation|.»«constant|sender»«punctuation|],» amount«punctuation|);»
+        unchecked «punctuation|{» balances«punctuation|[»msg«punctuation|.»«constant|sender»«punctuation|] »«keyword|-=» amount«punctuation|; }»
+        balances«punctuation|[»to«punctuation|] »«keyword|+=» amount«punctuation|;»
+«keyword|        emit »«constant|Transfer»«punctuation|(»msg«punctuation|.»«constant|sender»«punctuation|,» to«punctuation|,» amount«punctuation|);»
+«keyword|        for »«punctuation|(»«constant|uint» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|3»«punctuation|;» i«keyword|++»«punctuation|) { »«keyword|assembly »«punctuation|{ »«keyword|let» x «keyword|:= »«constant|0x1F »«punctuation|} }»
+«keyword|        return »«constant|true»«punctuation|; »«comment|/* comment */»
+«punctuation|    }»
+«function|    receive»«punctuation|() »«keyword|external payable »«punctuation|{}»
+«punctuation|}»

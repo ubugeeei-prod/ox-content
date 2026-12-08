@@ -1,0 +1,20 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|@use »«string|"sass:math"»«punctuation|;»
+«parameter|$brand»«punctuation|: »«constant|#ff0066»«punctuation|;»
+«parameter|$gap»«punctuation|: »«constant|1.5rem» !default«punctuation|;»
+«keyword|@mixin »«function|rounded»«punctuation|(»«parameter|$radius»«punctuation|: »«constant|4px»«punctuation|) { »«constant|border-radius»«punctuation|: »«parameter|$radius»«punctuation|; }»
+«comment|// line comment»
+«function|.card »«punctuation|{»
+«constant|  color»«punctuation|: »«function|darken»«punctuation|(»«parameter|$brand»«punctuation|, »«constant|10%»«punctuation|);»
+«constant|  margin»«punctuation|: »«function|math.div»«punctuation|(»«parameter|$gap»«punctuation|, »«constant|2»«punctuation|)» auto«punctuation|;»
+«keyword|  @include »«function|rounded»«punctuation|(»«constant|8px»«punctuation|);»
+«keyword|  &»«punctuation|:»«function|hover »«punctuation|{ »«constant|color»«punctuation|: »«function|lighten»«punctuation|(»«parameter|$brand»«punctuation|, »«constant|10%»«punctuation|); }»
+«keyword|  &»«function|--active »«punctuation|{ »«keyword|width»«punctuation|: »«function|calc»«punctuation|(»«constant|100% »«keyword|- »«punctuation|#{»«parameter|$gap»«punctuation|}); }»
+«keyword|  @media »«punctuation|(»«constant|min-width»«punctuation|: »«constant|640px»«punctuation|) { »«constant|padding»«punctuation|: »«parameter|$gap»«punctuation|; }»
+«keyword|  @each »«parameter|$name»«punctuation|, »«parameter|$size »«keyword|in »«punctuation|(»sm: 1«punctuation|,» lg: 2«punctuation|) { .»w-«punctuation|#{»«parameter|$name»«punctuation|} { »«constant|width»«punctuation|: »«parameter|$size »«keyword|* »«constant|1rem»«punctuation|; } }»
+«punctuation|}»
+«keyword|@function »«function|double»«punctuation|(»«parameter|$n»«punctuation|) { »«keyword|@return »«parameter|$n »«keyword|* »«constant|2»«punctuation|; }»
+«keyword|%»«function|placeholder »«punctuation|{ »«keyword|@extend »«function|.card»«punctuation|; }»

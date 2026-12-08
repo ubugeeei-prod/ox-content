@@ -1,0 +1,29 @@
+import 'dart:async';
+import 'package:flutter/material.dart' show Widget;
+
+/// Docs.
+@immutable
+abstract class Shape<T extends num> implements Comparable<Shape<T>> {
+  static const int max = 10;
+  final String name;
+  T? size;
+  Shape(this.name, {this.size});
+  factory Shape.unit() => Circle<T>(1 as T);
+  double get area;
+}
+
+enum Color { red, green }
+mixin Logger { void log(String m) => print('[$runtimeType] $m\n'); }
+extension on int { int get doubled => this * 2; }
+
+Future<int> run(List<String> args, {bool verbose = false}) async {
+  var total = 0;
+  for (final arg in args) {
+    if (arg.isEmpty) continue;
+    total += switch (arg.length) { 0 => 0, > 5 => 5, _ => 1 };
+  }
+  try { await Future.delayed(const Duration(seconds: 1)); }
+  on Exception catch (e) { rethrow; } finally { print("total=${total + 1} ${1.5e3} ${0xFF} $verbose"); }
+  final fn = (int x) => x * 2;
+  return total ~/ fn(2); // comment
+}

@@ -124,11 +124,10 @@ async function assertCopySizing(
   expectCopyMetrics(rest, expected);
   expect(rest.lineNumberWidth).toBeGreaterThan(0);
   expect(rest.preScrollWidth).toBeLessThanOrEqual(rest.preClientWidth + 1);
-  expect(rest.prePaddingInlineEnd).toBeGreaterThanOrEqual(expected.control + expected.inset - 1);
+  expect(rest.clearanceInlineEnd).toBeGreaterThanOrEqual(expected.control + expected.inset - 1);
   expect(rest.titlePaddingInlineEnd).toBeGreaterThanOrEqual(expected.control + expected.inset - 1);
-  expect(Math.abs(rest.titleMarginInlineEnd)).toBeGreaterThanOrEqual(
-    rest.titlePaddingInlineEnd - 1,
-  );
+  // The title bar spans the frame, so its fill runs behind the fixed-size icon.
+  expect(Math.abs(rest.titleInlineSize - rest.preClientWidth)).toBeLessThanOrEqual(1);
 
   await page.locator(".ox-code").first().hover();
   await button.hover({ force: true });
@@ -228,7 +227,11 @@ async function readCopyMetrics(page: Page) {
         Number.parseFloat(style.getPropertyValue(property)) || 0;
       const wrapperRect = code.getBoundingClientRect();
       const buttonRect = button.getBoundingClientRect();
-      const preStyle = getComputedStyle(pre);
+      // A block with line markup hands its inline padding to the `code`
+      // inside it; the room reserved for the button is wherever that padding is.
+      const padded = pre.classList.contains("ox-code-block") ? pre.querySelector("code") : pre;
+      if (!(padded instanceof HTMLElement)) throw new Error("Missing code element");
+      const paddedStyle = getComputedStyle(padded);
       const titleStyle = getComputedStyle(pre, "::before");
       const iconStyle = getComputedStyle(button, "::before");
       const lineNumberStyle = getComputedStyle(firstLine, "::before");
@@ -244,10 +247,13 @@ async function readCopyMetrics(page: Page) {
           ? buttonRect.left - wrapperRect.left
           : wrapperRect.right - buttonRect.right,
         lineNumberWidth: px(lineNumberStyle, "width"),
+        clearanceInlineEnd: px(paddedStyle, "padding-inline-end"),
         preClientWidth: pre.clientWidth,
-        prePaddingInlineEnd: px(preStyle, "padding-inline-end"),
         preScrollWidth: pre.scrollWidth,
-        titleMarginInlineEnd: px(titleStyle, "margin-inline-end"),
+        titleInlineSize:
+          px(titleStyle, "width") +
+          px(titleStyle, "padding-left") +
+          px(titleStyle, "padding-right"),
         titlePaddingInlineEnd: px(titleStyle, "padding-inline-end"),
       };
     });
@@ -275,7 +281,7 @@ function expectSameCopyLayout(
   expectClose(after.iconHeight, before.iconHeight);
   expectClose(after.insetBlockStart, before.insetBlockStart);
   expectClose(after.insetInlineEnd, before.insetInlineEnd);
-  expectClose(after.prePaddingInlineEnd, before.prePaddingInlineEnd);
+  expectClose(after.clearanceInlineEnd, before.clearanceInlineEnd);
   expectClose(after.titlePaddingInlineEnd, before.titlePaddingInlineEnd);
   expect(after.preScrollWidth).toBeLessThanOrEqual(after.preClientWidth + 1);
 }

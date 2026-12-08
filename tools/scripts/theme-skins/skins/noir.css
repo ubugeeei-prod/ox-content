@@ -185,9 +185,12 @@ body::before {
   padding: 1.25rem;
 }
 /* Secondary copy is tuned against the page, but a lit panel sits above it, so
- * on this skin it has to be pulled back toward body ink to stay readable. */
+ * on this skin it has to be pulled back toward body ink to stay readable.
+ * Code is not in this list: a block is painted on the code surface, which is
+ * dark in both modes, and body ink on it is black on black wherever the
+ * highlighter has not colored the text — an unknown language, or a site with
+ * highlighting off. */
 .feature-card .feature-details,
-.content pre code,
 .content blockquote p {
   color: color-mix(in srgb, var(--octc-color-text) 78%, var(--octc-color-text-muted));
 }

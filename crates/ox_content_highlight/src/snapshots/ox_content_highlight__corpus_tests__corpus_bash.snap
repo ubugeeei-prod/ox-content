@@ -1,0 +1,29 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env bash»
+«function|set »«constant|-euo» pipefail
+«keyword|readonly »«constant|NAME»«keyword|=»«string|"»«punctuation|${»«constant|1»«keyword|:-»world«punctuation|}»«string|"»
+«keyword|declare »«constant|-a items»«keyword|=»«punctuation|(»one «string|"two three" »«constant|$HOME»/x«punctuation|)»
+«keyword|export »«constant|PATH»«keyword|=»«string|"»«constant|$PATH»«string|:/usr/local/bin"»
+
+«function|greet»«punctuation|() {»
+«keyword|  local »«constant|who»«keyword|=»«constant|$1»
+«function|  echo »«string|"Hello, »«punctuation|${»«constant|who»«keyword|^^»«punctuation|}»«string|!" »«keyword|>&»«constant|2»
+«punctuation|}»
+
+«keyword|if »«punctuation|[[ »«keyword|-n »«string|"»«constant|$NAME»«string|" »«keyword|&& »«constant|$# »«keyword|-gt »«constant|0 »«punctuation|]] »«keyword||| »«punctuation|[ »«keyword|-f» ./file «punctuation|]; »«keyword|then»
+«function|  greet »«string|"»«constant|$NAME»«string|" »«keyword|| »«function|tr »«string|'[:lower:]' '[:upper:]' »«comment|# comment»
+«keyword|elif ! »«function|command »«constant|-v» jq «keyword|>»/dev/null «constant|2»«keyword|>&»«constant|1»«punctuation|; »«keyword|then»
+«function|  exit »«constant|1»
+«keyword|fi»
+«keyword|for »«constant|f »«keyword|in» *.md«punctuation|; »«keyword|do »«function|cat »«string|"»«constant|$f»«string|" »«keyword|>» /dev/null«punctuation|; »«keyword|done»
+«keyword|while »«function|read »«constant|-r» line«punctuation|; »«keyword|do »«function|printf »«string|'%s\n' "»«constant|$line»«string|"»«punctuation|; »«keyword|done < »«punctuation|<(»«function|ls »«constant|-la»«punctuation|)»
+«keyword|case »«string|"»«constant|$NAME»«string|" »«keyword|in»
+  a«keyword||»b«punctuation|) »«function|echo »«punctuation|$((»«constant|1 »«keyword|+ »«constant|2»«punctuation|)) ;;»
+  *«punctuation|) »«function|echo »«punctuation|`»«function|date»«punctuation|` $(»«function|pwd»«punctuation|) ;;»
+«keyword|esac»
+«function|cat »«keyword|<<EOF2»
+«string|heredoc »«constant|$NAME»
+«keyword|EOF2»

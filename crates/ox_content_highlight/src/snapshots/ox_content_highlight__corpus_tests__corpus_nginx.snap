@@ -1,0 +1,28 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«constant|user» nginx«punctuation|;»
+«constant|worker_processes auto»«punctuation|;»
+«keyword|events »«punctuation|{ »«keyword|worker_connections »«constant|1024»«punctuation|; }»
+
+http «punctuation|{»
+«constant|    include       »«string|mime»«punctuation|.»«string|types»«punctuation|;»
+«keyword|    gzip          »«constant|on»«punctuation|;»
+«keyword|    upstream» backend { server «constant|127.0»«punctuation|.»«constant|0»«punctuation|.»«constant|1»:3000 weight=2«punctuation|;» keepalive «constant|1»6«punctuation|; }»
+
+    server «punctuation|{»
+«keyword|        listen »«constant|443» ssl http2«punctuation|;»
+«keyword|        server_name» example.com *.example.com«punctuation|;»
+«keyword|        root» /var/www/html«punctuation|;»
+
+«keyword|        location ~* »«string|\.(png|jpg)$ »«punctuation|{ »«keyword|expires »«constant|30d»«punctuation|;» add_header Cache«keyword|-»Control «string|"public"»«punctuation|; }»
+«keyword|        location »«string|/api/ »«punctuation|{»
+«keyword|            proxy_pass» http://backend«punctuation|;»
+«keyword|            proxy_set_header» Host $host«punctuation|;»
+«keyword|            if »«constant|($request_method = POST) »«punctuation|{ »«constant|return 405»«punctuation|; }»
+«punctuation|        }»
+«keyword|        error_page »«constant|404» /404.html«punctuation|;»
+«punctuation|    }»
+«punctuation|}»

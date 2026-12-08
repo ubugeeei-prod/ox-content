@@ -1,0 +1,23 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  export let name: string = "world";
+  let count = $state(0);
+  $: doubled = count * 2;
+</script>
+
+<!-- comment -->
+<main class="app" class:active={count > 0}>
+  <h1>Hello {name}!</h1>
+  {#if count > 3}
+    <p>Too many: {doubled}</p>
+  {:else}
+    <button on:click={() => count++} disabled={false}>Clicked {count} times</button>
+  {/if}
+  {#each items as item, i (item.id)}
+    <Item {...item} bind:value={item.value} />
+  {/each}
+</main>
+
+<style>
+  .app { color: red; }
+</style>

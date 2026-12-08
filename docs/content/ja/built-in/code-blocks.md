@@ -28,62 +28,126 @@ description: フェンス付きコードブロック向けのシンタックス�
 普通の `<pre><code>` のままです。ハイライトされません。
 専用の文法を同梱していない近い形式は、既存文法でソース文字列を安全に保てる場合だけ
 best-effort alias として扱います。`jsonc` / `json5` / `webmanifest` は JSON、
-`vue` / `svelte` / `astro` / `angular` は HTML、`flow` / `javascriptreact` は
-JavaScript、`typescriptreact` は TSX を使います。`dotenv`、`.env`、`gitignore`、
-`npmrc`、`ini`、`conf` などの dotfile / config タグは、エスケープ済みの plain text
-として描画します。
+`vue` / `angular` / `mdx` は HTML、`flow` / `javascriptreact` は
+JavaScript、`typescriptreact` は TSX を使います。`text`、`gitignore`、
+`dockerignore`、`conf` のように構文と呼べるものがないタグは、エスケープ済みの
+plain text として描画します。
 
 ### 対応言語
 
 下のフェンスタグはネイティブ文法でトークン化します。同じセルの alias は同じ文法です。
-Vue / Svelte / Astro / Angular は HTML 文法のままです。crates.io に、この
-tree-sitter 系列と合うメンテされた専用文法がまだありません。
 
-| 言語       | フェンスタグ                                                       |
-| ---------- | ------------------------------------------------------------------ |
-| TypeScript | `typescript`, `ts`, `cts`, `mts`                                   |
-| TSX        | `tsx`, `typescriptreact`                                           |
-| JavaScript | `javascript`, `js`, `cjs`, `mjs`, `jsx`, `javascriptreact`, `flow` |
-| Rust       | `rust`, `rs`                                                       |
-| JSON       | `json`, `jsonc`, `json5`, `webmanifest`                            |
-| CSS        | `css`                                                              |
-| Less       | `less`                                                             |
-| HTML       | `html`, `vue`, `svelte`, `astro`, `angular`, `mdx`                 |
-| XML        | `xml`, `svg`, `xsl`, `xslt`, `rss`, `atom`, `plist`, `xsd`         |
-| Python     | `python`, `py`                                                     |
-| Go         | `go`, `golang`                                                     |
-| Java       | `java`                                                             |
-| C          | `c`, `h`                                                           |
-| C++        | `cpp`, `c++`, `cc`, `hpp`, `cxx`                                   |
-| YAML       | `yaml`, `yml`                                                      |
-| Markdown   | `markdown`, `md`                                                   |
-| Bash       | `bash`, `sh`, `shell`, `zsh`, `shellscript`                        |
-| Fish       | `fish`                                                             |
-| TOML       | `toml`                                                             |
-| WGSL       | `wgsl`                                                             |
-| SQL        | `sql`                                                              |
-| GraphQL    | `graphql`, `gql`                                                   |
-| Dockerfile | `dockerfile`, `docker`, `containerfile`                            |
-| Ruby       | `ruby`, `rb`                                                       |
-| PHP        | `php`                                                              |
-| Nix        | `nix`                                                              |
-| Nushell    | `nu`, `nushell`                                                    |
-| C#         | `csharp`, `cs`                                                     |
-| Swift      | `swift`                                                            |
-| Kotlin     | `kotlin`, `kt`                                                     |
-| GLSL       | `glsl`                                                             |
-| Lua        | `lua`                                                              |
-| HCL        | `hcl`, `terraform`, `tf`, `tfvars`                                 |
-| Make       | `make`, `makefile`, `mk`                                           |
-| CMake      | `cmake`                                                            |
-| Vimscript  | `vimscript`, `vim`                                                 |
-| Diff       | `diff`, `patch`, `udiff`                                           |
-| PowerShell | `powershell`, `pwsh`, `ps1`, `psm1`                                |
-| Zig        | `zig`, `zon`                                                       |
-| Haskell    | `haskell`, `hs`                                                    |
-| Elixir     | `elixir`, `ex`, `exs`                                              |
-| Scala      | `scala`, `sc`, `sbt`                                               |
-| R          | `r`, `rscript`                                                     |
+| 言語             | フェンスタグ                                                       |
+| ---------------- | ------------------------------------------------------------------ |
+| TypeScript       | `typescript`, `ts`, `cts`, `mts`                                   |
+| TSX              | `tsx`, `typescriptreact`                                           |
+| JavaScript       | `javascript`, `js`, `cjs`, `mjs`, `jsx`, `javascriptreact`, `flow` |
+| JSON             | `json`, `jsonc`, `json5`, `webmanifest`                            |
+| HTML             | `html`, `vue`, `angular`, `mdx`                                    |
+| Svelte           | `svelte`                                                           |
+| Astro            | `astro`                                                            |
+| CSS              | `css`                                                              |
+| SCSS             | `scss`                                                             |
+| Less             | `less`                                                             |
+| XML              | `xml`, `svg`, `xsl`, `xslt`, `rss`, `atom`, `plist`, `xsd`         |
+| Markdown         | `markdown`, `md`                                                   |
+| YAML             | `yaml`, `yml`                                                      |
+| TOML             | `toml`                                                             |
+| INI              | `ini`, `cfg`, `npmrc`, `editorconfig`, `gitconfig`                 |
+| Properties       | `properties`, `dotenv`, `env`, `.env`                              |
+| KDL              | `kdl`                                                              |
+| Diff             | `diff`, `patch`, `udiff`                                           |
+| Regex            | `regex`, `regexp`                                                  |
+| Bash             | `bash`, `sh`, `shell`, `zsh`, `shellscript`                        |
+| Fish             | `fish`                                                             |
+| PowerShell       | `powershell`, `pwsh`, `ps1`, `psm1`                                |
+| Batch            | `batch`, `bat`, `cmd`, `dosbatch`                                  |
+| Nushell          | `nu`, `nushell`                                                    |
+| Rust             | `rust`, `rs`                                                       |
+| Go               | `go`, `golang`                                                     |
+| C                | `c`, `h`                                                           |
+| C++              | `cpp`, `c++`, `cc`, `hpp`, `cxx`                                   |
+| Zig              | `zig`, `zon`                                                       |
+| Assembly         | `asm`, `assembly`, `nasm`                                          |
+| Python           | `python`, `py`                                                     |
+| Ruby             | `ruby`, `rb`                                                       |
+| PHP              | `php`                                                              |
+| Perl             | `perl`, `pl`, `pm`                                                 |
+| Lua              | `lua`                                                              |
+| Luau             | `luau`                                                             |
+| R                | `r`, `rscript`                                                     |
+| MATLAB           | `matlab`, `octave`                                                 |
+| Java             | `java`                                                             |
+| Kotlin           | `kotlin`, `kt`                                                     |
+| Scala            | `scala`, `sc`, `sbt`                                               |
+| Groovy           | `groovy`, `gradle`                                                 |
+| C#               | `csharp`, `cs`                                                     |
+| Swift            | `swift`                                                            |
+| Dart             | `dart`                                                             |
+| Haskell          | `haskell`, `hs`                                                    |
+| Elixir           | `elixir`, `ex`, `exs`                                              |
+| Erlang           | `erlang`, `erl`, `hrl`                                             |
+| Elm              | `elm`                                                              |
+| Gleam            | `gleam`                                                            |
+| Scheme           | `scheme`, `scm`                                                    |
+| Emacs Lisp       | `elisp`, `emacs-lisp`, `el`                                        |
+| Solidity         | `solidity`, `sol`                                                  |
+| GDScript         | `gdscript`, `gd`                                                   |
+| SQL              | `sql`                                                              |
+| GraphQL          | `graphql`, `gql`                                                   |
+| Prisma           | `prisma`                                                           |
+| Protocol Buffers | `proto`, `protobuf`, `proto3`                                      |
+| Dockerfile       | `dockerfile`, `docker`, `containerfile`                            |
+| Nix              | `nix`                                                              |
+| HCL              | `hcl`, `terraform`, `tf`, `tfvars`                                 |
+| Bicep            | `bicep`                                                            |
+| Starlark         | `starlark`, `bazel`, `bzl`                                         |
+| Make             | `make`, `makefile`, `mk`                                           |
+| CMake            | `cmake`                                                            |
+| nginx            | `nginx`                                                            |
+| pip requirements | `requirements`, `pip-requirements`                                 |
+| Vimscript        | `vimscript`, `vim`                                                 |
+| ERB              | `erb`, `rhtml`                                                     |
+| EJS              | `ejs`                                                              |
+| Jinja            | `jinja`, `jinja2`, `j2`, `nunjucks`, `njk`                         |
+| HEEx             | `heex`                                                             |
+| GLSL             | `glsl`                                                             |
+| WGSL             | `wgsl`                                                             |
+
+### 埋め込み言語
+
+複数の言語を含むブロックは、それぞれの言語でハイライトします。
+
+- **単一ファイルコンポーネント。** `vue` / `html` / `svelte` フェンスでは、
+  `<script lang="ts">` を TypeScript（`lang="tsx"` は TSX）、
+  `<style lang="scss">` / `lang="less"` を SCSS / Less としてハイライトします。
+  `lang` がなければ script は JavaScript、style は CSS です。Svelte の
+  `{count > 0}` や `{#if ready}` などの式は script の言語に従います。
+- **Astro。** frontmatter と `<script>` は TypeScript、`<style>` は CSS、
+  テンプレート内の式は TSX です。
+- **Markdown。** `md` ブロックの中のフェンスは、何段入れ子でも名指しされた言語で
+  ハイライトします。YAML / TOML frontmatter もそれぞれの言語で扱います。
+- **テンプレート。** `erb` は Ruby、`ejs` は JavaScript、`heex` は Elixir を、
+  それぞれ HTML の中に埋め込みます。
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+const count = ref<number>(0);
+</script>
+
+<template>
+  <button :disabled="count > 9" @click="count++">{{ count }}</button>
+</template>
+
+<style scoped lang="scss">
+$brand: #ff0066;
+button {
+  color: $brand;
+}
+</style>
+```
 
 ```nu
 let expensive = open usage.json
@@ -112,10 +176,9 @@ function! s:Run(cmd) abort
 endfunction
 ```
 
-未知のタグは普通の `<pre><code>` のままです。例: `perl`、`elm`、
-`assembly`、`asm`、`llvm`、`clojure`、`brainfuck`。無関係な文法へ alias
-しません。`text`、`dotenv`、`ini` などの
-plain タグはエスケープのみで、トークン化しません。
+未知のタグは普通の `<pre><code>` のままです。例: `llvm`、`clojure`、
+`ocaml`、`julia`、`brainfuck`。無関係な文法へ alias しません。`text` や
+`gitignore` などの plain タグはエスケープのみで、トークン化しません。
 
 ```ts
 import { oxContent } from "@ox-content/vite-plugin";
@@ -135,6 +198,28 @@ export default {
 これらの変数を解決します。カラースキームがなければプロパティは GitHub
 Dark にフォールバックします。ハイライトのあと、コードブロックメタデータ（注釈、行番号）は
 ネイティブ出力へ戻しマージされます。
+
+`diff` フェンスは、追加行と削除行を `--octc-syntax-token-inserted` と
+`--octc-syntax-token-deleted` で塗ります。どちらも定義していないカラースキームでは、
+文字列色とキーワード色がそのまま使われます。
+
+すべての `@ox-content/theme-color-*` スキームは、各 syntax color をコード面に対して、
+さらにハイライト・フォーカス・警告・エラー・diff の各行注釈を重ねた面に対しても
+WCAG AA（4.5:1）に保ちます。元のパレットがそれに届かない色は、色相を保ったまま
+明度だけを動かします。
+
+ブロックの組み方は次のカスタムプロパティで調整できます。
+
+| プロパティ                   | 既定値                   | 効果                                                               |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `--octc-code-tab-size`       | `4`                      | タブ文字が占める桁数。                                             |
+| `--octc-code-pad-inline`     | `1.15rem`                | 枠とコードの間のインライン方向の余白。                             |
+| `--octc-code-pad-block`      | `1.1rem`                 | 枠とコードの間のブロック方向の余白。                               |
+| `--octc-code-pad-inline-end` | `--octc-code-pad-inline` | 反対側のインライン方向の余白。コピーボタンがある場合は広がります。 |
+
+コードは右から左へ書くページでも常に左から右へ組まれます。
+[`ssg.a11y`](./a11y.md) を有効にすると、印刷時に長い行を余白で切らずに折り返し、
+ブロックの背景色も保ちます。
 
 ### Highlightsエンジンの選択
 

@@ -1,6 +1,7 @@
 //! Application, scripting, and shader grammars.
 
 use super::Grammar;
+use crate::query::Recipe;
 
 pub(super) fn grammars() -> &'static [Grammar] {
     &[
@@ -11,6 +12,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             include_str!("../../queries/wgsl-highlights.scm"),
             "",
             "",
+            Recipe::CODE.first_wins(),
         ),
         grammar!(
             "sql",
@@ -35,6 +37,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_containerfile::HIGHLIGHTS_QUERY,
             tree_sitter_containerfile::INJECTIONS_QUERY,
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/dockerfile.scm")),
         ),
         grammar!(
             "ruby",
@@ -43,6 +46,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_ruby::HIGHLIGHTS_QUERY,
             "",
             tree_sitter_ruby::LOCALS_QUERY,
+            Recipe::CODE.extra(include_str!("../../queries/extra/ruby.scm")),
         ),
         grammar!(
             "php",
@@ -51,6 +55,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_php::HIGHLIGHTS_QUERY,
             tree_sitter_php::INJECTIONS_QUERY,
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/php.scm")),
         ),
         grammar!(
             "nix",
@@ -75,6 +80,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_c_sharp::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/csharp.scm")),
         ),
         grammar!(
             "swift",
@@ -83,6 +89,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_swift::HIGHLIGHTS_QUERY,
             tree_sitter_swift::INJECTIONS_QUERY,
             tree_sitter_swift::LOCALS_QUERY,
+            Recipe::CODE.extra(include_str!("../../queries/extra/swift.scm")),
         ),
         grammar!(
             "kotlin",
@@ -91,6 +98,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             include_str!("../../queries/kotlin-highlights.scm"),
             "",
             "",
+            Recipe::CODE.first_wins().extra(include_str!("../../queries/extra/kotlin.scm")),
         ),
         grammar!(
             "lua",
@@ -99,6 +107,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_lua::HIGHLIGHTS_QUERY,
             tree_sitter_lua::INJECTIONS_QUERY,
             tree_sitter_lua::LOCALS_QUERY,
+            Recipe::CODE.extra(include_str!("../../queries/extra/lua.scm")),
         ),
         grammar!(
             "glsl",
@@ -107,6 +116,11 @@ pub(super) fn grammars() -> &'static [Grammar] {
             include_str!("../../queries/glsl-highlights.scm"),
             "",
             "",
+            Recipe::CODE.first_wins().extra(concat!(
+                include_str!("../../queries/extra/c.scm"),
+                "\n",
+                include_str!("../../queries/extra/glsl.scm")
+            )),
         ),
         grammar!(
             "haskell",

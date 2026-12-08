@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+namespace App\Demo;
+
+use App\Contracts\{Runner, Logger as Log};
+
+#[Attribute]
+final class User extends Model implements Runner
+{
+    public const MAX = 10;
+    private static int $count = 0;
+
+    public function __construct(private readonly string $name, protected ?int $age = null) {}
+
+    public function greet(?User $other = null): string
+    {
+        if ($other === null) {
+            return "Hello, {$this->name}!\n";
+        }
+        foreach ([1, 2.5, 0x1f] as $i => $n) { echo $n, PHP_EOL; }
+        try { throw new \RuntimeException('boom'); }
+        catch (\Throwable $e) { return $e->getMessage(); }
+        finally { self::$count++; }
+        // comment
+        return match (true) { $other instanceof User => 'user', default => fn($x) => $x * 2 };
+    }
+}

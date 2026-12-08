@@ -1,0 +1,42 @@
+// Package main is a demo.
+package main
+
+import (
+	"context"
+	"fmt"
+)
+
+type Server struct {
+	Port    int `json:"port"`
+	handler func(ctx context.Context) error
+}
+
+type Runner interface{ Run() error }
+
+const (
+	A = iota
+	B
+)
+
+func (s *Server) Run() (err error) {
+	defer func() { recover() }()
+	if s.Port == 0 {
+		return fmt.Errorf("no port: %d\n", s.Port)
+	}
+	ch := make(chan int, 1)
+	go func() { ch <- 1 }()
+	for i, v := range []string{"a", `raw`} {
+		switch {
+		case i > 1:
+			fmt.Println(v, true, nil, 'x', 0x1f, 1.5e3)
+		default:
+			continue
+		}
+	}
+	select {
+	case <-ch:
+	}
+	var m map[string][]byte
+	_ = m
+	return nil
+}

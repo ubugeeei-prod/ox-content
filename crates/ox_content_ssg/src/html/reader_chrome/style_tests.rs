@@ -9,7 +9,7 @@ fn copy_control_uses_inline_clearance_without_wasting_vertical_space() {
     );
     assert!(
         READER_CHROME_CSS.contains(
-            ".content .ox-code > pre,\n.content .ox-code:has(ox-code-play) pre {\n  margin: 0;\n  padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);"
+            ".content .ox-code > pre,\n.content .ox-code:has(ox-code-play) pre {\n  margin: 0;\n  --octc-code-pad-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);"
         ),
         "code only needs enough inline clearance for the icon: {READER_CHROME_CSS}"
     );
@@ -24,10 +24,13 @@ fn copy_control_uses_inline_clearance_without_wasting_vertical_space() {
         "copy must not push the first code line down: {READER_CHROME_CSS}"
     );
     assert!(
-        READER_CHROME_CSS.contains(
-            ".content .ox-code > pre[data-code-title]::before {\n  margin-inline-end: calc(-1 * (var(--ox-copy-reserved-inline-size) + 0.45rem));\n  padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);"
-        ),
-        "a code title must keep its header fill aligned behind the fixed-size icon: {READER_CHROME_CSS}"
+        !READER_CHROME_CSS
+            .contains("padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem)"),
+        "the clearance is a token, so line backgrounds and the title bar bleed by the same amount: {READER_CHROME_CSS}"
+    );
+    assert!(
+        READER_CHROME_CSS.contains("direction: ltr;"),
+        "the button sits on the side an always left-to-right block reserves room on: {READER_CHROME_CSS}"
     );
 }
 

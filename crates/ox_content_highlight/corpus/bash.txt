@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+readonly NAME="${1:-world}"
+declare -a items=(one "two three" $HOME/x)
+export PATH="$PATH:/usr/local/bin"
+
+greet() {
+  local who=$1
+  echo "Hello, ${who^^}!" >&2
+}
+
+if [[ -n "$NAME" && $# -gt 0 ]] || [ -f ./file ]; then
+  greet "$NAME" | tr '[:lower:]' '[:upper:]' # comment
+elif ! command -v jq >/dev/null 2>&1; then
+  exit 1
+fi
+for f in *.md; do cat "$f" > /dev/null; done
+while read -r line; do printf '%s\n' "$line"; done < <(ls -la)
+case "$NAME" in
+  a|b) echo $((1 + 2)) ;;
+  *) echo `date` $(pwd) ;;
+esac
+cat <<EOF2
+heredoc $NAME
+EOF2

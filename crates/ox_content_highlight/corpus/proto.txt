@@ -1,0 +1,26 @@
+// comment
+syntax = "proto3";
+package demo.v1;
+
+import "google/protobuf/timestamp.proto";
+option go_package = "example.com/demo/v1;demov1";
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_ADMIN = 1 [deprecated = true];
+}
+
+message User {
+  reserved 4, 5 to 7;
+  string name = 1;
+  repeated string tags = 2;
+  optional int32 age = 3 [json_name = "age"];
+  map<string, Role> roles = 8;
+  oneof contact { string email = 9; string phone = 10; }
+  google.protobuf.Timestamp created_at = 11;
+}
+
+service Users {
+  rpc Get(GetRequest) returns (User) { option (google.api.http) = { get: "/v1/users/{id}" }; }
+  rpc Watch(stream GetRequest) returns (stream User);
+}

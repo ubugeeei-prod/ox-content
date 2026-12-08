@@ -1,0 +1,18 @@
+#!/usr/bin/env nu
+use std log
+const VERSION = "1.0"
+
+def greet [name: string, --loud (-l), ...rest: int] -> string {
+  let msg = $"Hello, ($name)!"
+  if $loud { $msg | str upcase } else { $msg }
+}
+
+let expensive = open usage.json
+  | where cost > 10 and project != null
+  | get project
+  | uniq
+
+for item in [1 2.5 true null] { print $item }
+match $expensive { [] => "none", _ => "some" }
+$env.PATH = ($env.PATH | append ~/bin)
+ls err> errors.log # comment

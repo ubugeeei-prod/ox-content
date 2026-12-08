@@ -1,0 +1,16 @@
+-- comment
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL DEFAULT 'anon',
+  active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP WITH TIME ZONE
+);
+/* block */
+SELECT u.id, COUNT(*) AS n, COALESCE(u.name, 'x') FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE u.active = TRUE AND o.total > 10.5 AND u.name LIKE 'a%' OR u.id IN (1, 2)
+GROUP BY u.id HAVING COUNT(*) > 1 ORDER BY n DESC LIMIT 10;
+INSERT INTO users (name) VALUES ('a'), (NULL);
+UPDATE users SET name = 'b' WHERE id = 1;
+DELETE FROM users WHERE id IS NOT NULL;
+BEGIN; COMMIT;

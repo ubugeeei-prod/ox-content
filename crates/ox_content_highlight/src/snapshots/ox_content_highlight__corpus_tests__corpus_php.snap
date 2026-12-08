@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|<?php»
+«keyword|declare»«punctuation|(»«keyword|strict_types=»«constant|1»«punctuation|);»
+«keyword|namespace »«constant|App»\«constant|Demo»«punctuation|;»
+
+«keyword|use »«constant|App»\«constant|Contracts»\«punctuation|{»«constant|Runner»«punctuation|, »«constant|Logger »«keyword|as »«constant|Log»«punctuation|};»
+
+«constant|#[Attribute»«punctuation|]»
+«keyword|final class »«constant|User »«keyword|extends »«constant|Model »«keyword|implements »«constant|Runner»
+«punctuation|{»
+«keyword|    public const »«constant|MAX »«keyword|= »«constant|10»«punctuation|;»
+«keyword|    private static »«constant|int $count »«keyword|= »«constant|0»«punctuation|;»
+
+«keyword|    public function »«function|__construct»«punctuation|(»«keyword|private readonly »«constant|string »«parameter|$name»«punctuation|, »«keyword|protected ?»«constant|int »«parameter|$age »«keyword|= »«constant|null»«punctuation|) {}»
+
+«keyword|    public function »«function|greet»«punctuation|(»«keyword|?»«constant|User »«parameter|$other »«keyword|= »«constant|null»«punctuation|): »«constant|string»
+«punctuation|    {»
+«keyword|        if »«punctuation|(»$other «keyword|=== »«constant|null»«punctuation|) {»
+«keyword|            return »«string|"Hello, »«punctuation|{»«constant|$this»«keyword|->»«constant|name»«punctuation|}»«string|!»«constant|\n»«string|"»«punctuation|;»
+«punctuation|        }»
+«keyword|        foreach »«punctuation|([»«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|0x1f»«punctuation|] »«keyword|as» $i «keyword|=>» $n«punctuation|) { »«keyword|echo» $n«punctuation|, »«constant|PHP_EOL»«punctuation|; }»
+«keyword|        try »«punctuation|{ »«keyword|throw new» \«function|RuntimeException»«punctuation|(»«string|'boom'»«punctuation|); }»
+«keyword|        catch »«punctuation|(»«constant|\Throwable» $e«punctuation|) { »«keyword|return» $e«keyword|->»«function|getMessage»«punctuation|(); }»
+«keyword|        finally »«punctuation|{ »«constant|self»«punctuation|::»$count«keyword|++»«punctuation|; }»
+«comment|        // comment»
+«keyword|        return match »«punctuation|(»«constant|true»«punctuation|) {» $other «keyword|instanceof» User «keyword|=> »«string|'user'»«punctuation|, »«keyword|default => fn»«punctuation|(»«parameter|$x»«punctuation|) »«keyword|=>» $x «keyword|* »«constant|2 »«punctuation|};»
+«punctuation|    }»
+«punctuation|}»

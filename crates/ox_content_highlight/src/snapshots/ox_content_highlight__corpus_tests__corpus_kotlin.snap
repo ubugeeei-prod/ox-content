@@ -1,0 +1,29 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|package» com«punctuation|.»example«punctuation|.»demo
+
+«keyword|import» kotlinx«punctuation|.»coroutines«punctuation|.»«keyword|*»
+
+«comment|/** KDoc. */»
+«constant|@Serializable»
+«keyword|data class »«constant|User»«punctuation|(»«keyword|val» name«punctuation|: »«constant|String»«punctuation|, »«keyword|var» age«punctuation|: »«constant|Int »«keyword|= »«constant|0»«punctuation|) : »«constant|Base»«punctuation|(), »«constant|Comparable»«punctuation|<»«constant|User»«punctuation|> {»
+«keyword|    companion object »«punctuation|{ »«keyword|const val» MAX «keyword|= »«constant|10 »«punctuation|}»
+«keyword|    override fun »«function|compareTo»«punctuation|(»«parameter|other»«punctuation|: »«constant|User»«punctuation|): »«constant|Int »«keyword|=» age «keyword|-» other«punctuation|.»age
+«punctuation|}»
+
+«keyword|sealed interface »«constant|Result»«punctuation|<»«keyword|out »«constant|T»«punctuation|>»
+«keyword|object »«constant|Empty »«punctuation|: »«constant|Result»«punctuation|<»«constant|Nothing»«punctuation|>»
+«keyword|enum class »«constant|Color »«punctuation|{ »«constant|RED»«punctuation|, »«constant|GREEN »«punctuation|}»
+
+«keyword|suspend fun »«punctuation|<»«constant|T »«punctuation|: »«constant|Any»«punctuation|> »«function|run»«punctuation|(»«parameter|items»«punctuation|: »«constant|List»«punctuation|<»«constant|T»«punctuation|>, »«parameter|block»«punctuation|: (»«constant|T»«punctuation|) »«keyword|-> »«constant|Unit »«keyword|= »«punctuation|{}): »«constant|Int»«keyword|? »«punctuation|{»
+«keyword|    var» total «keyword|= »«constant|0»
+«keyword|    for »«punctuation|((»index«punctuation|,» item«punctuation|) »«keyword|in» items«punctuation|.»«function|withIndex»«punctuation|()) {»
+«keyword|        if »«punctuation|(»index «keyword|% »«constant|2 »«keyword|== »«constant|0»«punctuation|) »«keyword|continue»
+        total «keyword|+= when »«punctuation|(»item«punctuation|) { »«keyword|is »«constant|String »«keyword|->» item«punctuation|.»length; «constant|null »«keyword|-> return »«constant|null»; «keyword|else -> »«constant|1 »«punctuation|}»
+«punctuation|    }»
+«keyword|    try »«punctuation|{ »«function|delay»«punctuation|(»«constant|1_000L»«punctuation|) } »«keyword|catch »«punctuation|(»e«punctuation|: »«constant|Exception»«punctuation|) { »«keyword|throw» e «punctuation|} »«keyword|finally »«punctuation|{ »«function|println»«punctuation|(»«string|"total=$total »«punctuation|${items.size}»«constant|\n»«string|"»«punctuation|) }»
+«keyword|    val» lambda «keyword|= »«punctuation|{» x«punctuation|: »«constant|Int »«keyword|->» x «keyword|* »«constant|2 »«punctuation|}»
+«keyword|    return» total «keyword|+ »«function|lambda»«punctuation|(»«constant|0x1F»«punctuation|) »«keyword|+ »«constant|1.5f»«punctuation|.»«function|toInt»«punctuation|() »«comment|// comment»
+«punctuation|}»

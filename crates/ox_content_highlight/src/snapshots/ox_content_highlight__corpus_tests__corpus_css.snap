@@ -1,0 +1,20 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|@charset »«string|"utf-8"»«punctuation|;»
+«keyword|@import »«function|url»«punctuation|(»«string|"theme.css"»«punctuation|)» layer«punctuation|(»base«punctuation|);»
+«punctuation|:»«function|root »«punctuation|{ »«constant|--brand»«punctuation|: »«constant|#ff0066»«punctuation|; »«constant|--gap»«punctuation|: »«function|calc»«punctuation|(»«constant|1rem »«keyword|+ »«constant|2px»«punctuation|); }»
+«comment|/* comment */»
+«keyword|@media »«punctuation|(»«constant|min-width»«punctuation|: »«constant|640px»«punctuation|) »«keyword|and »«punctuation|(»«constant|prefers-color-scheme»«punctuation|:» dark«punctuation|) {»
+«function|  .card»«punctuation|:»«function|hover »«keyword|> a»«punctuation|[»«constant|href»«keyword|^=»«string|"http"»«punctuation|]:»«function|not»«punctuation|(»«function|.plain»«punctuation|)::»«function|after»«punctuation|,»
+«function|  #main »«keyword|ul li»«punctuation|:»«function|nth-child»«punctuation|(»2n + 1«punctuation|) {»
+«constant|    color»«punctuation|: »«function|var»«punctuation|(»«constant|--brand»«punctuation|, »«function|rgb»«punctuation|(»«constant|255 0 102 »«keyword|/ »«constant|50%»«punctuation|));»
+«constant|    margin»«punctuation|: »«constant|0» auto «constant|-1.5rem »«keyword|!important»«punctuation|;»
+«constant|    content»«punctuation|: »«string|"\2192"»«punctuation|;»
+«constant|    transition»«punctuation|:» opacity «constant|0.2s» ease-in-out«punctuation|;»
+«constant|    font-family»«punctuation|: »«string|"Inter"»«punctuation|,» system-ui«punctuation|,» sans-serif«punctuation|;»
+«punctuation|  }»
+«punctuation|}»
+«keyword|@keyframes »«function|spin »«punctuation|{ »«keyword|from »«punctuation|{ »«constant|transform»«punctuation|: »«function|rotate»«punctuation|(»«constant|0deg»«punctuation|); } »«keyword|to »«punctuation|{ »«constant|transform»«punctuation|: »«function|rotate»«punctuation|(»«constant|360deg»«punctuation|); } }»
+«keyword|@font-face »«punctuation|{ »«constant|font-family»«punctuation|: »«string|"X"»«punctuation|; »«constant|src»«punctuation|: »«function|url»«punctuation|(»x.woff2«punctuation|) »«function|format»«punctuation|(»«string|"woff2"»«punctuation|); }»

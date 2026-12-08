@@ -1,6 +1,25 @@
 //! JavaScript family and adjacent web grammars.
 
-use super::Grammar;
+use super::{Embedded, Grammar};
+use crate::query::Recipe;
+
+const JAVASCRIPT_EXTRA: &str = concat!(
+    include_str!("../../queries/extra/javascript.scm"),
+    "\n",
+    include_str!("../../queries/extra/jsx.scm"),
+);
+const TYPESCRIPT_EXTRA: &str = concat!(
+    include_str!("../../queries/extra/javascript.scm"),
+    "\n",
+    include_str!("../../queries/extra/typescript.scm"),
+);
+const TSX_EXTRA: &str = concat!(
+    include_str!("../../queries/extra/javascript.scm"),
+    "\n",
+    include_str!("../../queries/extra/jsx.scm"),
+    "\n",
+    include_str!("../../queries/extra/typescript.scm"),
+);
 
 /// TypeScript ships only the declarations it adds to JavaScript, so its
 /// queries are meaningless without the JavaScript ones in front. Without this
@@ -37,6 +56,26 @@ fn typescript_locals() -> String {
     format!("{}\n{}", tree_sitter_javascript::LOCALS_QUERY, tree_sitter_typescript::LOCALS_QUERY)
 }
 
+/// HTML, with its `<script>` and `<style>` handed to the languages a
+/// document's `lang` attributes name.
+fn html_config(embedded: Embedded) -> Option<tree_sitter_highlight::HighlightConfiguration> {
+    let injections = format!(
+        "((script_element (raw_text) @injection.content) (#set! injection.language \"{}\"))\n\
+         ((style_element (raw_text) @injection.content) (#set! injection.language \"{}\"))",
+        embedded.script, embedded.style,
+    );
+    crate::query::configure(
+        &tree_sitter_html::LANGUAGE.into(),
+        "html",
+        &crate::query::Queries {
+            highlights: tree_sitter_html::HIGHLIGHTS_QUERY,
+            injections: &injections,
+            locals: "",
+        },
+        Recipe::MARKUP.extra(include_str!("../../queries/extra/html.scm")),
+    )
+}
+
 pub(super) fn grammars() -> &'static [Grammar] {
     &[
         grammar!(
@@ -46,6 +85,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             typescript_highlights(),
             tree_sitter_javascript::INJECTIONS_QUERY,
             typescript_locals(),
+            Recipe::CODE.extra(TYPESCRIPT_EXTRA),
         ),
         grammar!(
             "tsx",
@@ -54,6 +94,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tsx_highlights(),
             tree_sitter_javascript::INJECTIONS_QUERY,
             typescript_locals(),
+            Recipe::CODE.extra(TSX_EXTRA),
         ),
         grammar!(
             "javascript",
@@ -62,6 +103,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             javascript_highlights(),
             tree_sitter_javascript::INJECTIONS_QUERY,
             tree_sitter_javascript::LOCALS_QUERY,
+            Recipe::CODE.extra(JAVASCRIPT_EXTRA),
         ),
         grammar!(
             "json",
@@ -70,6 +112,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_json::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.first_wins(),
         ),
         grammar!(
             "css",
@@ -78,12 +121,13 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_css::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/css.scm")),
         ),
         grammar!(
             "less",
             ["less"],
             tree_sitter_less::language(),
-            tree_sitter_less::HIGHLIGHTS_QUERY,
+            include_str!("../../queries/less-highlights.scm"),
             "",
             "",
         ),
@@ -97,13 +141,11 @@ pub(super) fn grammars() -> &'static [Grammar] {
         // published, and HTML tokenises component tags consistently, so MDX's
         // `import` / `export` and `{expression}` parts stay plain rather than
         // being coloured wrongly.
-        grammar!(
-            "html",
-            ["html", "vue", "svelte", "astro", "angular", "mdx"],
-            tree_sitter_html::LANGUAGE,
-            tree_sitter_html::HIGHLIGHTS_QUERY,
-            tree_sitter_html::INJECTIONS_QUERY,
-            "",
-        ),
+        Grammar {
+            name: "html",
+            aliases: &["html", "vue", "angular", "mdx"],
+            build: || html_config(Embedded::DEFAULT),
+            embedded: Some(html_config),
+        },
     ]
 }

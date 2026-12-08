@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+ARG NODE_VERSION=22
+FROM node:${NODE_VERSION}-alpine AS build
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000
+COPY --chown=node:node package.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci && echo "done"
+EXPOSE 3000/tcp
+USER node
+HEALTHCHECK --interval=30s CMD wget -qO- http://localhost:3000/ || exit 1
+ENTRYPOINT ["node", "server.js"]
+CMD ["--port", "3000"]

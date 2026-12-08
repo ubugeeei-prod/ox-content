@@ -1,0 +1,26 @@
+import Foundation
+
+/// Docs.
+@MainActor
+public final class Store<Item: Hashable>: ObservableObject {
+    @Published private(set) var items: [Item] = []
+    static let shared = Store<String>()
+    private let limit: Int
+
+    init(limit: Int = 10) { self.limit = limit }
+
+    func add(_ item: Item, at index: Int? = nil) async throws -> Bool {
+        guard items.count < limit else { throw StoreError.full }
+        if let index, index >= 0 { items.insert(item, at: index) } else { items.append(item) }
+        for (i, value) in items.enumerated() where i % 2 == 0 {
+            print("item \(i): \(value)\n", 1.5e3, 0xFF, true, nil)
+        }
+        defer { items.removeAll() }
+        return items.contains(item) // comment
+    }
+}
+enum StoreError: Error { case full, missing(id: Int) }
+protocol Runnable { associatedtype Output; func run() -> Output }
+extension Int { var doubled: Int { self * 2 } }
+let closure: (Int) -> Int = { $0 + 1 }
+struct Point { var x = 0.0, y = 0.0 }

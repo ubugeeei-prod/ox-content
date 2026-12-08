@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env Rscript»
+«function|library»«punctuation|(»dplyr«punctuation|)»
+«comment|# comment»
+«function|greet »«keyword|<- function»«punctuation|(»«parameter|name »«keyword|= »«string|"world"»«punctuation|, »«parameter|n »«keyword|= »«constant|1L»«punctuation|, »«constant|...»«punctuation|) {»
+«keyword|  if »«punctuation|(»«function|is.null»«punctuation|(»«parameter|name»«punctuation|) »«keyword||| »«parameter|n »«keyword|< »«constant|1»«punctuation|) {»
+«function|    stop»«punctuation|(»«string|"bad input"»«punctuation|)»
+«punctuation|  } »«keyword|else if »«punctuation|(»«parameter|n »«keyword|== »«constant|1»«punctuation|) {»
+«keyword|    return»«punctuation|(»«function|paste0»«punctuation|(»«string|"Hello, "»«punctuation|, »«parameter|name»«punctuation|, »«string|"!»«constant|\n»«string|"»«punctuation|))»
+«punctuation|  }»
+«keyword|  for »«punctuation|(»i «keyword|in »«function|seq_len»«punctuation|(»«parameter|n»«punctuation|)) »«function|print»«punctuation|(»i«punctuation|)»
+«keyword|  while »«punctuation|(»«constant|TRUE»«punctuation|) »«keyword|break»
+«keyword|  repeat »«punctuation|{ »«keyword|next »«punctuation|}»
+«punctuation|}»
+df «keyword|<- »«function|data.frame»«punctuation|(»«parameter|x »«keyword|= »«function|c»«punctuation|(»«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|NA»«punctuation|), »«parameter|y »«keyword|= »«function|c»«punctuation|(»«string|"a"»«punctuation|, »«string|'b'»«punctuation|, »«constant|NULL»«punctuation|), »«parameter|stringsAsFactors »«keyword|= »«constant|FALSE»«punctuation|)»
+result «keyword|<-» df «keyword||> »«function|filter»«punctuation|(»«parameter|x »«keyword|> »«constant|1»«punctuation|) »«keyword|%>% »«function|mutate»«punctuation|(»«parameter|z »«keyword|= »«parameter|x»«keyword|^»«constant|2»«punctuation|, »«parameter|w »«keyword|= »«constant|stats»«keyword|::»«function|sd»«punctuation|(»«parameter|x»«punctuation|))»
+lst «keyword|<- »«function|list»«punctuation|(»«parameter|a »«keyword|= »«constant|TRUE»«punctuation|, »«parameter|b »«keyword|= »«constant|Inf»«punctuation|, »«parameter|c »«keyword|= »«constant|NaN»«punctuation|, »«parameter|d »«keyword|= »«constant|0x1F»«punctuation|, »«parameter|e »«keyword|= »«constant|1e-3»«punctuation|)»
+«function|f »«keyword|<- \»«punctuation|(»«parameter|x»«punctuation|) »«parameter|x »«keyword|+ »«constant|1»
+df«keyword|$»«parameter|x»«punctuation|[[»«constant|1»«punctuation|]] »«keyword|<-» lst«punctuation|[[»«string|"a"»«punctuation|]]»

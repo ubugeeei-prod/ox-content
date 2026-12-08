@@ -1,0 +1,34 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# frozen_string_literal: true»
+«function|require »«string|"json"»
+
+«keyword|module »«function|Demo»
+«keyword|  class »«function|User »«keyword|< »«function|Base»
+«function|    include Comparable»
+«function|    attr_reader »«constant|:name»«punctuation|, »«constant|:age»
+«constant|    MAX »«keyword|= »«constant|10»
+
+«keyword|    def »«function|initialize»«punctuation|(»«parameter|name»«punctuation|, »«parameter|age»«punctuation|: »«constant|0»«punctuation|, »«keyword|**»«parameter|opts»«punctuation|)»
+«constant|      @name »«keyword|= »«parameter|name»
+«constant|      @@count »«keyword|||= »«constant|0»
+«constant|      $global »«keyword|= »«constant|nil»
+«keyword|    end»
+
+«keyword|    def »«function|greet»«punctuation|(»«parameter|other »«keyword|= »«constant|nil»«punctuation|)»
+«keyword|      return »«string|"Hello, »«punctuation|#{»«constant|@name»«punctuation|}»«string|!»«constant|\n»«string|" »«keyword|if »«parameter|other»«punctuation|.»«function|nil?»
+«punctuation|      [»«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|0x1f»«punctuation|].»«function|each_with_index »«keyword|do |»«parameter|n»«punctuation|, »«parameter|i»«keyword||»
+«function|        puts »«parameter|n »«keyword|unless »«parameter|i»«punctuation|.»«function|zero?»
+«keyword|      end»
+«keyword|      yield »«constant|self »«keyword|if »«function|block_given?»
+«keyword|    rescue »«function|StandardError »«keyword|=>» e
+«function|      raise ArgumentError»«punctuation|, »«function|e»«punctuation|.»«function|message»
+«keyword|    ensure»
+«punctuation|      %w[»«string|a b»«punctuation|].»«function|map»«punctuation|(»«keyword|&»«constant|:to_sym»«punctuation|)»
+«keyword|    end»
+«keyword|  end»
+«keyword|end»
+x «keyword|= »«punctuation|{ »«constant|key»«punctuation|: »«constant|:value»«punctuation|, »«string|"s" »«keyword|=> »«string|/re+/i»«punctuation|, »«constant|t»«punctuation|: »«constant|true »«punctuation|}»
+lam «keyword|= ->»«punctuation|(»«parameter|a»«punctuation|) { »«parameter|a »«keyword|* »«constant|2 »«punctuation|}»

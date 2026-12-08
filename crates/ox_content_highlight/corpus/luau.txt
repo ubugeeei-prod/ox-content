@@ -1,0 +1,21 @@
+--!strict
+-- comment
+local Players = game:GetService("Players")
+type Point = { x: number, y: number }
+export type Shape<T> = { kind: "circle", radius: T } | { kind: "rect" }
+
+local function length(p: Point): number
+	return math.sqrt(p.x ^ 2 + p.y ^ 2)
+end
+
+local total: number = 0
+for i, v in ipairs({ 1, 2.5, 0xFF }) do
+	if v > 1 and i ~= 2 then
+		total += v
+	elseif not v then
+		continue
+	end
+end
+local s = `total={total}\n` .. "str" .. 'single'
+while true do break end
+return { length = length, total = total, flag = true, none = nil }

@@ -1,0 +1,28 @@
+using System;
+using System.Collections.Generic;
+namespace Demo.App;
+
+/// <summary>Docs.</summary>
+[Serializable]
+public sealed class User<T> : Base, IComparable<T> where T : class, new()
+{
+    private const int Max = 10;
+    public string Name { get; init; } = "anon";
+    public event EventHandler? Changed;
+
+    public async Task<int> RunAsync(int count = 0, params string[] args)
+    {
+        var total = 0;
+        foreach (var arg in args)
+        {
+            if (arg is null or "") continue;
+            total += arg.Length switch { 0 => 0, > 5 => 5, _ => 1 };
+        }
+        try { await Task.Delay(1_000); }
+        catch (Exception ex) when (ex is not null) { throw; }
+        finally { Console.WriteLine($"total={total:N0} {1.5f} {'c'} {true}"); }
+        return total; // comment
+    }
+}
+public record Point(int X, int Y);
+public enum Color { Red, Green = 2 }
