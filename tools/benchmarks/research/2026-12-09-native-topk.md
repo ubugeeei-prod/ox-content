@@ -97,3 +97,30 @@ to +0.9%; the largest +0.9% is about 23 nanoseconds. Full-return limits retain
 the old sorting path. [All samples and source fingerprints](results/2026-12-09-ranking-lean-arm-pilot.json)
 are preserved. These values measure the incremental selection change directly;
 no multiplication of independently measured speedups is used.
+
+### Incremental x86 Actions confirmation
+
+[Run 48154040518](https://github.com/ubugeeei-prod/ox-content/actions/runs/48154040518)
+compared clean `cd3dd869` against the already materialized `7bff2ab1`,
+seven alternating rounds on Ubuntu x86-64. All 36 complete outputs match.
+
+| Documents | Query / limit |      Base | Candidate | Change |
+| --------- | ------------- | --------: | --------: | -----: |
+| 1,000     | exact-k10     | 147.98 us |  95.40 us | -35.5% |
+| 1,000     | multi-k10     | 132.08 us | 128.46 us |  -2.7% |
+| 50,000    | exact-k1      |  8.916 ms |  7.434 ms | -16.6% |
+| 50,000    | exact-k10     |  8.538 ms |  7.127 ms | -16.5% |
+| 50,000    | multi-k10     | 10.350 ms |  8.978 ms | -13.3% |
+| 50,000    | scoped-k10    |  8.141 ms |  8.176 ms |  +0.4% |
+
+Tiny narrow controls varied +0.2% to +1.5% (about 30 ns at most);
+full-return small controls varied up to +2.3%. The useful result is the
+13-17% broad 50,000-document improvement after allocation savings, not
+the much larger local ARM percentage. [Raw incremental x86 samples](results/2026-12-09-ranking-lean-x86.json)
+retain every case and exact revisions.
+
+The independent final-head confirmations for
+[tokenization](results/2026-12-09-tokenization-x86-confirmation.json) and
+[late materialization](results/2026-12-09-materialization-x86-confirmation.json)
+are also retained here. They confirm the earlier direction on another runner;
+individual runs are not pooled across environments.
