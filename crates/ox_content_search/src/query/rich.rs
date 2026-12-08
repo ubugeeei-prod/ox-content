@@ -42,11 +42,12 @@ pub struct SearchResultRanking {
     pub reasons: Vec<String>,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum MatchKind {
     Term,
     Prefix,
     Fuzzy,
+    Phrase,
 }
 
 impl MatchKind {
@@ -55,35 +56,46 @@ impl MatchKind {
             Self::Term => "term",
             Self::Prefix => "prefix",
             Self::Fuzzy => "fuzzy",
+            Self::Phrase => "phrase",
         }
     }
 }
 
-#[derive(Debug, Default)]
-pub(super) struct SearchCandidate {
-    pub(super) score: f64,
-    pub(super) matches: Vec<String>,
-    fields: Vec<Field>,
-    reasons: Vec<String>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MatchReason<'a> {
+    term: &'a str,
+    field: Field,
+    kind: MatchKind,
 }
 
-impl SearchCandidate {
-    pub(super) fn add_term_match(&mut self, term: &str, field: Field, kind: MatchKind) {
-        push_unique_string(&mut self.matches, term.to_owned());
-        push_unique_field(&mut self.fields, field);
-        push_unique_string(
-            &mut self.reasons,
-            format!("{} {} match: {term}", field_label(field), kind.label()),
-        );
+// Keep borrowed scoring facts for candidates. Owned strings and field labels
+// are only materialized after ranking has selected the returned documents.
+#[derive(Debug, Default)]
+pub(super) struct SearchCandidate<'a> {
+    pub(super) score: f64,
+    reasons: Vec<MatchReason<'a>>,
+}
+
+impl<'a> SearchCandidate<'a> {
+    pub(super) fn add_term_match(&mut self, term: &'a str, field: Field, kind: MatchKind) {
+        let reason = MatchReason { term, field, kind };
+        if !self.reasons.contains(&reason) {
+            self.reasons.push(reason);
+        }
     }
 
-    pub(super) fn add_phrase_match(&mut self, phrase: &str, field: Field) {
-        push_unique_string(&mut self.matches, phrase.to_owned());
-        push_unique_field(&mut self.fields, field);
-        push_unique_string(
-            &mut self.reasons,
-            format!("{} phrase match: {phrase}", field_label(field)),
-        );
+    pub(super) fn add_phrase_match(&mut self, phrase: &'a str, field: Field) {
+        self.add_term_match(phrase, field, MatchKind::Phrase);
+    }
+
+    pub(super) fn matches(&self) -> Vec<String> {
+        let mut matches = Vec::new();
+        for reason in &self.reasons {
+            if !matches.iter().any(|term| term == reason.term) {
+                matches.push(reason.term.to_owned());
+            }
+        }
+        matches
     }
 }
 
@@ -160,15 +172,25 @@ pub(super) fn result_metadata(
 
 pub(super) fn result_ranking(
     score: f64,
-    candidate: SearchCandidate,
+    candidate: SearchCandidate<'_>,
     query: &SearchQuery,
 ) -> SearchResultRanking {
+    let mut matched_fields = Vec::new();
+    let mut reasons = Vec::with_capacity(candidate.reasons.len());
+    for reason in candidate.reasons {
+        push_unique_field(&mut matched_fields, reason.field);
+        reasons.push(format!(
+            "{} {} match: {}",
+            field_label(reason.field),
+            reason.kind.label(),
+            reason.term
+        ));
+    }
     let mut fields =
-        candidate.fields.into_iter().map(field_label).map(String::from).collect::<Vec<_>>();
+        matched_fields.into_iter().map(field_label).map(String::from).collect::<Vec<_>>();
     fields.sort_by_key(|field| field_order(field));
     fields.dedup();
 
-    let mut reasons = candidate.reasons;
     for scope in &query.scopes {
         push_unique_string(&mut reasons, format!("scope filter: {scope}"));
     }
