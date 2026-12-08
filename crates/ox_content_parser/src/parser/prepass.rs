@@ -15,14 +15,14 @@
 //! definition chunk the reference side skips over.
 
 use std::rc::Rc;
-use std::sync::LazyLock;
 
-use memchr::{memmem, memrchr2};
+use memchr::memrchr2;
 
 use self::candidate::has_definition_candidate;
 use super::Parser;
 use super::footnote::{FootnoteLabels, normalize_footnote_label, parse_footnote_opener};
 use super::line_scan::{line_end as scan_line_end, line_terminator_end, next_line_start};
+use super::pair_scan::find_triple;
 use super::reference::{
     ReferenceDef, ReferenceMap, closes_paragraph_context, fence_open, is_fence_close,
     strip_quote_markers,
@@ -33,25 +33,13 @@ use crate::{profile_span, profile_span_detail};
 mod candidate;
 mod chunk;
 
-/// Three-byte fence-run searchers, built once for the process.
-///
-/// A closing fence line holds at least three of its fence byte in a row, so
-/// the needle is a necessary condition for one — enough to skip straight to
-/// the first line that could possibly close an open fence. The one-shot
-/// `memmem::find` would rebuild its SIMD prefilter for every fence in the
-/// document.
-static BACKTICK_RUN: LazyLock<memmem::Finder<'static>> =
-    LazyLock::new(|| memmem::Finder::new("```"));
-static TILDE_RUN: LazyLock<memmem::Finder<'static>> = LazyLock::new(|| memmem::Finder::new("~~~"));
-
 /// Start of the first line at or after `from` holding a run of three
 /// `fence_byte`s, or `None` when the rest of the source holds none.
 fn next_fence_run_line(bytes: &[u8], from: usize, fence_byte: u8) -> Option<usize> {
     // `from` is one past a newline, which is one past the end when the last
     // line of the document is unterminated.
     let from = from.min(bytes.len());
-    let finder = if fence_byte == b'`' { &*BACKTICK_RUN } else { &*TILDE_RUN };
-    let at = from + finder.find(&bytes[from..])?;
+    let at = from + find_triple(&bytes[from..], fence_byte)?;
     // `from` is a line start, so the match's line starts at or after it.
     Some(memrchr2(b'\n', b'\r', &bytes[from..at]).map_or(from, |off| from + off + 1))
 }
