@@ -65,11 +65,12 @@ jobs:
               text = subprocess.check_output([next(iter(paths))], text=True)
               Path(f".allocation/results/{variant}.json").write_text(text)
               data[variant] = json.loads(text)
-          assert [r["query"] for r in data["base"]] == [r["query"] for r in data["head"]]
+          assert [(r["query"], r["prefix"], r["fuzzy"]) for r in data["base"]] == [(r["query"], r["prefix"], r["fuzzy"]) for r in data["head"]]
           summary = ["Allocation requests and requested-byte traffic; not RSS or retained memory. Latency is measured separately.", "", "| Query | Base requests | Head requests | Change | Base bytes | Head bytes |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
           for before, after in zip(data["base"], data["head"]):
               assert before["results"] == after["results"], before["query"]
-              summary.append(f'| {before["query"]} | {before["allocationRequests"]} | {after["allocationRequests"]} | {(after["allocationRequests"]/before["allocationRequests"]-1)*100:+.1f}% | {before["requestedBytes"]} | {after["requestedBytes"]} |')
+              label = before["query"] + (" (prefix)" if before["prefix"] else "") + (" (fuzzy)" if before["fuzzy"] else "")
+              summary.append(f'| {label} | {before["allocationRequests"]} | {after["allocationRequests"]} | {(after["allocationRequests"]/before["allocationRequests"]-1)*100:+.1f}% | {before["requestedBytes"]} | {after["requestedBytes"]} |')
           Path(".allocation/results/comparison.md").write_text("\n".join(summary) + "\n")
           fingerprint = hashlib.sha256(json.dumps([r["results"] for r in data["head"]], sort_keys=True).encode()).hexdigest()
           Path(".allocation/results/output-sha256.txt").write_text(fingerprint + "\n")

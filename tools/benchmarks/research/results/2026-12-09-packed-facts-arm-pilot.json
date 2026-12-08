@@ -1,0 +1,2663 @@
+{
+  "baselineRevision": "5e8c97fd4882ed87e73bc4f95bfd33e1827b3905",
+  "candidateWorkingTree": true,
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+  "cpu": "Apple M2 Max",
+  "driverSha256": "d94e1dba27feea4efbba03cde0e5a38a4c2638198478dff511023cf8576dbebb",
+  "outputSha256": [
+    "467de27e722ff9982fab4bbfeeaf9e2308c91fa8512fcbb6289480661b4c0e29 rank-1000-exact-1.json",
+    "3d35ac55af21723a9b94350f1e036b5ec1e3a92628dadca46c7104c18bc7727b rank-1000-exact-10.json",
+    "1418214ed8b1b868b3fb6d917f2cea45d5a94d840f3c718d1c430df601e80915 rank-1000-exact-100.json",
+    "959837a51abf4179fb702b738c46afeb46db35a535ba0d11edecaea11ba4c378 rank-1000-multi-1.json",
+    "075a9b8b265e39b8cba73f06a1d9e708075b92f8f360db7b259e0dcb936fa85f rank-1000-multi-10.json",
+    "c29c643ec1331755cba82778dc18c8ca6237aae0b83ac8885e80b2a0bdb8c0df rank-1000-multi-100.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-1.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-10.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-100.json",
+    "3542e81fef4ec81abfb9207f74e47b7e98a141278688a6466ee1d39a0bba69a9 rank-1000-phrase-1.json",
+    "ac1997b5523968a362add4a99859dd150767a4f53f0481eb18593a1fd2165fe3 rank-1000-phrase-10.json",
+    "896b1d2481e662dd78447cc02f9b39642ab5f8b20402f9cb71743cdb650c46f6 rank-1000-phrase-100.json",
+    "3e5365ec29e3c65c5e67d1a315f7a304438e5a76e3a7a4d0cc7e5be8b6555036 rank-1000-scoped-1.json",
+    "ffd1b1431a5fc46632b6d98abf884cbd04e695abea663635c03777be3d9411aa rank-1000-scoped-10.json",
+    "08bc049007436d476d1021dd6848968b3b38385cb486060b74556901edd27755 rank-1000-scoped-100.json",
+    "00fd64574381742eb86463d7ee566a1226a8cfab4576ffe42ff32735e5940670 rank-32-exact-1.json",
+    "c219fe4fc964d0b7626d6ad8fdfeb82c1d130ed28fe69d2e48f178b3a2e70e0b rank-32-exact-10.json",
+    "56855d689ee83f041bda5117c429b91afddde6208b60be276481d947089074d9 rank-32-exact-100.json",
+    "2f51cba49b3a464b382bb01bd16a37c767631eb568b825c1227c56af326b50c4 rank-32-multi-1.json",
+    "4c7bc0210a36b673df69ba99b1b8592961d119fe1c290d7066f9a5f3c3fcfe55 rank-32-multi-10.json",
+    "c3c191ff0ba57798e16786b409cbf161c44800ee33e843a6b6003ca29c149428 rank-32-multi-100.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-1.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-10.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-100.json",
+    "e5435edd9c31f721d741343a1060463ed87ee30fd80352d6a16e5765dbcccab2 rank-32-phrase-1.json",
+    "31c5cf102b4eb0da32a9c68d3763eae9eaefbf83c64bee57f2959aa205444ecc rank-32-phrase-10.json",
+    "7d8c04d72b06667543e12aafd9711b239df11199646702b90baa53c7f988ccb1 rank-32-phrase-100.json",
+    "a38721a69f5c6ecb82ce400a931f0803352b09117a83d1dc06aeea4adb167599 rank-32-scoped-1.json",
+    "e9093534935c4fb11cb171061a0b6c255d4946d73d6bf787701105ab786a6f42 rank-32-scoped-10.json",
+    "e9093534935c4fb11cb171061a0b6c255d4946d73d6bf787701105ab786a6f42 rank-32-scoped-100.json",
+    "fec9f508e826ffd02f1cfca4c580c64dc8bf5fba1b49364a35df639b2eba6c0a rank-50000-exact-1.json",
+    "131dcc2b2bd40de3503ec6305bb365106ee46804325c6b2b4ced0c07806abb81 rank-50000-exact-10.json",
+    "0b75357215f79bd33b03084c2588190c99b9e7501bfd0f7f2ae1703b20f213e4 rank-50000-exact-100.json",
+    "e9513f97f72141038e46a8c6fd8b644d224747eab226050959d9ef41f157f9da rank-50000-multi-1.json",
+    "a967e1921dfd8819cdf8279810b4a64e70d437ab1ccfb841bfa8588738e4750e rank-50000-multi-10.json",
+    "f0f142522752632a9e8abcda6c0b244ad80d511ddf8331c94afd1be124abc1c7 rank-50000-multi-100.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-1.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-10.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-100.json",
+    "df1e574064d6b66c25623083963dbbb860c1d621fe33ee93f6ae4a2e528e0995 rank-50000-phrase-1.json",
+    "cf58d8a18bacac00ac45406ace3bb049912b224bfbae8db6fc4fc451a7993372 rank-50000-phrase-10.json",
+    "a5de9cd0b3eb05061b8f8cac76a6ae211d91ef2403a184e4bc9d1989c3358bc8 rank-50000-phrase-100.json",
+    "6d33e9ead89f9802a876609fb4a12b2e87f0c245460f4c4badd250c94769dce9 rank-50000-scoped-1.json",
+    "c43592730a66e73852707a491fbe9248d8ec85094a26c70ded4f75c7a2e48740 rank-50000-scoped-10.json",
+    "57fc39101c3104e9eb0cb9c32f1c8a337e47aafd3472fd4422d40ff4d07e5d5f rank-50000-scoped-100.json"
+  ],
+  "rows": [
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k1",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [4581.741, 4464.25, 4456.978, 4500.06, 4509.016, 4440.424, 4496.628],
+        "head": [4377.032, 3472.244, 3470.217, 3529.478, 3500.888, 3494.323, 3474.004]
+      },
+      "baseNs": 4496.628,
+      "headNs": 3494.323,
+      "speedup": 1.2868381085549332,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k10",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [18299.077, 18240.835, 18241.261, 18230.769, 18267.04, 18019.505, 18188.049],
+        "head": [17488.234, 17337.877, 17308.534, 17596.67, 17295.169, 17359.992, 17366.275]
+      },
+      "baseNs": 18240.835,
+      "headNs": 17359.992,
+      "speedup": 1.0507398275298745,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k100",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [52196.568, 52788.808, 52199.547, 52370.921, 52283.238, 51637.605, 52129.646],
+        "head": [52792.172, 51649.974, 51680.34, 51855.646, 51579.573, 51801.118, 52113.231]
+      },
+      "baseNs": 52199.547,
+      "headNs": 51801.118,
+      "speedup": 1.007691513530654,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k1",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [5416.922, 5325.168, 5334.907, 5295.905, 5335.834, 5337.107, 5392.809],
+        "head": [5211.667, 5200.929, 5180.128, 5230.615, 5177.944, 5182.919, 5302.959]
+      },
+      "baseNs": 5335.834,
+      "headNs": 5200.929,
+      "speedup": 1.0259386351938278,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k10",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [22187.62, 22228.365, 22298.374, 21957.711, 22165.115, 22356.826, 22031.762],
+        "head": [22479.031, 22461.608, 22331.082, 22634.695, 22508.234, 22306.835, 22576.288]
+      },
+      "baseNs": 22187.62,
+      "headNs": 22479.031,
+      "speedup": 0.9870363184249357,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k100",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [64093.156, 63930.724, 63721.576, 63510.423, 64588.875, 63688.787, 63237.121],
+        "head": [65157.872, 64458.656, 64779.981, 65723.308, 65536.752, 64547.85, 65445.872]
+      },
+      "baseNs": 63721.576,
+      "headNs": 65157.872,
+      "speedup": 0.9779566772837517,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k1",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [3847.255, 3873.746, 3816.622, 3786.185, 3854.959, 3789.467, 3762.776],
+        "head": [3474.344, 3490.373, 3514.813, 3507.115, 3476.725, 3492.706, 3484.082]
+      },
+      "baseNs": 3816.622,
+      "headNs": 3490.373,
+      "speedup": 1.0934710989341254,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k10",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [15623.587, 15682.531, 15598.691, 15580.847, 15654.093, 15537.181, 15399.33],
+        "head": [15347.766, 15255.587, 15489.217, 15312.108, 15301.025, 15376.134, 15243.7]
+      },
+      "baseNs": 15598.691,
+      "headNs": 15312.108,
+      "speedup": 1.0187161036220487,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k100",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [15611.432, 15597.434, 15539.783, 15515.223, 15691.236, 15495.474, 15427.136],
+        "head": [15399.394, 15249.835, 15267.309, 15345.161, 15264.754, 15505.569, 15239.586]
+      },
+      "baseNs": 15539.783,
+      "headNs": 15267.309,
+      "speedup": 1.017846891027096,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k1",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [2241.191, 2240.1, 2215.637, 2256.378, 2249.616, 2224.084, 2212.299],
+        "head": [2237.913, 2205.754, 2206.885, 2218.286, 2200.939, 2241.589, 2198.264]
+      },
+      "baseNs": 2240.1,
+      "headNs": 2206.885,
+      "speedup": 1.0150506256556184,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k10",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [2253.403, 2230.54, 2224.294, 2254.756, 2239.533, 2234.793, 2218.344],
+        "head": [2217.539, 2201.091, 2193.751, 2204.103, 2215.487, 2203.558, 2189.854]
+      },
+      "baseNs": 2234.793,
+      "headNs": 2203.558,
+      "speedup": 1.014174802750824,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k100",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [2274.032, 2225.44, 2221.742, 2227.249, 2243.914, 2246.335, 2255.913],
+        "head": [2217.419, 2193.514, 2190.968, 2215.545, 2196.946, 2208.993, 2231.318]
+      },
+      "baseNs": 2243.914,
+      "headNs": 2208.993,
+      "speedup": 1.0158085607333298,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "phrase-k1",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [12427.861, 12149.551, 12120.117, 12148.379, 12273.804, 12206.279, 12274.162],
+        "head": [11806.444, 11728.903, 11975.971, 12067.606, 11846.423, 11764.528, 12050.644]
+      },
+      "baseNs": 12206.279,
+      "headNs": 11846.423,
+      "speedup": 1.0303767643616981,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "phrase-k10",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [34070.05, 33664.254, 33547.411, 33758.058, 33790.611, 33684.574, 34455.147],
+        "head": [33833.15, 33542.142, 33877.315, 34363.764, 33645.728, 33506.156, 33916.992]
+      },
+      "baseNs": 33758.058,
+      "headNs": 33833.15,
+      "speedup": 0.9977805199929654,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "phrase-k100",
+      "bytes": 5686,
+      "samplesNanoseconds": {
+        "base": [86807.581, 87130.807, 86760.191, 86081.971, 86306.587, 86060.061, 86090.792],
+        "head": [87336.06, 86798.099, 88259.994, 88529.314, 87312.136, 87455.238, 87611.282]
+      },
+      "baseNs": 86306.587,
+      "headNs": 87455.238,
+      "speedup": 0.9868658410145771,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k1",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [57140.444, 58117.083, 57813.945, 57257.06, 57175.815, 57177.316, 57224.137],
+        "head": [26396.125, 26298.01, 26544.022, 26321.228, 26385.279, 26455.335, 26386.17]
+      },
+      "baseNs": 57224.137,
+      "headNs": 26386.17,
+      "speedup": 2.1687170589744555,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k10",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [74456.473, 73969.181, 75240.914, 74956.242, 74882.361, 74297.207, 74504.344],
+        "head": [43039.067, 43187.014, 42946.597, 43322.145, 43042.85, 42828.212, 42910.5]
+      },
+      "baseNs": 74504.344,
+      "headNs": 43039.067,
+      "speedup": 1.7310864104001138,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k100",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [
+          211361.023, 212647.737, 210704.385, 212358.191, 211405.063, 209453.889, 210636.754
+        ],
+        "head": [183370.802, 183045.247, 181675.136, 181528.205, 181998.636, 180953.134, 180951.099]
+      },
+      "baseNs": 211361.023,
+      "headNs": 181675.136,
+      "speedup": 1.163400934512029,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k1",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [67424.5, 67386.315, 67437.655, 67509.559, 67609.459, 67286.595, 67051.944],
+        "head": [60834.474, 60039.115, 59845.851, 59625.919, 59950.894, 60890.774, 59744.997]
+      },
+      "baseNs": 67424.5,
+      "headNs": 59950.894,
+      "speedup": 1.1246621276406654,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k10",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [87754.24, 87608.472, 87448.573, 88259.995, 87718.96, 88076.878, 87245.423],
+        "head": [79987.11, 80645.934, 79833.433, 80289.193, 79813.182, 80683.838, 79795.156]
+      },
+      "baseNs": 87718.96,
+      "headNs": 79987.11,
+      "speedup": 1.0966636999386528,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k100",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [257093.188, 255789.322, 254571.458, 257563.625, 255044.0, 254570.293, 254765.585],
+        "head": [252445.632, 254766.644, 250942.774, 255367.878, 253502.635, 251063.596, 251289.364]
+      },
+      "baseNs": 255044.0,
+      "headNs": 252445.632,
+      "speedup": 1.0102927825663468,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k1",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [36154.209, 36122.096, 35849.178, 36057.003, 36104.422, 36236.036, 35973.471],
+        "head": [28310.772, 27751.954, 27682.028, 27955.084, 28211.225, 27804.525, 27813.624]
+      },
+      "baseNs": 36104.422,
+      "headNs": 27813.624,
+      "speedup": 1.298084061249983,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k10",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [52239.991, 52682.991, 52108.681, 52486.206, 52868.129, 52795.339, 52613.318],
+        "head": [44116.49, 44334.959, 44188.77, 44478.064, 44281.246, 44435.899, 44404.978]
+      },
+      "baseNs": 52613.318,
+      "headNs": 44334.959,
+      "speedup": 1.1867230552756347,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k100",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [
+          203223.039, 205439.082, 201767.641, 202621.119, 220383.993, 205577.086, 204244.133
+        ],
+        "head": [194387.46, 194235.033, 194012.516, 194883.593, 194257.443, 195220.76, 194971.329]
+      },
+      "baseNs": 204244.133,
+      "headNs": 194387.46,
+      "speedup": 1.0507063212822474,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k1",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [2268.439, 2278.416, 2235.533, 2256.475, 2290.652, 2245.647, 2229.26],
+        "head": [2234.487, 2197.747, 2211.443, 2244.955, 2223.006, 2226.765, 2210.229]
+      },
+      "baseNs": 2256.475,
+      "headNs": 2223.006,
+      "speedup": 1.0150557398405582,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k10",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [2296.481, 2279.935, 2267.266, 2257.653, 2299.295, 2233.506, 2235.444],
+        "head": [2238.705, 2199.254, 2242.714, 2235.549, 2219.556, 2230.966, 2219.399]
+      },
+      "baseNs": 2267.266,
+      "headNs": 2230.966,
+      "speedup": 1.016270978580579,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k100",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [2257.829, 2290.637, 2281.627, 2250.011, 2294.59, 2234.423, 2228.565],
+        "head": [2237.234, 2196.27, 2249.226, 2229.169, 2203.854, 2240.468, 2211.304]
+      },
+      "baseNs": 2257.829,
+      "headNs": 2229.169,
+      "speedup": 1.0128568089723122,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "phrase-k1",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [268540.55, 271339.545, 268894.602, 266377.439, 269532.93, 267538.77, 268225.984],
+        "head": [251910.579, 250152.5, 259256.477, 258588.501, 250929.406, 252115.136, 257751.183]
+      },
+      "baseNs": 268540.55,
+      "headNs": 252115.136,
+      "speedup": 1.065150447770022,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "phrase-k10",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [
+          294261.885, 293247.319, 291823.493, 292331.752, 294046.677, 291833.819, 295190.389
+        ],
+        "head": [276428.983, 275326.808, 282044.014, 284787.287, 275529.499, 276269.337, 284494.554]
+      },
+      "baseNs": 293247.319,
+      "headNs": 276428.983,
+      "speedup": 1.0608414349952588,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "phrase-k100",
+      "bytes": 178979,
+      "samplesNanoseconds": {
+        "base": [
+          508446.066, 508121.401, 506644.152, 504710.844, 511614.796, 505783.035, 510622.026
+        ],
+        "head": [494124.384, 498540.01, 500163.54, 511821.643, 493216.547, 494765.394, 499177.861]
+      },
+      "baseNs": 508121.401,
+      "headNs": 498540.01,
+      "speedup": 1.0192189008059755,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k1",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          2686798.237, 2646909.0, 2773096.838, 2672356.368, 2652020.816, 2651708.342, 2639377.184
+        ],
+        "head": [
+          1088741.848, 1091747.739, 1089827.891, 1074598.84, 1086590.505, 1095751.359, 1094679.348
+        ]
+      },
+      "baseNs": 2652020.816,
+      "headNs": 1089827.891,
+      "speedup": 2.433430854450393,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k10",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          2842621.528, 2856277.778, 2866989.286, 2840745.361, 2858215.486, 2871998.829, 2867927.371
+        ],
+        "head": [
+          1318945.171, 1315288.416, 1318418.855, 1338392.773, 1310239.169, 1317264.25, 1332991.776
+        ]
+      },
+      "baseNs": 2858215.486,
+      "headNs": 1318418.855,
+      "speedup": 2.167911567071756,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k100",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          2979181.382, 3022838.235, 2994307.618, 2961789.235, 3032382.576, 3042064.394, 3016144.588
+        ],
+        "head": [
+          1469258.449, 1453605.072, 1456682.362, 1487187.5, 1452480.681, 1458999.391, 1468900.971
+        ]
+      },
+      "baseNs": 3016144.588,
+      "headNs": 1458999.391,
+      "speedup": 2.0672692576881273,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k1",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          3185641.906, 3236475.806, 3217354.188, 3159610.688, 3498488.517, 3190563.781, 3202615.875
+        ],
+        "head": [
+          2919521.429, 2917130.943, 2989310.029, 3152141.938, 2821151.639, 2876660.714, 2873307.143
+        ]
+      },
+      "baseNs": 3202615.875,
+      "headNs": 2917130.943,
+      "speedup": 1.097864969923635,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k10",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          3466875.0, 3412800.0, 3552933.897, 3396468.067, 3617562.5, 3481165.241, 3402834.733
+        ],
+        "head": [
+          3055526.515, 3032845.97, 3054928.03, 3033301.788, 3022276.941, 3031433.091, 3062598.485
+        ]
+      },
+      "baseNs": 3466875.0,
+      "headNs": 3033301.788,
+      "speedup": 1.1429377102256202,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k100",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          3595098.214, 3611632.464, 3624331.857, 3564179.586, 3784098.778, 3577470.25, 3594119.071
+        ],
+        "head": [
+          3216891.938, 3238473.129, 3325501.355, 3200723.938, 3222640.625, 3195136.719, 3236501.323
+        ]
+      },
+      "baseNs": 3595098.214,
+      "headNs": 3222640.625,
+      "speedup": 1.1155752788910491,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k1",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          1550701.923, 1558516.662, 1567791.016, 1561819.231, 1577212.891, 1547458.969, 1556030.769
+        ],
+        "head": [
+          1164921.023, 1158240.897, 1158752.402, 1163190.407, 1173487.395, 1163369.186, 1157961.207
+        ]
+      },
+      "baseNs": 1558516.662,
+      "headNs": 1163190.407,
+      "speedup": 1.3398637511287523,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k10",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          1607961.651, 1615890.468, 1635410.629, 1625619.629, 1628923.387, 1607313.492, 1614670.032
+        ],
+        "head": [
+          1220023.378, 1214261.036, 1222719.512, 1235292.185, 1227819.61, 1228100.61, 1215930.723
+        ]
+      },
+      "baseNs": 1615890.468,
+      "headNs": 1222719.512,
+      "speedup": 1.3215544956478946,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k100",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          1774081.86, 1764942.246, 1775513.895, 1786909.214, 1774921.053, 1765547.509, 1759942.982
+        ],
+        "head": [
+          1365040.541, 1364507.878, 1380163.808, 1364372.176, 1370241.438, 1369240.432, 1380684.356
+        ]
+      },
+      "baseNs": 1774081.86,
+      "headNs": 1369240.432,
+      "speedup": 1.2956686192859956,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k1",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [2241.625, 2262.95, 2282.383, 2303.233, 2271.839, 2238.524, 2276.337],
+        "head": [2272.941, 2244.662, 2228.533, 2218.923, 2248.579, 2273.053, 2225.112]
+      },
+      "baseNs": 2271.839,
+      "headNs": 2244.662,
+      "speedup": 1.0121073907786562,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k10",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [2265.887, 2259.684, 2269.251, 2278.374, 2267.912, 2229.261, 2318.379],
+        "head": [2266.854, 2222.318, 2252.183, 2235.839, 2267.212, 2272.343, 2236.183]
+      },
+      "baseNs": 2267.912,
+      "headNs": 2252.183,
+      "speedup": 1.0069838907406725,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k100",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [2251.311, 2262.136, 2265.662, 2293.309, 2268.248, 2222.922, 2299.146],
+        "head": [2268.705, 2218.445, 2225.416, 2233.59, 2256.939, 2273.205, 2237.674]
+      },
+      "baseNs": 2265.662,
+      "headNs": 2237.674,
+      "speedup": 1.0125076306915126,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "phrase-k1",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          13473921.875, 13766302.125, 13660796.875, 13539328.125, 13862619.75, 13714687.5,
+          13615812.5
+        ],
+        "head": [
+          12645218.75, 12850036.5, 13090994.75, 12991453.125, 12680468.75, 12962489.625, 13083151.0
+        ]
+      },
+      "baseNs": 13660796.875,
+      "headNs": 12962489.625,
+      "speedup": 1.053871383522901,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "phrase-k10",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          13859849.0, 13832192.625, 13855708.25, 14348488.0, 14020911.5, 13753671.875, 13985145.75
+        ],
+        "head": [
+          12761130.25, 12662661.5, 13331765.625, 13085348.875, 12767515.625, 12906218.75,
+          12998208.375
+        ]
+      },
+      "baseNs": 13859849.0,
+      "headNs": 12906218.75,
+      "speedup": 1.0738892055428706,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "phrase-k100",
+      "bytes": 8949979,
+      "samplesNanoseconds": {
+        "base": [
+          14178067.75, 14064744.75, 14304166.714, 14262354.125, 13949677.125, 14083088.5,
+          14096869.75
+        ],
+        "head": [
+          13102364.5, 13029812.5, 14400812.5, 13110656.25, 12972848.875, 13139296.875, 13341322.875
+        ]
+      },
+      "baseNs": 14096869.75,
+      "headNs": 13110656.25,
+      "speedup": 1.075222283400192,
+      "outputsIdentical": true
+    }
+  ],
+  "allocationProfile": {
+    "base": [
+      {
+        "query": "configuration",
+        "allocationRequests": 10270,
+        "requestedBytes": 3624774,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "configuration pipeline",
+        "allocationRequests": 10324,
+        "requestedBytes": 3626081,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "\"configuration pipeline\"",
+        "allocationRequests": 40372,
+        "requestedBytes": 4417639,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "@guide configuration",
+        "allocationRequests": 2789,
+        "requestedBytes": 915519,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/84",
+            "title": "Configuration",
+            "url": "/84",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00084",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/112",
+            "title": "Configuration",
+            "url": "/112",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00112",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/140",
+            "title": "Configuration",
+            "url": "/140",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00140",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/168",
+            "title": "Configuration",
+            "url": "/168",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00168",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/196",
+            "title": "Configuration",
+            "url": "/196",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00196",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/224",
+            "title": "Configuration",
+            "url": "/224",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00224",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/252",
+            "title": "Configuration",
+            "url": "/252",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00252",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "configuratoin",
+        "allocationRequests": 10270,
+        "requestedBytes": 3624774,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          }
+        ]
+      }
+    ],
+    "head": [
+      {
+        "query": "configuration",
+        "allocationRequests": 270,
+        "requestedBytes": 3188278,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "configuration pipeline",
+        "allocationRequests": 10324,
+        "requestedBytes": 4149825,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.0002962698351766591,
+            "matches": ["configuration", "pipeline"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002962698351766591,
+              "fields": ["title", "body"],
+              "reasons": ["body term match: pipeline", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "\"configuration pipeline\"",
+        "allocationRequests": 40372,
+        "requestedBytes": 4941623,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 3.0002962698351765,
+            "matches": ["configuration", "pipeline", "configuration pipeline"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 3.0002962698351765,
+              "fields": ["title", "body"],
+              "reasons": [
+                "body phrase match: configuration pipeline",
+                "body term match: pipeline",
+                "title term match: configuration"
+              ]
+            },
+            "ariaLabel": "Configuration, 3 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "@guide configuration",
+        "allocationRequests": 289,
+        "requestedBytes": 805807,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/84",
+            "title": "Configuration",
+            "url": "/84",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00084",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/112",
+            "title": "Configuration",
+            "url": "/112",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00112",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/140",
+            "title": "Configuration",
+            "url": "/140",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00140",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/168",
+            "title": "Configuration",
+            "url": "/168",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00168",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/196",
+            "title": "Configuration",
+            "url": "/196",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00196",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/224",
+            "title": "Configuration",
+            "url": "/224",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00224",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          },
+          {
+            "id": "guide/252",
+            "title": "Configuration",
+            "url": "/252",
+            "score": 0.0002802139463106586,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00252",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.0002802139463106586,
+              "fields": ["title"],
+              "reasons": ["scope filter: guide", "title term match: configuration"]
+            },
+            "ariaLabel": "Configuration, 2 ranking reasons"
+          }
+        ]
+      },
+      {
+        "query": "configuratoin",
+        "allocationRequests": 270,
+        "requestedBytes": 3188278,
+        "results": [
+          {
+            "id": "guide/0",
+            "title": "Configuration",
+            "url": "/0",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00000",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/7",
+            "title": "Configuration",
+            "url": "/7",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00007",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/14",
+            "title": "Configuration",
+            "url": "/14",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00014",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/21",
+            "title": "Configuration",
+            "url": "/21",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00021",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/28",
+            "title": "Configuration",
+            "url": "/28",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00028",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/35",
+            "title": "Configuration",
+            "url": "/35",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00035",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/42",
+            "title": "Configuration",
+            "url": "/42",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00042",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/49",
+            "title": "Configuration",
+            "url": "/49",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00049",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "guide/56",
+            "title": "Configuration",
+            "url": "/56",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00056",
+            "metadata": {
+              "scopes": ["guide"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          },
+          {
+            "id": "api/63",
+            "title": "Configuration",
+            "url": "/63",
+            "score": 0.00011208557852426344,
+            "matches": ["configuration"],
+            "snippet": "configuration pipeline  rareword00063",
+            "metadata": {
+              "scopes": ["api"],
+              "filters": []
+            },
+            "ranking": {
+              "score": 0.00011208557852426344,
+              "fields": ["title"],
+              "reasons": ["title fuzzy match: configuration"]
+            },
+            "ariaLabel": "Configuration, 1 ranking reasons"
+          }
+        ]
+      }
+    ]
+  },
+  "productionSourceSha256": {
+    "crates/ox_content_search/src/query.rs": "5c696e2957d1b70a23eeda7b2de6a7ffbddf4c0c884f373e19e51bd7da35e22d",
+    "crates/ox_content_search/src/query/rich.rs": "f2b23677c259600548797a1c358d267010c55ef43b1198c65a5f72bcab380466",
+    "crates/ox_content_search/src/query/facts.rs": "d095bd898b67c0ef4db0e2a92c695ccc553fb22204e1da1aa155d681c54b5b8f"
+  },
+  "sourceHashScope": "Module source before its first cfg(test) declaration; tests were appended after timing. Clean production revision is remeasured in Actions.",
+  "decision": "Candidate: remeasure complete queries in Actions before adoption."
+}
