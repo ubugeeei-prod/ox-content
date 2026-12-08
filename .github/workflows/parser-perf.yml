@@ -95,6 +95,7 @@ jobs:
           CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run --message-format=json > .perf/head-build.jsonl
 
       - name: Compare outputs and alternate measurements
+        shell: bash
         env:
           ROUNDS: ${{ inputs.rounds || '7' }}
           OX_CONTENT_PERF_FIXTURES: ${{ github.workspace }}
@@ -158,6 +159,7 @@ jobs:
         with:
           run-install: false
       - name: Fetch shared fixtures and verify matching outputs
+        shell: bash
         env:
           OX_CONTENT_PERF_ROUNDS: ${{ inputs.rounds || '7' }}
           OX_CONTENT_PERF_MILLIS: "150"
