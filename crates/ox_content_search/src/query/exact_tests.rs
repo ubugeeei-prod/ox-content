@@ -47,7 +47,7 @@ fn specialized_and_fallback_queries_match_the_general_engine_completely() {
             for fuzzy in [false, true] {
                 for limit in [0, 1, 2, 10, 47, 48, 49, 95, 96, 1000] {
                     for threshold in [f64::NEG_INFINITY, -0.0, 0.01, 1.0, f64::INFINITY, f64::NAN] {
-                        let options = SearchOptions { prefix, fuzzy, limit, threshold };
+                        let options = SearchOptions { limit, prefix, fuzzy, threshold };
                         let expected =
                             serde_json::to_vec(&index.search_general(query, &options)).unwrap();
                         let actual = serde_json::to_vec(&index.search(query, &options)).unwrap();
@@ -64,7 +64,7 @@ fn ascii_classifier_does_not_accept_query_syntax_or_unicode_boundaries() {
     let mut builder = SearchIndexBuilder::new();
     builder.add_simple("one", "Configuration", "/one", "configuration config_value123");
     let index = builder.build();
-    let options = SearchOptions { fuzzy: false, prefix: false, ..SearchOptions::default() };
+    let options = SearchOptions { prefix: false, fuzzy: false, ..SearchOptions::default() };
     for byte in 0u8..=127 {
         let query = format!("config{}uration", char::from(byte));
         assert_eq!(
