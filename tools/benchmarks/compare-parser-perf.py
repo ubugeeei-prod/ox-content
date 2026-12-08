@@ -16,8 +16,8 @@ for variant in ("base", "head"):
                 grouped.setdefault(key, []).append(float(row["ns"]))
     samples[variant] = grouped
 assert samples["base"] and samples["base"].keys() == samples["head"].keys()
-assert not (root / "output-diff.txt").read_text(), "AST/HTML output changed"
-print("AST and HTML are byte-identical for every fixture. Times include fresh arenas.")
+assert not (root / "output-diff.txt").read_text(), "Workload output changed"
+print("Workload outputs are byte-identical for every fixture. See the driver for timing scope.")
 print("\n| Fixture | Mode | Bytes | Samples | Base µs | Head µs | Time change |")
 print("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
 for key, before in samples["base"].items():

@@ -1,4 +1,4 @@
-# Parser tuning research: structural masks
+# Core tuning research: structural masks and bounded edit distance
 
 Baseline: `e64511df` (v3.13.1 plus the latest parser optimizations).
 
@@ -52,6 +52,35 @@ does not establish SSG build-time, JS-boundary or memory improvements.
 Correctness checks cover every byte value, vector/tail boundaries, forward and
 backward cached queries, and cross-window jumps. Existing CommonMark, GFM,
 nesting, link and renderer tests remain required.
+
+## Fuzzy search experiment
+
+The optional native fuzzy search helper allocates two `Vec<char>` values and
+full-width DP rows for every vocabulary candidate, even though the maximum
+accepted edit distance is two.
+
+[ABC386 F's official accepted solution](https://atcoder.jp/contests/abc386/editorial/11695)
+computes only the diagonal band `|i-j| <= k`, reducing edit work from `O(nm)` to
+`O(nk)`. [Ukkonen's 1985 paper](https://www.cs.helsinki.fi/u/ukkonen/InfCont85.PDF)
+is the research foundation for threshold-bounded computation. The candidate
+uses two seven-element stack rows: up to five active cells and two guards.
+Equal prefixes and suffixes are removed before DP. ASCII pairs use byte slices
+without allocation; non-ASCII pairs retain Unicode scalar-value comparisons.
+The distance threshold is chosen from the original lengths, before trimming.
+
+[Myers's 1999 bit-vector paper](https://www.gersteinlab.org/courses/452/09-spring/pdf/Myers.pdf)
+is another promising option, but arbitrary Unicode and patterns longer than a
+machine word require additional state and fallbacks. Start with the simpler
+constant-width band, whose memory is independent of token length.
+
+An independent full-matrix oracle exhaustively checks both ASCII and Unicode
+alphabets through length six, all ordered pairs, and thresholds zero through
+two. Additional cases cover insertions/deletions, long common affixes, emoji,
+accents and combining characters. The paired search driver checks every term's
+weight and the complete serialized search results, including scores, ordering,
+snippets and metadata. It measures both the distance kernel and complete native
+search queries over generated identifiers and shared documentation vocabulary.
+This change does not alter the separate browser JavaScript search engine.
 
 ## Results
 

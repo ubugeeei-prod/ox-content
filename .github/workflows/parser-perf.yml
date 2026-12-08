@@ -1,4 +1,4 @@
-name: Parser performance experiment
+name: Core performance experiments
 
 on:
   pull_request:
@@ -17,14 +17,30 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: core-perf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   paired:
-    name: Paired parser measurements
+    name: Paired ${{ matrix.kind }} measurements
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: parser
+            package: ox_content_parser
+            bench: inline_markers
+          - kind: search
+            package: ox_content_search
+            bench: fuzzy_search
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'parser-perf')
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
       CARGO_TERM_COLOR: always
+      PERF_PACKAGE: ${{ matrix.package }}
+      PERF_BENCH: ${{ matrix.bench }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,9 +60,9 @@ jobs:
       - name: Mount sticky cache
         uses: ./.github/actions/mount-sticky-cache
         with:
-          key-prefix: ${{ github.repository }}-parser-perf
+          key-prefix: ${{ github.repository }}-core-perf-${{ matrix.kind }}
           cargo: "true"
-          target: /tmp/ox-content-parser-perf
+          target: /tmp/ox-content-core-perf-${{ matrix.kind }}
 
       - name: Record environment and prepare identical driver
         env:
@@ -55,9 +71,9 @@ jobs:
         run: |
           mkdir -p .perf/results
           { printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$HEAD_SHA"; rustc -Vv; lscpu; } > .perf/results/environment.txt
-          cp crates/ox_content_parser/benches/inline_markers.rs .perf/base/crates/ox_content_parser/benches/inline_markers.rs
-          if ! grep -q 'name = "inline_markers"' .perf/base/crates/ox_content_parser/Cargo.toml; then
-            printf '\n[[bench]]\nname = "inline_markers"\nharness = false\n' >> .perf/base/crates/ox_content_parser/Cargo.toml
+          cp "crates/$PERF_PACKAGE/benches/$PERF_BENCH.rs" ".perf/base/crates/$PERF_PACKAGE/benches/$PERF_BENCH.rs"
+          if ! grep -q "name = \"$PERF_BENCH\"" ".perf/base/crates/$PERF_PACKAGE/Cargo.toml"; then
+            printf '\n[[bench]]\nname = "%s"\nharness = false\n' "$PERF_BENCH" >> ".perf/base/crates/$PERF_PACKAGE/Cargo.toml"
           fi
 
       - name: Fetch shared real-world fixtures
@@ -65,8 +81,8 @@ jobs:
 
       - name: Build base and head in separate targets
         run: |
-          CARGO_TARGET_DIR=/tmp/ox-content-parser-perf/base cargo bench --manifest-path .perf/base/Cargo.toml -p ox_content_parser --bench inline_markers --no-run
-          CARGO_TARGET_DIR=/tmp/ox-content-parser-perf/head cargo bench -p ox_content_parser --bench inline_markers --no-run
+          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/base cargo bench --manifest-path .perf/base/Cargo.toml -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run
+          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run
 
       - name: Compare outputs and alternate measurements
         env:
@@ -76,7 +92,7 @@ jobs:
         run: |
           [[ "$ROUNDS" =~ ^[1-9][0-9]?$ ]]
           for variant in base head; do
-            find "/tmp/ox-content-parser-perf/$variant/release/deps" -maxdepth 1 -type f -name 'inline_markers-*' -executable | sort > ".perf/$variant-binaries"
+            find "/tmp/ox-content-core-perf-${{ matrix.kind }}/$variant/release/deps" -maxdepth 1 -type f -name "$PERF_BENCH-*" -executable | sort > ".perf/$variant-binaries"
             test "$(wc -l < ".perf/$variant-binaries")" -eq 1
           done
           for round in $(seq 1 "$ROUNDS"); do
@@ -101,7 +117,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: parser-perf-${{ github.event.pull_request.head.sha || github.sha }}
+          name: core-perf-${{ matrix.kind }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: .perf/results
           if-no-files-found: error
           retention-days: 14
