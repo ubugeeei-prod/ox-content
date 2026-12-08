@@ -88,8 +88,8 @@ jobs:
 
       - name: Build base and head in separate targets
         run: |
-          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/base cargo bench --manifest-path .perf/base/Cargo.toml -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run
-          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run
+          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/base cargo bench --manifest-path .perf/base/Cargo.toml -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run --message-format=json > .perf/base-build.jsonl
+          CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run --message-format=json > .perf/head-build.jsonl
 
       - name: Compare outputs and alternate measurements
         env:
@@ -98,10 +98,15 @@ jobs:
           OX_CONTENT_PERF_MILLIS: "150"
         run: |
           [[ "$ROUNDS" =~ ^[1-9][0-9]?$ ]]
-          for variant in base head; do
-            find "/tmp/ox-content-core-perf-${{ matrix.kind }}/$variant/release/deps" -maxdepth 1 -type f -name "$PERF_BENCH-*" -executable | sort > ".perf/$variant-binaries"
-            test "$(wc -l < ".perf/$variant-binaries")" -eq 1
-          done
+          python3 - <<'PY_DRIVER'
+          import json, os
+          from pathlib import Path
+          for variant in ("base", "head"):
+              messages = [json.loads(line) for line in Path(f".perf/{variant}-build.jsonl").read_text().splitlines()]
+              paths = {m["executable"] for m in messages if m.get("reason") == "compiler-artifact" and m.get("target", {}).get("name") == os.environ["PERF_BENCH"] and m.get("executable")}
+              assert len(paths) == 1, paths
+              Path(f".perf/{variant}-binaries").write_text(next(iter(paths)) + "\n")
+          PY_DRIVER
           for round in $(seq 1 "$ROUNDS"); do
             order='base head'
             if (( round % 2 == 0 )); then order='head base'; fi

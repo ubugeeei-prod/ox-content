@@ -33,8 +33,9 @@ claim based on the number of instructions removed.
 
 ## Reproduction and acceptance
 
-Dispatch `Parser performance experiment` on the candidate branch with `base` set
-to the baseline commit. It builds one identical driver in separate base/head
+Add the `parser-perf` label to the pull request to run `.github/workflows/parser-perf.yml`.
+Once the workflow is on the default branch, it also supports manual dispatch
+with `base` set to a baseline commit. It builds one identical driver in separate base/head
 target directories under the production bench profile (fat LTO, one codegen
 unit), fetches shared real-world corpora once, then alternates base/head order
 over seven rounds. Each timed operation creates a fresh arena; parsing errors

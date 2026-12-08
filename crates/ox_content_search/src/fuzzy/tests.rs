@@ -7,8 +7,8 @@ fn reference(left: &[char], right: &[char]) -> usize {
     for (row, cells) in matrix.iter_mut().enumerate() {
         cells[0] = row;
     }
-    for column in 0..=right.len() {
-        matrix[0][column] = column;
+    for (column, cell) in matrix[0].iter_mut().enumerate() {
+        *cell = column;
     }
     for row in 1..=left.len() {
         for column in 1..=right.len() {
