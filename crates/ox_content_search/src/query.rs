@@ -8,7 +8,6 @@ use crate::fuzzy::fuzzy_match_weight;
 use crate::index::SearchIndex;
 use crate::scope::parse_search_query;
 
-mod exact;
 mod ranking;
 mod rich;
 mod snippet;
@@ -108,10 +107,6 @@ impl SearchIndex {
     pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
         if query.is_empty() || self.is_empty() {
             return Vec::new();
-        }
-
-        if exact::supports(query, options) {
-            return self.search_exact(query, options);
         }
 
         let parsed_query = parse_search_query(query);

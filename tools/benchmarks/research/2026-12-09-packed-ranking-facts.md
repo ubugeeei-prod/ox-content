@@ -1,16 +1,21 @@
-# Specialize ASCII exact-term queries
+# Exact-term specialization experiments: rejected
 
-This change independently applies allocation avoidance and compact hot state
+This investigation independently evaluates allocation avoidance and compact hot state
 from [1BRC experiments](https://curiouscoding.nl/posts/1brc/). It also follows
 the bounded Boolean-state principle discussed in
 [Codeforces' small techniques](https://codeforces.com/blog/entry/100910?locale=en&mobile=false).
+**Decision: retain the existing production engine.** All prototypes in this
+report are rejected; the merged change expands measurement coverage and
+preserves the results. No per-query allocation reduction from these prototypes
+is claimed for the release.
+
 No implementation is copied. Public APIs, persisted indexes, scoring expressions
 and floating-point accumulation order remain unchanged. No dependency or unsafe
 production code is added.
 
-## Selected representation
+## Last tested representation: not shipped
 
-The fast path applies only when fuzzy and prefix expansion are disabled and
+The last prototype fast path applied only when fuzzy and prefix expansion are disabled and
 the query is a nonempty ASCII identifier of at most 256 bytes. The byte check
 excludes query syntax and Unicode; the length cap bounds eligibility scanning
 for arbitrarily large inputs. These are internal dispatch conditions, not new
@@ -41,7 +46,7 @@ boundary. A separate sweep checks every ASCII byte at a token boundary.
 The paired complete-query driver also verifies 81 timed and 21 additional
 output receipts; Actions repeats tests, Clippy and seven alternating rounds.
 
-## Separate allocation-request profile
+## Rejected prototype allocation-request profile
 
 The 10,000-document profile excludes indexing, warmup and serialization. Exact
 query requests fall **10,270 to 280 (-97.3%)**, and requested-byte traffic falls
@@ -52,8 +57,8 @@ are identical. Complete output values match on all eight profiling cases.
 These are allocation requests and traffic, not RSS or retained memory. Latency
 uses an executable without counting instrumentation.
 
-The final ARM and x86 latency receipts are collected on this implementation
-before adoption and preserved in the release report after source freeze.
+The archived counters describe the rejected prototype. The shipped allocation
+profile is measured separately on the restored production source.
 
 ## Rejected representations retained as evidence
 
@@ -91,3 +96,23 @@ and+14.9%. Those measurements are not pooled with the new current-main baseline.
 The latest experiment preserves the original public entry and isolates only
 the compact scorer; final incremental confirmation uses main `bb9a989a`,
 with both packages at3.14.0. No cause is inferred solely from source identity.
+
+## Final rejection and source restoration
+
+Keeping the original public entry and isolating the compact scorer did not
+resolve the x86 multi-term penalty.
+[Matched-main run48180578817](https://github.com/ubugeeei-prod/ox-content/actions/runs/48180578817)
+compared `cc99bfa3` with main `bb9a989a`, both at3.14.0. The complete-query
+materialization driver measured50,000-document exact k10 **5.456 to1.103 ms
+(-79.8%)**, but two-term **6.529 to7.398 ms (+13.3%)**. The independent ranking
+driver likewise measured two-term **9.261 to11.153 ms (+20.4%)**.
+Every complete result matched, so correctness alone was insufficient to adopt it.
+
+[All materialization samples](results/2026-12-09-exact-v6-materialization-x86-rejected.json),
+[ranking samples](results/2026-12-09-exact-v6-ranking-x86-rejected.json) and
+[ARM samples](results/2026-12-09-exact-v6-arm-rejected.json) remain available.
+No causal claim about instruction layout follows merely from source similarity.
+Production sources are restored byte for byte to main. The expanded81-case
+driver,21 additional full-result receipts and8-query allocation controls remain
+for future work. A source-identical comparison is retained as a control, not
+reported as a speedup.
