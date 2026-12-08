@@ -34,6 +34,9 @@ jobs:
           - kind: search
             package: ox_content_search
             bench: fuzzy_search
+          - kind: tokenization
+            package: ox_content_search
+            bench: search_tokenization
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'parser-perf')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
