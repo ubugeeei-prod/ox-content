@@ -1,5 +1,6 @@
 //! Opt-in PHP Markdown Extra / mdBook-style definition list nodes.
 
+use crate::parser::fast_trim::FastTrim;
 use ox_content_allocator::{String as ArenaString, Vec as ArenaVec};
 use ox_content_ast::{DefinitionList, DefinitionListDefinition, DefinitionListTerm, Node, Span};
 use rustc_hash::FxHashSet;
@@ -123,7 +124,7 @@ impl<'a> Parser<'a> {
             let line = self.line_at(cursor);
             let next = self.next_line_start(cursor);
 
-            if line.trim().is_empty() {
+            if line.trim_ws().is_empty() {
                 let lookahead = self.skip_blank_lines_from(cursor);
                 if lookahead >= self.source.len()
                     || self.starts_definition_body_at(lookahead)

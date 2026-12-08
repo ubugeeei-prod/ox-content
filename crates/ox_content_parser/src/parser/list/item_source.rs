@@ -1,3 +1,4 @@
+use crate::parser::fast_trim::FastTrim;
 use ox_content_allocator::Vec;
 use ox_content_ast::{Node, Paragraph, Span};
 
@@ -70,7 +71,7 @@ impl<'a> Parser<'a> {
         if columns >= 4 {
             return false;
         }
-        let Some(&first) = content.trim_start().as_bytes().first() else {
+        let Some(&first) = content.trim_ws_start().as_bytes().first() else {
             return true;
         };
 
@@ -95,7 +96,7 @@ impl<'a> Parser<'a> {
         item_end: usize,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
         let mut children = self.allocator.new_vec();
-        let inline = content.trim();
+        let inline = content.trim_ws();
         if inline.is_empty() {
             return Ok(children);
         }
