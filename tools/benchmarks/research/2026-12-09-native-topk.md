@@ -49,3 +49,13 @@ sample duration and `OX_CONTENT_PERF_FIXTURES` supplies a shared fixture root.
 The `parser-perf` Actions workflow copies the same driver into the current base,
 builds separate base/head targets, compares every receipt and alternates order
 for seven rounds. It also runs the existing parser and fuzzy-search controls.
+
+## x86 screening before delayed materialization
+
+[Actions run 48145311268](https://github.com/ubugeeei-prod/ox-content/actions/runs/48145311268)
+compared PR head `3d4e1ecc` on current main. All 36 outputs matched, but the
+50,000-document default-limit exact query improved only 2.1%, and several
+scoped/small cases regressed slightly. This revision is held for re-evaluation
+after removing eager explanation allocations, which dominated the query cost.
+[Full x86 screening samples](results/2026-12-09-ranking-x86-screening.json)
+are preserved rather than selecting only favorable cases.
