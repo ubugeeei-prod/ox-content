@@ -12,6 +12,7 @@ use ox_content_ast::{
 use super::HtmlRenderer;
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_text(&mut self, text: &Text<'_>) {
         crate::profile_span_detail!("renderer::visit_text");
         // See the matching gate in `visit_inline_node`: the cached
@@ -23,6 +24,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_emphasis(&mut self, emphasis: &Emphasis<'_>) {
         crate::profile_span_detail!("renderer::visit_emphasis");
         self.write("<em>");
@@ -32,6 +34,7 @@ impl HtmlRenderer {
         self.write("</em>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_strong(&mut self, strong: &Strong<'_>) {
         crate::profile_span_detail!("renderer::visit_strong");
         self.write("<strong>");
@@ -41,6 +44,7 @@ impl HtmlRenderer {
         self.write("</strong>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_inline_code(&mut self, inline_code: &InlineCode<'_>) {
         crate::profile_span_detail!("renderer::visit_inline_code");
         self.write("<code>");
@@ -48,6 +52,7 @@ impl HtmlRenderer {
         self.write("</code>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_inline_math(&mut self, inline_math: &InlineMath<'_>) {
         crate::profile_span_detail!("renderer::visit_inline_math");
         self.write("<span class=\"ox-math ox-math-inline\" data-ox-tex=\"");
@@ -57,11 +62,13 @@ impl HtmlRenderer {
         self.write("</mtext></math></span>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_break(&mut self, _break_node: &Break) {
         crate::profile_span_detail!("renderer::visit_break");
         self.output.push_str(self.options.hard_break());
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_link(&mut self, link: &Link<'_>) {
         crate::profile_span!("renderer::visit_link");
         self.write("<a href=\"");
@@ -93,6 +100,7 @@ impl HtmlRenderer {
         self.write("</a>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_image(&mut self, image: &Image<'_>) {
         crate::profile_span_detail!("renderer::visit_image");
         self.write("<img src=\"");
@@ -115,6 +123,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_delete(&mut self, delete: &Delete<'_>) {
         crate::profile_span_detail!("renderer::visit_delete");
         self.write("<del>");
@@ -124,6 +133,7 @@ impl HtmlRenderer {
         self.write("</del>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_superscript(&mut self, superscript: &Superscript<'_>) {
         crate::profile_span_detail!("renderer::visit_superscript");
         self.write("<sup>");
@@ -133,6 +143,7 @@ impl HtmlRenderer {
         self.write("</sup>");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_subscript(&mut self, subscript: &Subscript<'_>) {
         crate::profile_span_detail!("renderer::visit_subscript");
         self.write("<sub>");

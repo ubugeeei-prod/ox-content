@@ -31,6 +31,7 @@ pub(super) struct FootnoteRecord {
 }
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_footnote_reference(
         &mut self,
         footnote_ref: &FootnoteReference<'_>,
@@ -43,6 +44,7 @@ impl HtmlRenderer {
         self.render_legacy_footnote_reference(footnote_ref.identifier);
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_footnote_definition(
         &mut self,
         footnote_def: &FootnoteDefinition<'_>,

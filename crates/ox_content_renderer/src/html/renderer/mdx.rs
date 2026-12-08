@@ -23,6 +23,7 @@ pub struct IslandLoad {
 }
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_mdx_jsx_flow_element(
         &mut self,
         node: &MdxJsxFlowElement<'_>,
@@ -30,6 +31,7 @@ impl HtmlRenderer {
         self.render_mdx_jsx(node.name, &node.attributes, &node.children, "div", true);
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_mdx_jsx_text_element(
         &mut self,
         node: &MdxJsxTextElement<'_>,
