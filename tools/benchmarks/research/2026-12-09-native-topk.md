@@ -124,3 +124,28 @@ The independent final-head confirmations for
 [late materialization](results/2026-12-09-materialization-x86-confirmation.json)
 are also retained here. They confirm the earlier direction on another runner;
 individual runs are not pooled across environments.
+
+## Lint guard measurement integrity
+
+An unrelated lint performance guard failed on the integrated search revision:
+[run 48168909737](https://github.com/ubugeeei-prod/ox-content/actions/runs/48168909737)
+reported English serial 21.027 to 32.260 ms (+53.4%), while Japanese serial
+was 19.993 to 19.758 ms. The lint/parser/allocator/AST sources and Cargo manifests
+and lockfile had no diff between those revisions; allocation counts and
+requested bytes were also identical. This does not establish the cause of the
+timing difference. The [failed samples](results/2026-12-09-lint-unpaired-failure.json)
+are retained.
+
+The guard now builds both independent executables before measuring either,
+then alternates base/head process order across seven rounds on each corpus.
+Each process retains the original seven warm runs. The reported timing is the
+median of process medians. Every raw process result, executable/driver hash,
+revision and execution order is uploaded. Corpus drift and nonpositive or
+nonfinite timings fail. Allocation comparison conservatively uses the minimum
+base and maximum head traffic across processes; these are requested bytes,
+not RSS. The existing 25% serial regression and allocation gates are unchanged.
+CLI binaries are likewise both built before timing starts.
+
+Harness tests use fake executables to check alternation, aggregation, workload
+drift and invalid timing rejection; a deliberately slow head must still fail
+the existing report's regression assertion. Actions measures the real binaries.
