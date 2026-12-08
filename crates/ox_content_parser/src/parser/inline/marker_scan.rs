@@ -5,7 +5,7 @@
 
 use memchr::memchr;
 
-use super::scan::next_inline_special;
+use super::scan::ScanMask;
 
 /// A memo for one forward byte scan over a fixed slice.
 ///
@@ -46,6 +46,7 @@ impl ForwardScan {
 /// repeat.
 pub(super) struct InlineMarkerScan {
     special: ForwardScan,
+    mask: ScanMask,
     optional: Option<OptionalMarkerScans>,
 }
 
@@ -62,6 +63,7 @@ impl InlineMarkerScan {
     pub(super) const fn new(mdx: bool, superscript: bool, math: bool) -> Self {
         Self {
             special: ForwardScan::new(),
+            mask: ScanMask::new(),
             // Default CommonMark parsing needs only the core marker cursor.
             // Keep extension cursors dormant until an option enables them.
             optional: if mdx || superscript || math {
@@ -80,7 +82,7 @@ impl InlineMarkerScan {
     }
 
     pub(super) fn next(&mut self, bytes: &[u8], from: usize) -> usize {
-        let mut special = self.special.hit(from, |at| next_inline_special(bytes, at));
+        let mut special = self.special.hit(from, |at| self.mask.next(bytes, at));
         let Some(optional) = self.optional.as_mut() else {
             return special;
         };

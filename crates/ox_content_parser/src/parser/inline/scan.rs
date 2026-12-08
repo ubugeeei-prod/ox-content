@@ -15,6 +15,9 @@
 #[allow(unused_imports)]
 use crate::profile_span_detail;
 
+mod mask;
+pub(super) use mask::ScanMask;
+
 /// Lookup table: `INLINE_SPECIAL[b] == 1` iff the byte can begin an inline
 /// construct handled by `parse_inline_special`.
 ///
@@ -84,7 +87,7 @@ fn scan_short_prefix(bytes: &[u8], from: usize) -> usize {
 #[cfg(target_arch = "aarch64")]
 #[allow(unsafe_code)]
 #[inline]
-fn next_special_neon(bytes: &[u8], from: usize) -> usize {
+fn next_special_neon(bytes: &[u8], from: usize, cache: &mut ScanMask) -> usize {
     use std::arch::aarch64::*;
     let end = bytes.len();
     let mut i = from;
@@ -104,10 +107,12 @@ fn next_special_neon(bytes: &[u8], from: usize) -> usize {
         while i + 32 <= end {
             let m0 = classify(vld1q_u8(bytes.as_ptr().add(i)));
             if m0 != 0 {
+                cache.set(i, 16, m0);
                 return i + (m0.trailing_zeros() / 4) as usize;
             }
             let m1 = classify(vld1q_u8(bytes.as_ptr().add(i + 16)));
             if m1 != 0 {
+                cache.set(i + 16, 16, m1);
                 return i + 16 + (m1.trailing_zeros() / 4) as usize;
             }
             i += 32;
@@ -115,6 +120,7 @@ fn next_special_neon(bytes: &[u8], from: usize) -> usize {
         while i + 16 <= end {
             let mask = classify(vld1q_u8(bytes.as_ptr().add(i)));
             if mask != 0 {
+                cache.set(i, 16, mask);
                 return i + (mask.trailing_zeros() / 4) as usize;
             }
             i += 16;
@@ -125,9 +131,10 @@ fn next_special_neon(bytes: &[u8], from: usize) -> usize {
             // masking off processed bytes cannot leak a match into a
             // neighbour the way a SWAR zero-test can.
             let base = end - 16;
-            let mask =
-                classify(vld1q_u8(bytes.as_ptr().add(base))) & (u64::MAX << ((i - base) * 4));
+            let all = classify(vld1q_u8(bytes.as_ptr().add(base)));
+            let mask = all & (u64::MAX << ((i - base) * 4));
             if mask != 0 {
+                cache.set(base, 16, all);
                 return base + (mask.trailing_zeros() / 4) as usize;
             }
             return end;
@@ -150,7 +157,7 @@ fn next_special_neon(bytes: &[u8], from: usize) -> usize {
 #[cfg(target_arch = "x86_64")]
 #[allow(unsafe_code)]
 #[target_feature(enable = "ssse3")]
-unsafe fn next_special_ssse3(bytes: &[u8], from: usize) -> usize {
+unsafe fn next_special_ssse3(bytes: &[u8], from: usize, cache: &mut ScanMask) -> usize {
     use std::arch::x86_64::*;
     let end = bytes.len();
     let mut i = from;
@@ -174,10 +181,12 @@ unsafe fn next_special_ssse3(bytes: &[u8], from: usize) -> usize {
         while i + 32 <= end {
             let m0 = classify(_mm_loadu_si128(bytes.as_ptr().add(i).cast()));
             if m0 != 0 {
+                cache.set(i, 16, u64::from(m0));
                 return i + m0.trailing_zeros() as usize;
             }
             let m1 = classify(_mm_loadu_si128(bytes.as_ptr().add(i + 16).cast()));
             if m1 != 0 {
+                cache.set(i + 16, 16, u64::from(m1));
                 return i + 16 + m1.trailing_zeros() as usize;
             }
             i += 32;
@@ -185,15 +194,17 @@ unsafe fn next_special_ssse3(bytes: &[u8], from: usize) -> usize {
         while i + 16 <= end {
             let flagged = classify(_mm_loadu_si128(bytes.as_ptr().add(i).cast()));
             if flagged != 0 {
+                cache.set(i, 16, u64::from(flagged));
                 return i + flagged.trailing_zeros() as usize;
             }
             i += 16;
         }
         if i < end && end >= 16 {
             let base = end - 16;
-            let flagged = classify(_mm_loadu_si128(bytes.as_ptr().add(base).cast()))
-                & (u32::MAX << (i - base));
+            let all = classify(_mm_loadu_si128(bytes.as_ptr().add(base).cast()));
+            let flagged = all & (u32::MAX << (i - base));
             if flagged != 0 {
+                cache.set(base, 16, u64::from(all));
                 return base + flagged.trailing_zeros() as usize;
             }
             return end;
@@ -214,7 +225,7 @@ unsafe fn next_special_ssse3(bytes: &[u8], from: usize) -> usize {
 #[cfg(target_arch = "x86_64")]
 #[allow(unsafe_code)]
 #[target_feature(enable = "avx2")]
-unsafe fn next_special_avx2(bytes: &[u8], from: usize) -> usize {
+unsafe fn next_special_avx2(bytes: &[u8], from: usize, cache: &mut ScanMask) -> usize {
     use std::arch::x86_64::*;
     let end = bytes.len();
     let mut i = from;
@@ -232,15 +243,17 @@ unsafe fn next_special_avx2(bytes: &[u8], from: usize) -> usize {
         while i + 32 <= end {
             let flagged = classify(_mm256_loadu_si256(bytes.as_ptr().add(i).cast()));
             if flagged != 0 {
+                cache.set(i, 32, u64::from(flagged));
                 return i + flagged.trailing_zeros() as usize;
             }
             i += 32;
         }
         if i < end && end >= 32 {
             let base = end - 32;
-            let flagged = classify(_mm256_loadu_si256(bytes.as_ptr().add(base).cast()))
-                & (u32::MAX << (i - base));
+            let all = classify(_mm256_loadu_si256(bytes.as_ptr().add(base).cast()));
+            let flagged = all & (u32::MAX << (i - base));
             if flagged != 0 {
+                cache.set(base, 32, u64::from(all));
                 return base + flagged.trailing_zeros() as usize;
             }
             return end;
@@ -251,13 +264,13 @@ unsafe fn next_special_avx2(bytes: &[u8], from: usize) -> usize {
 
 #[cfg(target_arch = "aarch64")]
 #[inline]
-pub(super) fn next_inline_special(bytes: &[u8], from: usize) -> usize {
-    next_special_neon(bytes, from)
+fn scan_into(bytes: &[u8], from: usize, cache: &mut ScanMask) -> usize {
+    next_special_neon(bytes, from, cache)
 }
 
 #[cfg(target_arch = "x86_64")]
 #[inline]
-pub(super) fn next_inline_special(bytes: &[u8], from: usize) -> usize {
+fn scan_into(bytes: &[u8], from: usize, cache: &mut ScanMask) -> usize {
     // AVX2 / SSSE3 are not in the x86-64 baseline, so they are detected
     // rather than assumed. `is_x86_feature_detected!` caches its answer
     // in an atomic, and a machine without either keeps the scalar scan.
@@ -265,13 +278,13 @@ pub(super) fn next_inline_special(bytes: &[u8], from: usize) -> usize {
         // SAFETY: guarded by the detection above.
         #[allow(unsafe_code)]
         unsafe {
-            next_special_avx2(bytes, from)
+            next_special_avx2(bytes, from, cache)
         }
     } else if std::arch::is_x86_feature_detected!("ssse3") {
         // SAFETY: guarded by the detection above.
         #[allow(unsafe_code)]
         unsafe {
-            next_special_ssse3(bytes, from)
+            next_special_ssse3(bytes, from, cache)
         }
     } else {
         next_inline_special_scalar(bytes, from)
@@ -280,7 +293,7 @@ pub(super) fn next_inline_special(bytes: &[u8], from: usize) -> usize {
 
 #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
 #[inline]
-pub(super) fn next_inline_special(bytes: &[u8], from: usize) -> usize {
+fn scan_into(bytes: &[u8], from: usize, _cache: &mut ScanMask) -> usize {
     next_inline_special_scalar(bytes, from)
 }
 
@@ -329,6 +342,10 @@ fn next_inline_special_scalar(bytes: &[u8], from: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn next_inline_special(bytes: &[u8], from: usize) -> usize {
+        ScanMask::new().next(bytes, from)
+    }
 
     /// The definition the chunked scan has to agree with.
     fn reference(bytes: &[u8], from: usize) -> usize {

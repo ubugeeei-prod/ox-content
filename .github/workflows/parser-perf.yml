@@ -1,0 +1,102 @@
+name: Parser performance experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base commit to compare with the dispatched revision
+        required: true
+      rounds:
+        description: Alternating base/head measurement rounds
+        default: "7"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  paired:
+    name: Paired parser measurements
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          path: .perf/base
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+
+      - name: Mount sticky cache
+        uses: ./.github/actions/mount-sticky-cache
+        with:
+          key-prefix: ${{ github.repository }}-parser-perf
+          cargo: "true"
+          target: /tmp/ox-content-parser-perf
+
+      - name: Record environment and prepare identical driver
+        env:
+          BASE_SHA: ${{ inputs.base }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p .perf/results
+          { printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$HEAD_SHA"; rustc -Vv; lscpu; } > .perf/results/environment.txt
+          cp crates/ox_content_parser/benches/inline_markers.rs .perf/base/crates/ox_content_parser/benches/inline_markers.rs
+          if ! grep -q 'name = "inline_markers"' .perf/base/crates/ox_content_parser/Cargo.toml; then
+            printf '\n[[bench]]\nname = "inline_markers"\nharness = false\n' >> .perf/base/crates/ox_content_parser/Cargo.toml
+          fi
+
+      - name: Fetch shared real-world fixtures
+        run: node tools/scripts/fetch-bench-corpus.mjs
+
+      - name: Build base and head in separate targets
+        run: |
+          CARGO_TARGET_DIR=/tmp/ox-content-parser-perf/base cargo bench --manifest-path .perf/base/Cargo.toml -p ox_content_parser --bench inline_markers --no-run
+          CARGO_TARGET_DIR=/tmp/ox-content-parser-perf/head cargo bench -p ox_content_parser --bench inline_markers --no-run
+
+      - name: Compare outputs and alternate measurements
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+          OX_CONTENT_PERF_FIXTURES: ${{ github.workspace }}
+          OX_CONTENT_PERF_MILLIS: "150"
+        run: |
+          [[ "$ROUNDS" =~ ^[1-9][0-9]?$ ]]
+          for variant in base head; do
+            find "/tmp/ox-content-parser-perf/$variant/release/deps" -maxdepth 1 -type f -name 'inline_markers-*' -executable | sort > ".perf/$variant-binaries"
+            test "$(wc -l < ".perf/$variant-binaries")" -eq 1
+          done
+          for round in $(seq 1 "$ROUNDS"); do
+            order='base head'
+            if (( round % 2 == 0 )); then order='head base'; fi
+            for variant in $order; do
+              binary=$(cat ".perf/$variant-binaries")
+              if [ "$round" -eq 1 ]; then
+                OX_CONTENT_PERF_OUTPUT="$GITHUB_WORKSPACE/.perf/$variant-output" "$binary" > ".perf/results/$variant-$round.tsv"
+              else
+                "$binary" > ".perf/results/$variant-$round.tsv"
+              fi
+            done
+            if [ "$round" -eq 1 ]; then
+              diff -qr .perf/base-output .perf/head-output > .perf/results/output-diff.txt
+              sha256sum .perf/head-output/* > .perf/results/output-sha256.txt
+            fi
+          done
+          python3 tools/benchmarks/compare-parser-perf.py .perf/results | tee .perf/results/comparison.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parser-perf-${{ github.sha }}
+          path: .perf/results
+          if-no-files-found: error
+          retention-days: 14
