@@ -34,6 +34,9 @@ jobs:
           - kind: search
             package: ox_content_search
             bench: fuzzy_search
+          - kind: tokenization
+            package: ox_content_search
+            bench: search_tokenization
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'parser-perf')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -95,6 +98,7 @@ jobs:
           CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run --message-format=json > .perf/head-build.jsonl
 
       - name: Compare outputs and alternate measurements
+        shell: bash
         env:
           ROUNDS: ${{ inputs.rounds || '7' }}
           OX_CONTENT_PERF_FIXTURES: ${{ github.workspace }}
