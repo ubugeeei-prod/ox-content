@@ -105,9 +105,13 @@ const SNIPPET_MAX_CHARS: usize = 150;
 impl SearchIndex {
     /// Searches the index with the given query.
     #[must_use]
-    fn search_general(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
+    pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
         if query.is_empty() || self.is_empty() {
             return Vec::new();
+        }
+
+        if exact::supports(query, options) {
+            return self.search_exact(query, options);
         }
 
         let parsed_query = parse_search_query(query);

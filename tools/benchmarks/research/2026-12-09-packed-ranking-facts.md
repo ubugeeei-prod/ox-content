@@ -14,9 +14,10 @@ The fast path applies only when fuzzy and prefix expansion are disabled and
 the query is a nonempty ASCII identifier of at most 256 bytes. The byte check
 excludes query syntax and Unicode; the length cap bounds eligibility scanning
 for arbitrarily large inputs. These are internal dispatch conditions, not new
-API restrictions. Every other query uses the prior monomorphic general engine,
-including its original tuple candidate, scoring helpers, formatter and top-k
-function. No generic fact-store trait or architecture-specific equality remains.
+API restrictions. Every other query follows the prior public search body at its original module
+location, including its original tuple candidate, scoring helpers, formatter
+and top-k function. The compact scorer is kept out of line so it does not expand
+that general instruction stream. No generic fact-store trait or architecture-specific equality remains.
 
 A compact per-document candidate contains only a score and four field bits.
 The query term is shared by the whole operation. Score calculation and posting
@@ -32,8 +33,8 @@ below rather than treating single-term gains as sufficient evidence.
 ## Validation
 
 56 unit tests and the public result-parity integration test pass locally.
-The new differential test compares complete serialized results with the prior
-general engine across all prefix/fuzzy combinations, ten limits and six
+A frozen pre-specialization engine is compiled only as a test oracle. The new
+differential test compares complete serialized results with that prior engine across all prefix/fuzzy combinations, ten limits and six
 thresholds, including NaN and infinities. It covers ASCII identifiers, query
 syntax, scopes, locale/version refinements, phrases, Unicode and the length
 boundary. A separate sweep checks every ASCII byte at a token boundary.
@@ -79,3 +80,14 @@ and 29.2% in materialization**. Its [ARM receipt](results/2026-12-09-typed-facts
 are retained. The intervening forced-inline attempt stopped at Clippy before
 native timing; ordinary inline hints fixed lint but did not fix the regression.
 The selected design therefore restores the complete general engine.
+
+A fifth narrow experiment moved the public entry into a wrapper. Against
+[current main at the same3.14.0 package version](https://github.com/ubugeeei-prod/ox-content/actions/runs/48178912211),
+x86 exact improved79.8%, but two-term changed **+12.9%**.
+[All matched-main x86 samples](results/2026-12-09-exact-v5-main-matched-x86-screening.json)
+are retained. [Two ARM phases](results/2026-12-09-exact-v5-arm-screening.json)
+using the earlier3.13.2-versioned baseline also showed wide-prefix k100 +10.0%
+and+14.9%. Those measurements are not pooled with the new current-main baseline.
+The latest experiment preserves the original public entry and isolates only
+the compact scorer; final incremental confirmation uses main `bb9a989a`,
+with both packages at3.14.0. No cause is inferred solely from source identity.

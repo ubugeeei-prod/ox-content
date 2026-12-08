@@ -17,30 +17,23 @@ struct ExactCandidate {
 
 const FIELDS: [Field; 4] = [Field::Title, Field::Heading, Field::Body, Field::Code];
 
-impl SearchIndex {
-    /// Searches the index with the given query.
-    #[must_use]
-    pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
-        if query.is_empty() || self.is_empty() {
-            return Vec::new();
-        }
-        // No expansion, syntax, Unicode or unbounded eligibility scan here.
-        // Those queries use the unchanged general engine and candidate type.
-        if options.fuzzy
-            || options.prefix
-            || query.len() > 256
-            || !query.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-        {
-            return self.search_general(query, options);
-        }
-        self.search_exact(query, options)
-    }
+#[inline]
+pub(super) fn supports(query: &str, options: &SearchOptions) -> bool {
+    !options.fuzzy
+        && !options.prefix
+        && !query.is_empty()
+        && query.len() <= 256
+        && query.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+}
 
-    fn search_exact(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
+impl SearchIndex {
+    // Keep this compact scorer out of the general engine's instruction stream.
+    #[inline(never)]
+    pub(super) fn search_exact(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
         let parsed = parse_search_query(query);
         let terms = term_tokens(&parsed);
         let [term] = terms.as_slice() else {
-            return self.search_general(query, options);
+            return Vec::new();
         };
         let Some(postings) = self.index.get(term) else {
             return Vec::new();
