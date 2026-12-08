@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.14.0] - 2026-12-08
+
+### Features
+
+- repair grammar queries and bundle 31 more languages _(affects: crates: ox_content_highlight; npm: @ox-content/vite-plugin; docs, workspace metadata)_
+
+### Bug Fixes
+
+- hold every syntax color to WCAG AA where it is painted _(affects: npm: @ox-content/theme-color-arctic, @ox-content/theme-color-ayu, @ox-content/theme-color-cacao, @ox-content/theme-color-catppuccin, @ox-content/theme-color-commander, @ox-content/theme-color-coral, @ox-content/theme-color-dracula, @ox-content/theme-color-emerald (+39 more); docs, tooling)_
+- keep code blocks whole on every device, preset and state _(affects: crates: ox_content_renderer, ox_content_ssg; npm: @ox-content/theme-noir, @ox-content/theme-receipt, @ox-content/vite-plugin; docs, tooling)_
+
+### Performance
+
+- bound browser fuzzy matching and reuse scratch rows (#1663) _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; ci, tooling)_
+
 ## [3.13.2] - 2026-12-08
 
 ### Performance

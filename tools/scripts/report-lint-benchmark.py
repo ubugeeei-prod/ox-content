@@ -8,7 +8,12 @@ rows = {name: json.loads((root / f"{name}.json").read_text()) for name in ("base
 base, serial, parallel = (rows[name] for name in ("base-1", "head-1", "head-8"))
 assert base["sourceBytes"] == serial["sourceBytes"] == parallel["sourceBytes"]
 print("## Markdown lint performance\n")
-print("Same corpus, spelling disabled, median of seven warm runs. Allocation instrumentation runs separately from timing.\n")
+if (root / "paired-library-metadata.json").exists():
+    metadata = json.loads((root / "paired-library-metadata.json").read_text())
+    print(f"Same corpus, spelling disabled, median of {metadata['rounds']} alternating process medians; each process measures seven warm runs. Allocation instrumentation runs separately.\n")
+    print("Allocation bounds: base minimum and head maximum across processes. Raw process receipts and executable hashes are retained.\n")
+else:
+    print("Same corpus, spelling disabled, median of seven warm runs. Allocation instrumentation runs separately from timing.\n")
 print("| Engine | Threads | Median ms | MiB/s | Allocations | Allocated bytes |")
 print("| --- | ---: | ---: | ---: | ---: | ---: |")
 for name, row in (("Base", base), ("Head", serial), ("Head", parallel)):
