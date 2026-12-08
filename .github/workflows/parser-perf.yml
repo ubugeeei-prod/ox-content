@@ -95,6 +95,7 @@ jobs:
         env:
           CARGO_TARGET_DIR: /tmp/ox-content-core-perf-${{ matrix.kind }}/checks
         run: |
+          python3 -m unittest discover -s tools/benchmarks -p test_compare_parser_perf.py
           cargo test -p "$PERF_PACKAGE" --lib --tests
           if [ "$PERF_PACKAGE" = ox_content_parser ]; then
             cargo test -p ox_content_renderer --lib --tests
