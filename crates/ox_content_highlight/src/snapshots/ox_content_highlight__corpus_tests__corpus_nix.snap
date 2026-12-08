@@ -1,0 +1,24 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|{ »«parameter|pkgs »«punctuation|? »«function|import »«string|<nixpkgs> »«punctuation|{ }, »«parameter|lib»«punctuation|,» ... «punctuation|}:»
+«keyword|let»
+«constant|  version »«punctuation|= »«string|"1.0"»«punctuation|;»
+«constant|  makePath »«punctuation|= »«parameter|name»«punctuation|: »«string|./packages/»«punctuation|${»name«punctuation|};»
+«keyword|  inherit »«punctuation|(»lib«punctuation|) »«constant|mkIf optionals»«punctuation|;»
+«keyword|in»
+«keyword|rec »«punctuation|{»
+«comment|  # comment»
+«constant|  programs»«punctuation|.»«constant|git »«punctuation|= {»
+«constant|    enable »«punctuation|= »«constant|true»«punctuation|;»
+«constant|    extraConfig»«punctuation|.»«constant|core»«punctuation|.»«constant|editor »«punctuation|= »«string|"vim"»«punctuation|;»
+«punctuation|  };»
+«constant|  packages »«punctuation|= »«keyword|with» pkgs«punctuation|; [» git ripgrep «punctuation|] »«keyword|++ »«function|optionals» stdenv«punctuation|.»«constant|isDarwin »«punctuation|[» darwin«punctuation|.»«constant|cctools »«punctuation|];»
+«constant|  script »«punctuation|= »«string|''»
+«function|    echo »«string|"»«punctuation|${»version«punctuation|}»«string|" »«constant|''»«punctuation|${»«constant|HOME»«punctuation|}»
+«string|  ''»«punctuation|;»
+«constant|  url »«punctuation|= »«link|https://example.com/pkg»«punctuation|;»
+«constant|  count »«punctuation|= »«keyword|if» version «keyword|== »«string|"1.0" »«keyword|then »«constant|1 »«keyword|else »«constant|2.5»«punctuation|;»
+«constant|  assertion »«punctuation|= »«keyword|assert» count «keyword|> »«constant|0»«punctuation|; »«constant|null»«punctuation|;»
+«punctuation|}»

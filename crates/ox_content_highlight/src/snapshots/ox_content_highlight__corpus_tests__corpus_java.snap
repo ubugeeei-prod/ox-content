@@ -1,0 +1,32 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|package» com«punctuation|.»example«punctuation|.»demo«punctuation|;»
+
+«keyword|import» java«punctuation|.»util«punctuation|.»List«punctuation|;»
+«keyword|import static» java«punctuation|.»util«punctuation|.»Map«punctuation|.»entry«punctuation|;»
+
+«comment|/** Javadoc. */»
+«constant|@SuppressWarnings»«punctuation|(»«string|"unchecked"»«punctuation|)»
+«keyword|public final class »«constant|Main»«punctuation|<»«constant|T »«keyword|extends »«constant|Comparable»«punctuation|<»«constant|T»«punctuation|>> »«keyword|implements »«constant|Runnable »«punctuation|{»
+«keyword|    private static final »«constant|int MAX »«keyword|= »«constant|10»«punctuation|;»
+«keyword|    private final »«constant|List»«punctuation|<»«constant|T»«punctuation|>» items«punctuation|;»
+
+«keyword|    public »«constant|Main»«punctuation|(»«constant|List»«punctuation|<»«constant|T»«punctuation|> »«parameter|items»«punctuation|) { »«constant|this»«punctuation|.»«constant|items »«keyword|=» items«punctuation|; }»
+
+«constant|    @Override»
+«keyword|    public »«constant|void »«function|run»«punctuation|() {»
+«keyword|        for »«punctuation|(»«constant|int» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|MAX»«punctuation|;» i«keyword|++»«punctuation|) {»
+«keyword|            if »«punctuation|(»items«punctuation|.»«function|isEmpty»«punctuation|()) »«keyword|break»«punctuation|;»
+«constant|            System»«punctuation|.»«constant|out»«punctuation|.»«function|printf»«punctuation|(»«string|"%d: %s%n"»«punctuation|,» i«punctuation|,» items«punctuation|.»«function|get»«punctuation|(»i«punctuation|));»
+«punctuation|        }»
+«keyword|        try »«punctuation|{ »«keyword|throw new »«constant|IllegalStateException»«punctuation|(»«string|"boom"»«punctuation|); }»
+«keyword|        catch »«punctuation|(»«constant|RuntimeException »«keyword|| »«constant|Error »«parameter|e»«punctuation|) { »«keyword|return»«punctuation|; }»
+«keyword|        finally »«punctuation|{ »«constant|var» x «keyword|= »«constant|1.5f »«keyword|+ »«constant|0x1F »«keyword|+ »«string|'c'»«punctuation|; }»
+«punctuation|    }»
+
+«keyword|    record »«constant|Point»«punctuation|(»«constant|int »«parameter|x»«punctuation|, »«constant|int »«parameter|y»«punctuation|) {}»
+«keyword|    enum »«constant|Color »«punctuation|{ »«constant|RED»«punctuation|, »«constant|GREEN »«punctuation|}»
+«keyword|    static »«punctuation|<»«constant|R»«punctuation|> »«constant|R »«function|id»«punctuation|(»«constant|R »«parameter|value»«punctuation|) { »«keyword|return» value «keyword|== »«constant|null »«keyword|? »«constant|null »«punctuation|:» value«punctuation|; }»
+«punctuation|}»

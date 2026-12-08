@@ -1,0 +1,14 @@
+;;; demo.el --- Demo  -*- lexical-binding: t; -*-
+(require 'cl-lib)
+(defvar demo-count 10 "Docs.")
+(defun demo-greet (name &optional loud)
+  "Greet NAME."
+  (interactive "sName: ")
+  (let ((msg (format "Hello, %s!\n" name)))
+    (if (and loud (> demo-count 1))
+        (message (upcase msg))
+      (message msg))
+    (dolist (x '(1 2.5 ?a :key nil t))
+      (when (numberp x) (cl-incf demo-count x)))))
+(add-hook 'after-init-hook #'demo-greet)
+(provide 'demo)

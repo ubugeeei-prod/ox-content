@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+"use strict";
+import fs, { promises as fsp } from "node:fs";
+const { a, b: [c = 1, ...rest] } = require("./x.cjs");
+
+export default class Queue extends EventEmitter {
+  static #instances = 0;
+  #items = [];
+  get length() { return this.#items.length; }
+  async push(item, { retry = 3 } = {}) {
+    try {
+      await this.emit("push", item ?? null);
+    } catch (error) {
+      console.error(`failed: ${error.message}`, retry);
+    } finally {
+      Queue.#instances += 1;
+    }
+  }
+}
+function* gen() { yield* [1, 2.5e3, 0b101, NaN, Infinity]; }
+const fn = async (x) => typeof x === "string" ? x.replace(/\s+/g, " ") : void 0;
+label: for (let i = 0; i < 3; i++) { if (i in obj) continue label; else break; }
+export { fn as default2, gen };

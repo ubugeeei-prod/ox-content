@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+require "json"
+
+module Demo
+  class User < Base
+    include Comparable
+    attr_reader :name, :age
+    MAX = 10
+
+    def initialize(name, age: 0, **opts)
+      @name = name
+      @@count ||= 0
+      $global = nil
+    end
+
+    def greet(other = nil)
+      return "Hello, #{@name}!\n" if other.nil?
+      [1, 2.5, 0x1f].each_with_index do |n, i|
+        puts n unless i.zero?
+      end
+      yield self if block_given?
+    rescue StandardError => e
+      raise ArgumentError, e.message
+    ensure
+      %w[a b].map(&:to_sym)
+    end
+  end
+end
+x = { key: :value, "s" => /re+/i, t: true }
+lam = ->(a) { a * 2 }

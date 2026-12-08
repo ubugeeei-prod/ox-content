@@ -1,0 +1,18 @@
+#version 300 es
+precision highp float;
+// comment
+uniform sampler2D u_texture;
+uniform float u_time;
+in vec2 v_uv;
+out vec4 fragColor;
+#define PI 3.14159
+
+float wave(vec2 p, float t) { return sin(p.x * 10.0 + t) * 0.5 + 0.5; }
+
+void main() {
+  vec3 color = texture(u_texture, v_uv).rgb;
+  for (int i = 0; i < 3; i++) {
+    if (color.r > 0.5) { color *= wave(v_uv, u_time); } else { discard; }
+  }
+  fragColor = vec4(color, true ? 1.0 : 0.0);
+}

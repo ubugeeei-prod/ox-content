@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+interface Props { label?: string; step: number }
+const props = withDefaults(defineProps<Props>(), { label: "Count" });
+const emit = defineEmits<{ (event: "change", value: number): void }>();
+const count = ref<number>(0);
+const doubled = computed(() => count.value * 2);
+function increment(): void {
+  count.value += props.step;
+  emit("change", count.value);
+}
+</script>
+
+<template>
+  <!-- comment -->
+  <button class="counter" :disabled="count > 9" @click="increment" v-if="props.step">
+    {{ label }}: {{ count }} ({{ doubled }})
+  </button>
+  <MyList v-for="item in items" :key="item.id" v-model="item.value" #default="{ row }" />
+</template>
+
+<style scoped lang="scss">
+$brand: #ff0066;
+.counter {
+  color: $brand;
+  &:hover { opacity: 0.8; }
+}
+</style>

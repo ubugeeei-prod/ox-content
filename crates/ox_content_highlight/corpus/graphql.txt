@@ -1,0 +1,14 @@
+# comment
+"""Docs"""
+type Query {
+  user(id: ID!, first: Int = 10): User @deprecated(reason: "old")
+  items: [Item!]!
+}
+interface Node { id: ID! }
+enum Role { ADMIN USER }
+input Filter { active: Boolean = true, score: Float = 1.5 }
+query GetUser($id: ID!) {
+  user(id: $id) { ...UserFields alias: name }
+}
+fragment UserFields on User { id name }
+mutation { update(input: { name: "x" }) { ok } }

@@ -1,0 +1,36 @@
+---
+title: Demo
+---
+
+# Heading 1
+
+Setext heading
+--------------
+
+Some *emphasis*, **strong**, ~~strike~~, `code` and a [link](https://example.com "title").
+An ![image](a.png), <https://auto.link>, [ref][id] and a footnote[^1].
+
+> Quote with **bold**
+> second line
+
+- item one
+  1. nested ordered
+- [ ] todo
+- [x] done
+
+| a | b |
+|---|:-:|
+| 1 | 2 |
+
+```ts
+const a = 1;
+```
+
+    indented code
+
+[id]: https://example.com/ref
+[^1]: The note.
+
+<div class="raw">html</div>
+
+***

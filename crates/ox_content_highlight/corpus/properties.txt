@@ -1,0 +1,8 @@
+# comment
+! another comment
+app.name=Demo
+app.port = 8080
+app.debug: true
+DATABASE_URL="postgres://user:pass@localhost/db"
+path = C:\\Users\\demo \
+       continued

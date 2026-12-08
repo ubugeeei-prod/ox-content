@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// comment»
+«keyword|struct »«constant|VertexOutput »«punctuation|{»
+«keyword|  @»«constant|builtin»«punctuation|(»«constant|position»«punctuation|) »«constant|position»«punctuation|: »«constant|vec4»«keyword|<»«constant|f32»«keyword|>»«punctuation|,»
+«keyword|  @»«constant|location»«punctuation|(»«constant|0»«punctuation|) »«constant|uv»«punctuation|: »«constant|vec2»«keyword|<»«constant|f32»«keyword|>»«punctuation|,»
+«punctuation|}»
+«keyword|@»«constant|group»«punctuation|(»«constant|0»«punctuation|) »«keyword|@»«constant|binding»«punctuation|(»«constant|0»«punctuation|) »«keyword|var<uniform>» time«punctuation|: »«constant|f32»«punctuation|;»
+const PI«punctuation|:» f32 «keyword|=» 3.14159«punctuation|;»
+
+«keyword|@»«constant|vertex»
+«keyword|fn »«function|vs_main»«punctuation|(»«keyword|@»«constant|builtin»«punctuation|(»«constant|vertex_index»«punctuation|) »«parameter|index»«punctuation|: »«constant|u32»«punctuation|) -> »«constant|VertexOutput »«punctuation|{»
+«keyword|  var» out«punctuation|: »«constant|VertexOutput»«punctuation|;»
+«keyword|  let» x «keyword|= »«constant|f32»«punctuation|(»«constant|i32»«punctuation|(»index«punctuation|) »«keyword|- »«constant|1»«punctuation|);»
+«keyword|  if »«punctuation|(»x «keyword|> »«constant|0.0»«punctuation|) {» out«punctuation|.»uv «keyword|= »«constant|vec2»«keyword|<»«constant|f32»«keyword|>»«punctuation|(»x«punctuation|, »«constant|1.0»«punctuation|); } »«keyword|else »«punctuation|{» out«punctuation|.»uv «keyword|= »«constant|vec2»«keyword|<»«constant|f32»«keyword|>»«punctuation|(»«constant|0.0»«punctuation|); }»
+«keyword|  for »«punctuation|(»«keyword|var» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|3»«punctuation|;» i«keyword|++»«punctuation|) {» out«punctuation|.»position«punctuation|.»x «keyword|+= »«constant|sin»«punctuation|(»time «keyword|*» PI«punctuation|); }»
+«keyword|  return» out«punctuation|;»
+«punctuation|}»
+«keyword|@»«constant|fragment»
+«keyword|fn »«function|fs_main»«punctuation|(»«parameter|in»«punctuation|: »«constant|VertexOutput»«punctuation|) -> »«keyword|@»«constant|location»«punctuation|(»«constant|0»«punctuation|) »«constant|vec4»«keyword|<»«constant|f32»«keyword|> »«punctuation|{ »«keyword|return »«constant|vec4»«keyword|<»«constant|f32»«keyword|>»«punctuation|(»in«punctuation|.»uv«punctuation|, »«constant|0.5»«punctuation|, »«constant|1.0»«punctuation|); }»

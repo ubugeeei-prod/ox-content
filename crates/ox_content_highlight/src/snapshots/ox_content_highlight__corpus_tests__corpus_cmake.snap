@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«function|cmake_minimum_required»«punctuation|(»VERSION 3.28«punctuation|)»
+«function|project»«punctuation|(»App VERSION 1.0 LANGUAGES CXX«punctuation|)»
+«comment|# comment»
+«function|set»«punctuation|(»CMAKE_CXX_STANDARD 20«punctuation|)»
+«function|option»«punctuation|(»BUILD_TESTS «string|"Build tests" »«constant|ON»«punctuation|)»
+«function|add_executable»«punctuation|(»app src/main.cpp«punctuation|)»
+«function|target_compile_definitions»«punctuation|(»app PRIVATE «string|"»«punctuation|$»«string|<»«punctuation|$»«string|<CONFIG:Debug>:DEBUG_BUILD>"»«punctuation|)»
+«keyword|if»«punctuation|(»BUILD_TESTS «keyword|AND NOT» WIN32«punctuation|)»
+«function|  enable_testing»«punctuation|()»
+«keyword|  foreach»«punctuation|(»name IN ITEMS a b«punctuation|)»
+«function|    add_test»«punctuation|(»NAME «punctuation|${»«parameter|name»«punctuation|}» COMMAND app --«punctuation|${»«parameter|name»«punctuation|})»
+«keyword|  endforeach»«punctuation|()»
+«keyword|elseif»«punctuation|(»DEFINED ENV{CI}«punctuation|)»
+«function|  message»«punctuation|(»STATUS «string|"ci: »«punctuation|${»«parameter|CMAKE_VERSION»«punctuation|}»«string|"»«punctuation|)»
+«keyword|endif»«punctuation|()»
+«keyword|function»«punctuation|(»«function|helper »«parameter|target»«punctuation|)»
+«function|  target_link_libraries»«punctuation|(${»«parameter|target»«punctuation|}» PUBLIC fmt::fmt«punctuation|)»
+«keyword|endfunction»«punctuation|()»

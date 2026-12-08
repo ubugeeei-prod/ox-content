@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Module docstring."""
+from __future__ import annotations
+import os.path as osp
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class User:
+    name: str
+    tags: list[str] = field(default_factory=list)
+
+    def greet(self, other: "User | None" = None, *args, **kwargs) -> str:
+        """Docstring."""
+        if other is None and not args:
+            return f"Hello, {self.name!r}:{len(self.tags):>3}\n"
+        raise ValueError("unexpected") from None
+
+async def main() -> None:
+    async with open(__file__) as fh, lock:
+        data = [x ** 2 for x in range(10) if x % 2 == 0]
+    try:
+        value = lambda x, y=1: x + y
+        print(value(1), 0x1F, 1_000.5e3j, True, None, b"bytes", r"\d+")
+    except (OSError, KeyError) as exc:
+        pass
+    finally:
+        global counter; counter += 1
+    match data:
+        case [first, *rest]: yield first
+        case _: del data

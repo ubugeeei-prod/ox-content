@@ -1,4 +1,5 @@
 use crate::color_math::{backdrop, contrast, ensure_contrast, mix, mix_into, rgb_triplet_text};
+use crate::color_syntax::{Settled, settle};
 use crate::colors::ColorMode;
 
 pub(crate) fn tokens_for(
@@ -11,20 +12,28 @@ pub(crate) fn tokens_for(
     } else {
         other
     };
-    let syntax_string =
-        mode.syntax_value(|syntax| syntax.string.as_ref()).unwrap_or_else(|| code.green.clone());
+    let Settled { washes, mut syntax } = settle(mode, code);
+    // The background sits second, after the foreground it is read against.
+    syntax.insert(
+        1,
+        ("syntax-background", syntax_or(mode, |syntax| syntax.background.as_ref(), &mode.code_bg)),
+    );
+    let wash = |index: usize| {
+        let wash = &washes[index];
+        (wash.token, mix(&wash.color, wash.amount))
+    };
 
     vec![
-        ("color-code-line-highlight", mix(&mode.blue, 16)),
-        ("color-code-line-warning", mix(&mode.yellow, 18)),
+        wash(0),
+        wash(1),
         ("color-code-line-warning-border", mode.yellow.clone()),
-        ("color-code-line-error", mix(&mode.red, 20)),
+        wash(2),
         ("color-code-line-error-border", mode.red.clone()),
-        ("color-code-line-add", mix(&mode.green, 16)),
+        wash(3),
         ("color-code-line-add-border", mode.green.clone()),
-        ("color-code-line-remove", mix(&mode.red, 14)),
+        wash(4),
         ("color-code-line-remove-border", mode.red.clone()),
-        ("color-code-line-focus", mix(&mode.primary, 16)),
+        wash(5),
         ("color-code-line-dim", dim_value(mode_name)),
         ("color-code-title-bg", mix_into(&mode.code_bg, 92, &mode.code_text)),
         ("color-code-title-text", mix_into(&mode.code_text, 88, &mode.code_bg)),
@@ -54,32 +63,10 @@ pub(crate) fn tokens_for(
         ("accent-warm-ink", ensure_contrast(&mode.yellow, &mode.bg, 4.5)),
         ("accent-cool-ink", ensure_contrast(&mode.blue, &mode.bg, 4.5)),
         ("accent-coral-ink", ensure_contrast(&mode.red, &mode.bg, 4.5)),
-        (
-            "syntax-foreground",
-            syntax_or(mode, |syntax| syntax.foreground.as_ref(), &mode.code_text),
-        ),
-        ("syntax-background", syntax_or(mode, |syntax| syntax.background.as_ref(), &mode.code_bg)),
-        (
-            "syntax-token-comment",
-            mode.syntax_value(|syntax| syntax.comment.as_ref())
-                .unwrap_or_else(|| mix_into(&mode.code_text, 55, &mode.code_bg)),
-        ),
-        (
-            "syntax-token-punctuation",
-            mode.syntax_value(|syntax| syntax.punctuation.as_ref())
-                .unwrap_or_else(|| mix_into(&mode.code_text, 72, &mode.code_bg)),
-        ),
-        ("syntax-token-keyword", syntax_or(mode, |syntax| syntax.keyword.as_ref(), &code.magenta)),
-        ("syntax-token-string", syntax_string.clone()),
-        (
-            "syntax-token-string-expression",
-            mode.syntax_value(|syntax| syntax.string_expression.as_ref()).unwrap_or(syntax_string),
-        ),
-        ("syntax-token-constant", syntax_or(mode, |syntax| syntax.constant.as_ref(), &code.yellow)),
-        ("syntax-token-function", syntax_or(mode, |syntax| syntax.function.as_ref(), &code.blue)),
-        ("syntax-token-parameter", syntax_or(mode, |syntax| syntax.parameter.as_ref(), &code.red)),
-        ("syntax-token-link", syntax_or(mode, |syntax| syntax.link.as_ref(), &code.cyan)),
     ]
+    .into_iter()
+    .chain(syntax)
+    .collect()
 }
 
 fn syntax_or(

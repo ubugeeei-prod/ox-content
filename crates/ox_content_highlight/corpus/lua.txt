@@ -1,0 +1,25 @@
+#!/usr/bin/env lua
+-- comment
+--[[ block
+comment ]]
+local M = {}
+local version <const> = "1.0"
+
+function M.fib(n)
+  if n < 2 then
+    return n
+  elseif n == nil then
+    error("nil")
+  end
+  for i = 1, 10, 2 do print(i, true, false, nil) end
+  for k, v in pairs({ a = 1, [2] = "x" }) do io.write(k, v, "\n") end
+  while true do break end
+  repeat n = n - 1 until n <= 0
+  local s = [[long string]] .. 'single' .. #M
+  return M.fib(n - 1) + M.fib(n - 2), 0xff, 1.5e3
+end
+
+setmetatable(M, { __index = function(_, key) return key end })
+goto done
+::done::
+return M

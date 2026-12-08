@@ -1,0 +1,13 @@
+// comment
+package {
+  name "demo"
+  version "1.0.0"
+  private #true
+  count 42 ratio=1.5 nothing=#null
+  (type)tagged "value"
+  /- skipped "node"
+}
+layout split-direction="vertical" {
+  pane size=1 borderless=#true { plugin location="zellij:tab-bar"; }
+  /* block */
+}

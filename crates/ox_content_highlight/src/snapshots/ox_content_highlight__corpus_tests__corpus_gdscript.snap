@@ -1,0 +1,36 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«constant|@tool»
+«keyword|class_name »«constant|Player»
+«keyword|extends »«constant|CharacterBody2D»
+
+«comment|## Docs.»
+«keyword|signal »«function|health_changed»«punctuation|(»«parameter|new_value»«punctuation|: »«constant|int»«punctuation|)»
+«keyword|enum »«constant|State »«punctuation|{ »«constant|IDLE»«punctuation|, »«constant|RUN »«punctuation|}»
+«keyword|const »«constant|SPEED »«keyword|:= »«constant|300.0»
+«constant|@export »«keyword|var» health«punctuation|: »«constant|int »«keyword|= »«constant|10»
+«constant|@onready »«keyword|var» sprite«punctuation|: »«constant|Sprite2D »«keyword|= »«string|$Sprite2D»
+«keyword|var» _items«punctuation|: »«constant|Array»«punctuation|[»«constant|String»«punctuation|] »«keyword|= »«punctuation|[»«string|"a"»«punctuation|, »«string|'b'»«punctuation|]»
+
+«keyword|func »«function|_ready»«punctuation|() »«keyword|-> »«constant|void»«punctuation|:»
+	health_changed«punctuation|.»«function|connect»«punctuation|(»_on_health_changed«punctuation|)»
+
+«keyword|func »«function|_physics_process»«punctuation|(»«parameter|delta»«punctuation|: »«constant|float»«punctuation|) »«keyword|-> »«constant|void»«punctuation|:»
+«keyword|	var» direction «keyword|:=» Input«punctuation|.»«function|get_axis»«punctuation|(»«string|"ui_left"»«punctuation|, »«string|"ui_right"»«punctuation|)»
+«keyword|	if» direction «keyword|!= »«constant|0 »«keyword|and not »«function|is_on_floor»«punctuation|():»
+		velocity«punctuation|.»«constant|x »«keyword|=» direction «keyword|* »«constant|SPEED»
+«keyword|	elif» health «keyword|<= »«constant|0»«punctuation|:»
+«keyword|		return»
+«keyword|	else»«punctuation|:»
+		velocity«punctuation|.»«constant|x »«keyword|= »«function|move_toward»«punctuation|(»velocity«punctuation|.»«constant|x»«punctuation|, »«constant|0»«punctuation|, »«constant|SPEED »«keyword|*» delta«punctuation|)»
+«keyword|	for» item «keyword|in» _items«punctuation|:»
+«function|		print»«punctuation|(»«string|"item: %s»«constant|\n»«string|" »«keyword|%» item«punctuation|, »«constant|true»«punctuation|, »«constant|null»«punctuation|, »«constant|0x1F»«punctuation|, »«constant|1.5e3»«punctuation|) »«comment|# comment»
+«keyword|	match» State«punctuation|.»«constant|IDLE»«punctuation|:»
+		State«punctuation|.»«constant|IDLE»«punctuation|: »«keyword|pass»
+		_«punctuation|: »«keyword|await »«function|get_tree»«punctuation|().»process_frame
+«function|	move_and_slide»«punctuation|()»
+
+«keyword|static func »«function|make»«punctuation|(»«parameter|name»«punctuation|: »«constant|String »«keyword|= »«string|"x"»«punctuation|) »«keyword|-> »«constant|Player»«punctuation|:»
+«keyword|	return» Player«punctuation|.»«function|new»«punctuation|()»

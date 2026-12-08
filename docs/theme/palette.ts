@@ -100,13 +100,13 @@ function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
     // Code blocks are dark in both modes, so line markers tint with the code
     // text rather than `primary` (which is near-black in light mode).
     "color-code-line-highlight": mix(seed.codeText, 10),
-    "color-code-line-warning": mix(seed.yellow, 18),
+    "color-code-line-warning": mix(seed.yellow, 14),
     "color-code-line-warning-border": seed.yellow,
-    "color-code-line-error": mix(seed.red, 20),
+    "color-code-line-error": mix(seed.red, 14),
     "color-code-line-error-border": seed.red,
-    "color-code-line-add": mix(seed.green, 16),
+    "color-code-line-add": mix(seed.green, 12),
     "color-code-line-add-border": seed.green,
-    "color-code-line-remove": mix(seed.red, 14),
+    "color-code-line-remove": mix(seed.red, 12),
     "color-code-line-remove-border": seed.red,
     "color-code-line-focus": mix(seed.codeText, 10),
     "color-code-line-dim": mode === "dark" ? "0.35" : "0.45",
@@ -145,8 +145,10 @@ function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
     "color-danger": seed.red,
     "syntax-foreground": seed.codeText,
     "syntax-background": seed.codeBg,
-    "syntax-token-comment": mixInto(seed.codeText, 50, seed.codeBg),
-    "syntax-token-punctuation": mixInto(seed.codeText, 70, seed.codeBg),
+    // Every syntax color reads at WCAG AA on the code surface and under each
+    // line wash above; a comment mixed any thinner falls short on a marked line.
+    "syntax-token-comment": mixInto(seed.codeText, 64, seed.codeBg),
+    "syntax-token-punctuation": mixInto(seed.codeText, 76, seed.codeBg),
     "syntax-token-keyword": code.magenta,
     "syntax-token-string": code.green,
     "syntax-token-string-expression": code.green,
@@ -154,6 +156,8 @@ function tokensOf(seed: Seed, mode: "light" | "dark"): ThemeTokens {
     "syntax-token-function": code.blue,
     "syntax-token-parameter": code.red,
     "syntax-token-link": code.cyan,
+    "syntax-token-inserted": code.green,
+    "syntax-token-deleted": code.red,
   };
 }
 

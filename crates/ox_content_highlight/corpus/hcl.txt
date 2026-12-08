@@ -1,0 +1,25 @@
+# comment
+terraform {
+  required_version = ">= 1.5"
+}
+
+variable "region" {
+  type    = string
+  default = "us-east-1"
+}
+
+locals {
+  tags = { env = "prod", count = 2, enabled = true }
+}
+
+resource "aws_instance" "web" {
+  for_each      = toset(["a", "b"])
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.region == "us-east-1" ? "t3.micro" : "t3.small"
+  tags          = merge(local.tags, { Name = "web-${each.key}" })
+  dynamic "ebs_block_device" {
+    for_each = [for d in var.disks : d if d.size > 10]
+    content { volume_size = ebs_block_device.value.size }
+  }
+}
+output "ids" { value = [for i in aws_instance.web : i.id] }

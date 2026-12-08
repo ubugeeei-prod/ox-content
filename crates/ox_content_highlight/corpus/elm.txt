@@ -1,0 +1,24 @@
+module Main exposing (Model, Msg(..), main, update)
+
+import Browser
+import Html exposing (Html, button, div, text)
+import Html.Events exposing (onClick)
+
+-- comment
+{-| Docs. -}
+type alias Model = { count : Int, name : String }
+type Msg = Increment | Decrement | Reset Int
+
+update : Msg -> Model -> Model
+update msg model =
+    case msg of
+        Increment -> { model | count = model.count + 1 }
+        Decrement -> if model.count > 0 then { model | count = model.count - 1 } else model
+        Reset n -> { model | count = n }
+
+view : Model -> Html Msg
+view model =
+    let label = "Count: " ++ String.fromInt model.count ++ "\n"
+    in div [] [ button [ onClick Increment ] [ text "+" ], text label, text (String.fromFloat 1.5e3) ]
+
+main = Browser.sandbox { init = { count = 0, name = "x" }, update = update, view = view }

@@ -1,0 +1,32 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|using» System«punctuation|;»
+«keyword|using» System«punctuation|.»Collections«punctuation|.»Generic«punctuation|;»
+«keyword|namespace» Demo«punctuation|.»App«punctuation|;»
+
+«comment|/// <summary>Docs.</summary>»
+«punctuation|[»«constant|Serializable»«punctuation|]»
+«keyword|public sealed class »«constant|User»«punctuation|<»«constant|T»«punctuation|> »«keyword|: »«constant|Base»«punctuation|, »«constant|IComparable»«punctuation|<»«constant|T»«punctuation|> »«keyword|where »«constant|T »«keyword|: class»«punctuation|, »«keyword|new»«punctuation|()»
+«punctuation|{»
+«keyword|    private const »«constant|int» Max «keyword|= »«constant|10»«punctuation|;»
+«keyword|    public »«constant|string Name »«punctuation|{ »«keyword|get»«punctuation|; »«keyword|init»«punctuation|; } »«keyword|= »«string|"anon"»«punctuation|;»
+«keyword|    public event »«constant|EventHandler»«keyword|?» Changed«punctuation|;»
+
+«keyword|    public async »«constant|Task»«punctuation|<»«constant|int»«punctuation|> »«function|RunAsync»«punctuation|(»«constant|int »«parameter|count »«keyword|= »«constant|0»«punctuation|, »«keyword|params »«constant|string»«punctuation|[] »«parameter|args»«punctuation|)»
+«punctuation|    {»
+«keyword|        var» total «keyword|= »«constant|0»«punctuation|;»
+«keyword|        foreach »«punctuation|(»«keyword|var» arg «keyword|in» args«punctuation|)»
+«punctuation|        {»
+«keyword|            if »«punctuation|(»arg «keyword|is »«constant|null »«keyword|or »«string|""»«punctuation|) »«keyword|continue»«punctuation|;»
+            total «keyword|+=» arg«punctuation|.»«constant|Length »«keyword|switch »«punctuation|{ »«constant|0 »«keyword|=> »«constant|0»«punctuation|, »«keyword|> »«constant|5 »«keyword|=> »«constant|5»«punctuation|,» _ «keyword|=> »«constant|1 »«punctuation|};»
+«punctuation|        }»
+«keyword|        try »«punctuation|{ »«keyword|await» Task«punctuation|.»«function|Delay»«punctuation|(»«constant|1_000»«punctuation|); }»
+«keyword|        catch »«punctuation|(»«constant|Exception» ex«punctuation|) »«keyword|when »«punctuation|(»ex «keyword|is not »«constant|null»«punctuation|) { »«keyword|throw»«punctuation|; }»
+«keyword|        finally »«punctuation|{» Console«punctuation|.»«function|WriteLine»«punctuation|(»«string|$"total=»«punctuation|{»total«keyword|:»«string|N0»«punctuation|} {»«constant|1.5f»«punctuation|} {»«string|'c'»«punctuation|} {»«constant|true»«punctuation|}»«string|"»«punctuation|); }»
+«keyword|        return» total«punctuation|; »«comment|// comment»
+«punctuation|    }»
+«punctuation|}»
+«keyword|public record »«constant|Point»«punctuation|(»«constant|int »«parameter|X»«punctuation|, »«constant|int »«parameter|Y»«punctuation|);»
+«keyword|public enum »«constant|Color »«punctuation|{ »«constant|Red»«punctuation|, »«constant|Green »«keyword|= »«constant|2 »«punctuation|}»
