@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-08T19:13:33.767Z",
+  "entries": [
+    {
+      "name": "vue-docs",
+      "repo": "https://github.com/vuejs/docs.git",
+      "rev": "main",
+      "sha": "f66b5825d64a722ea6abc6eaae9974aa09c0c109",
+      "license": "MIT",
+      "markdownFiles": 97,
+      "markdownBytes": 921059
+    },
+    {
+      "name": "vite-docs",
+      "repo": "https://github.com/vitejs/vite.git",
+      "rev": "main",
+      "sha": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+      "license": "MIT",
+      "markdownFiles": 33,
+      "markdownBytes": 527668
+    },
+    {
+      "name": "rust-book",
+      "repo": "https://github.com/rust-lang/book.git",
+      "rev": "main",
+      "sha": "c976903459e37407cfa6964530ea3469957b3549",
+      "license": "MIT OR Apache-2.0",
+      "markdownFiles": 375,
+      "markdownBytes": 1349843
+    },
+    {
+      "name": "typescript-handbook",
+      "repo": "https://github.com/microsoft/TypeScript-Website.git",
+      "rev": "v2",
+      "sha": "4d5141c3fdf9c241ee2f1a8cf9042c7334778924",
+      "license": "MIT",
+      "markdownFiles": 133,
+      "markdownBytes": 1929503
+    }
+  ]
+}

@@ -95,6 +95,7 @@ jobs:
           CARGO_TARGET_DIR=/tmp/ox-content-core-perf-${{ matrix.kind }}/head cargo bench -p "$PERF_PACKAGE" --bench "$PERF_BENCH" --no-run --message-format=json > .perf/head-build.jsonl
 
       - name: Compare outputs and alternate measurements
+        shell: bash
         env:
           ROUNDS: ${{ inputs.rounds || '7' }}
           OX_CONTENT_PERF_FIXTURES: ${{ github.workspace }}
@@ -134,5 +135,48 @@ jobs:
         with:
           name: core-perf-${{ matrix.kind }}-${{ github.sha }}
           path: .perf/results
+          if-no-files-found: error
+          retention-days: 14
+
+  browser:
+    name: Paired browser search measurements
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'browser-search-perf')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Checkout base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base || github.event.pull_request.base.sha }}
+          path: .perf/base
+          persist-credentials: false
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          run-install: false
+      - name: Fetch shared fixtures and verify matching outputs
+        shell: bash
+        env:
+          OX_CONTENT_PERF_ROUNDS: ${{ inputs.rounds || '7' }}
+          OX_CONTENT_PERF_MILLIS: "150"
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          vp env exec --node 26 node --test tools/benchmarks/search-runtime/fuzzy.test.mjs
+          vp env exec --node 26 node tools/scripts/fetch-bench-corpus.mjs
+          python3 -c 'import json; data=json.load(open("tools/benchmarks/corpus/manifest.json")); assert len(data["entries"]) == 4'
+          vp env exec --node 26 node tools/benchmarks/search-runtime/compare.mjs .perf/base . .perf/browser-search-results | tee .perf/browser-search-summary.md >> "$GITHUB_STEP_SUMMARY"
+          cp tools/benchmarks/corpus/manifest.json .perf/browser-search-results/corpus-manifest.json
+      - name: Upload measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-search-perf-${{ github.sha }}
+          path: |
+            .perf/browser-search-results
+            .perf/browser-search-summary.md
           if-no-files-found: error
           retention-days: 14

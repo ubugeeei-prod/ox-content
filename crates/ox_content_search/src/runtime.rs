@@ -2,6 +2,7 @@
 
 use serde::Serialize;
 
+const FUZZY_RUNTIME_MODULE: &str = include_str!("fuzzy-runtime.js");
 const SEARCH_RUNTIME_MODULE: &str = include_str!("search-runtime.js");
 
 /// Resolved options embedded in the client-side search runtime.
@@ -44,6 +45,7 @@ pub fn generate_search_module(options_json: &str, index_path: &str) -> String {
         serde_json::to_string(index_path).unwrap_or_else(|_| "\"/search-index.json\"".to_string());
 
     SEARCH_RUNTIME_MODULE
+        .replace("// __OX_CONTENT_FUZZY_RUNTIME__", FUZZY_RUNTIME_MODULE.trim_end())
         .replace("__OX_CONTENT_SEARCH_OPTIONS__", options_json)
         .replace("__OX_CONTENT_SEARCH_INDEX_PATH__", &index_path_json)
 }
