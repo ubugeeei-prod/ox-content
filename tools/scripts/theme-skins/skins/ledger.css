@@ -61,7 +61,8 @@
   --octc-skin-sidebar-bg: transparent;
   background: transparent;
   border-right: 2px solid var(--octc-lg-margin-rule);
-  padding-top: 0;
+  /* Rails start at the top of the viewport (details.css): clear the header. */
+  padding-top: var(--octc-header-height);
 }
 .nav-title,
 .toc-title {
