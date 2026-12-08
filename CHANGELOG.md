@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.14.1] - 2026-12-08
+
+### Performance
+
+- Native search selects the requested top candidates before sorting, preserving scores, ties and complete result values while avoiding work on discarded candidates (#1664).
+
+### Bug Fixes
+
+- Refresh the three yanked serde 1.0.229 lockfile entries to non-yanked 1.0.230 so the existing dependency policy and reproducible builds pass (#1670).
+
+### Documentation
+
+- Record the performance research, accepted optimizations, expanded query controls and rejected specialization measurements (#1669).
+
 ## [3.14.0] - 2026-12-08
 
 ### Features
@@ -13,6 +27,9 @@
 
 ### Performance
 
+- Add byte-range ASCII tokenization while preserving the Unicode path (#1665).
+- Delay owned ranking explanations until the returned winners are known (#1666).
+- Stream ASCII scope matching without constructing normalized temporary strings (#1668).
 - bound browser fuzzy matching and reuse scratch rows (#1663) _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; ci, tooling)_
 
 ## [3.13.2] - 2026-12-08
