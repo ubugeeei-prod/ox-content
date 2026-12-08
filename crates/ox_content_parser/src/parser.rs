@@ -12,6 +12,7 @@ mod block;
 mod block_quote;
 mod cursor;
 mod definition_list;
+mod fast_trim;
 mod fenced_code;
 mod footnote;
 mod html;

@@ -1,5 +1,6 @@
 //! MDX JSX parse: PascalCase / member names, fragments, spreads, expressions.
 
+use crate::parser::fast_trim::FastTrim;
 use ox_content_allocator::Vec;
 use ox_content_ast::{MdxJsxFlowElement, MdxJsxTextElement, Node, Span};
 
@@ -111,7 +112,7 @@ impl<'a> Parser<'a> {
         inner_start: usize,
         inner_end: usize,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
-        if inner_start >= inner_end || self.source[inner_start..inner_end].trim().is_empty() {
+        if inner_start >= inner_end || self.source[inner_start..inner_end].trim_ws().is_empty() {
             return Ok(self.allocator.new_vec());
         }
         let inner = &self.source[inner_start..inner_end];

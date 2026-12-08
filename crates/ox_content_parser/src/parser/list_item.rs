@@ -1,5 +1,6 @@
 use super::Parser;
 use super::whitespace::is_blank;
+use crate::parser::fast_trim::FastTrim;
 #[allow(unused_imports)]
 use crate::profile_span_detail;
 
@@ -116,7 +117,7 @@ impl<'a> Parser<'a> {
         line_start: usize,
         line: &'a str,
     ) -> Option<ParsedListItem<'a>> {
-        let trimmed = line.trim_start();
+        let trimmed = line.trim_ws_start();
         self.parse_list_item_line_from_trimmed(line_start, line, trimmed)
     }
 

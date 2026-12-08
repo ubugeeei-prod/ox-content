@@ -6,6 +6,7 @@
 //! text parses to. See `inline/brackets.rs` for how that is settled
 //! without parsing the text more than once.
 
+use crate::parser::fast_trim::FastTrim;
 use memchr::memchr;
 use ox_content_ast::{Link, Node, Span};
 
@@ -148,7 +149,7 @@ impl<'a> Parser<'a> {
             if label_end < content.len() {
                 well_formed_reference = true;
                 let raw_label = &content[label_start..label_end];
-                let key = if raw_label.trim().is_empty() { text } else { raw_label };
+                let key = if raw_label.trim_ws().is_empty() { text } else { raw_label };
                 if let Some(reference) = self.lookup_reference(key) {
                     return Some(LinkTail {
                         url: reference.url,
