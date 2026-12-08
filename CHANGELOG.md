@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.12.2] - 2026-12-08
+
+### Bug Fixes
+
+- point SSG search results at generated page files (#1650) _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; docs)_
+- keep manuscript, swiss, ledger and kiosk rails below the header (#1639) _(affects: npm: @ox-content/theme-kiosk, @ox-content/theme-ledger, @ox-content/theme-manuscript, @ox-content/theme-swiss; tooling)_
+- show one entry hero image per color scheme (#1638) _(affects: crates: ox_content_ssg; docs)_
+
+### Performance
+
+- find list item line ends with the vector memchr (#1649) _(affects: crates: ox_content_parser)_
+- keep render_node a frameless jump table (#1644) _(affects: crates: ox_content_renderer)_
+- normalize short ASCII reference labels on the stack (#1645) _(affects: crates: ox_content_parser)_
+- search two-byte pre-pass needles with paired vector compares (#1643) _(affects: crates: ox_content_parser)_
+- force the short-string word load inline (#1641) _(affects: crates: ox_content_renderer)_
+- test the GFM autolink pre-flight with paired vector compares (#1635) _(affects: crates: ox_content_parser)_
+- slugify ASCII heading text with a table and unconditional stores (#1642) _(affects: crates: ox_content_renderer)_
+- find definition candidates from their closers (#1637) _(affects: crates: ox_content_parser)_
+- escape short strings and vector tails with store-then-advance steps (#1636) _(affects: crates: ox_content_renderer)_
+
 ## [3.12.1] - 2026-12-07
 
 ### Bug Fixes
