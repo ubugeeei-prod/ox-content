@@ -32,6 +32,10 @@ name = "fuzzy_search"
 harness = false
 
 [[bench]]
+name = "search_scopes"
+harness = false
+
+[[bench]]
 name = "search_materialization"
 harness = false
 

@@ -1,6 +1,8 @@
 //! Scoped search query helpers.
 
 use compact_str::CompactString;
+
+mod ascii;
 use serde::{Deserialize, Serialize};
 
 /// Parsed free-text query and requested search scopes.
@@ -252,6 +254,10 @@ pub fn matches_search_scopes(id: &str, url: &str, scopes: &[String]) -> bool {
         return true;
     }
 
+    let source = if id.is_empty() { url } else { id };
+    if source.is_ascii() && scopes.iter().all(|scope| scope.is_ascii()) {
+        return ascii::matches(source, scopes);
+    }
     let doc_scopes = get_search_document_scopes(id, url);
     scopes.iter().map(|scope| scope.to_lowercase()).any(|scope| doc_scopes.contains(&scope))
 }
@@ -317,3 +323,7 @@ mod tests {
         assert!(!matches_search_scopes("api/utils", "/api/utils", &["guides".to_string()]));
     }
 }
+
+#[cfg(test)]
+#[path = "scope/ascii_tests.rs"]
+mod ascii_tests;
