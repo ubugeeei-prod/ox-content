@@ -21,11 +21,16 @@
  * The rails start at the top of the viewport instead and carry the header's
  * height as their own padding, so the page surface runs unbroken behind the
  * wordmark. Body copy keeps its offset — it is the one thing that would
- * actually collide. */
-.sidebar,
-.toc {
-  top: 0;
-  padding-top: calc(var(--octc-header-height) + 1rem);
+ * actually collide.
+ *
+ * Rails only: on a phone the sidebar is the menu sheet the footer opens, and
+ * started at the top it slid over the wordmark instead of opening below it. */
+@media (min-width: 769px) {
+  .sidebar,
+  .toc {
+    top: 0;
+    padding-top: calc(var(--octc-header-height) + 1rem);
+  }
 }
 
 /* The wordmark carries the identity, so the surrounding controls step back

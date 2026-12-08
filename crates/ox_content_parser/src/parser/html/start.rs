@@ -1,4 +1,5 @@
 use super::super::Parser;
+use crate::parser::fast_trim::FastTrim;
 
 /// Classification of an HTML block opener on the current line.
 ///
@@ -84,7 +85,7 @@ impl<'a> Parser<'a> {
         let Some((_, end)) = Self::parse_inline_html_line(trimmed) else {
             return false;
         };
-        trimmed[end..].trim().is_empty()
+        trimmed[end..].trim_ws().is_empty()
     }
 
     /// Returns the raw tag name from a line already known to begin with `<`.

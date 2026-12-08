@@ -12,6 +12,7 @@
 //! and shares it with sub-parsers, mirroring how link reference
 //! definitions work.
 
+use crate::parser::fast_trim::FastTrim;
 use compact_str::CompactString;
 use ox_content_ast::{FootnoteDefinition, Node, Span};
 use rustc_hash::FxHashSet;
@@ -76,9 +77,9 @@ fn definition_body_len(source: &str, content_start: usize) -> usize {
         let current_line_end = line_end(bytes, cursor);
         let next_line = next_line_start(bytes, cursor);
         let line = &source[cursor..current_line_end];
-        let trimmed = line.trim_start_matches([' ', '\t']);
+        let trimmed = line.trim_blank_start();
 
-        if trimmed.trim_end().is_empty() {
+        if trimmed.trim_ws_end().is_empty() {
             cursor = next_line;
             continue;
         }
@@ -152,7 +153,7 @@ fn dedent_body<'a>(
 }
 
 fn first_line_indent_len(line: &str) -> usize {
-    line.len() - line.trim_start_matches([' ', '\t']).len()
+    line.len() - line.trim_blank_start().len()
 }
 
 fn dedent_len(line: &str) -> usize {

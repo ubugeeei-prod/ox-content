@@ -106,3 +106,49 @@
 .content pre {
   box-shadow: none !important;
 }
+
+/* --- Phone drawer ---------------------------------------------------------- */
+
+/* Below the tablet breakpoint the sidebar stops being a rail and becomes the
+ * menu sheet the mobile footer opens over the page. Skins style the rail —
+ * many make it transparent so the page runs behind it, or pad its top to clear
+ * a desktop header — and those rules carried straight into the sheet, where a
+ * transparent fill leaves the menu printed over the article text it covers.
+ *
+ * The sheet keeps the skin's own fill, laid over an opaque ground so it can
+ * never show the page through, and the base theme's inner padding. A skin that
+ * wants a different sheet sets `--octc-skin-drawer-bg`. */
+@media (max-width: 768px) {
+  :root:root .sidebar {
+    background:
+      linear-gradient(
+        var(--octc-skin-drawer-bg, var(--octc-skin-sidebar-bg, transparent)),
+        var(--octc-skin-drawer-bg, var(--octc-skin-sidebar-bg, transparent))
+      ),
+      var(--octc-color-bg-alt);
+    padding: 1rem 1rem 1.25rem;
+  }
+}
+
+/* --- Phone hero actions ---------------------------------------------------- */
+
+/* The base theme lays the secondary actions out as two equal columns on a
+ * phone. Skins give `.hero-action` their own tracking, capitals and padding,
+ * which is wider type than those columns were sized for, so a label such as
+ * "View on GitHub" broke onto two lines inside its button. Let each action
+ * take the width its label needs and move to a row of its own when two no
+ * longer fit side by side. */
+@media (max-width: 768px) {
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .hero-action {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .hero-action-brand {
+    flex-basis: 100%;
+  }
+}

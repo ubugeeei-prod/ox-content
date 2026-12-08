@@ -1,3 +1,4 @@
+use crate::parser::fast_trim::FastTrim;
 use memchr::memchr;
 use ox_content_allocator::Vec;
 use ox_content_ast::{AlignKind, Node, Span, Table, TableCell, TableRow};
@@ -32,13 +33,13 @@ impl<'a> Parser<'a> {
         }
         let nl1 = line_end(bytes, p1);
 
-        let first_line = self.source[p0..nl0].trim();
+        let first_line = self.source[p0..nl0].trim_ws();
         if memchr(b'|', first_line.as_bytes()).is_none() {
             return false;
         }
 
         // Second line must be the delimiter row (contains | and -)
-        let second_line = self.source[p1..nl1].trim();
+        let second_line = self.source[p1..nl1].trim_ws();
         if memchr(b'|', second_line.as_bytes()).is_none()
             || memchr(b'-', second_line.as_bytes()).is_none()
         {
@@ -163,8 +164,8 @@ impl<'a> Parser<'a> {
     fn table_row_cells_with_offsets(
         line: &'a str,
     ) -> impl Iterator<Item = (&'a str, usize, usize)> {
-        let trimmed = line.trim();
-        let trimmed_start = line.len() - line.trim_start().len();
+        let trimmed = line.trim_ws();
+        let trimmed_start = line.len() - line.trim_ws_start().len();
         let mut content_start = trimmed_start;
         let mut content_end = trimmed_start + trimmed.len();
         if line[content_start..content_end].starts_with('|') {
@@ -209,14 +210,14 @@ impl<'a> Parser<'a> {
 }
 
 fn trim_cell(cell: &str, offset: usize) -> (&str, usize, usize) {
-    let trimmed = cell.trim();
-    let start = offset + cell.len() - cell.trim_start().len();
+    let trimmed = cell.trim_ws();
+    let start = offset + cell.len() - cell.trim_ws_start().len();
     let end = start + trimmed.len();
     (trimmed, start, end)
 }
 
 fn delimiter_alignment(cell: &str) -> Option<AlignKind> {
-    let trimmed = cell.trim();
+    let trimmed = cell.trim_ws();
     let left = trimmed.starts_with(':');
     let right = trimmed.ends_with(':');
     let hyphens = trimmed.strip_prefix(':').unwrap_or(trimmed);

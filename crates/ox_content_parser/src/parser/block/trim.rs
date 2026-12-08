@@ -1,5 +1,7 @@
 /// Most block content is ASCII at its edges. Trim those bytes directly and
 /// use Unicode trimming only when a non-ASCII edge might also be whitespace.
+use crate::parser::fast_trim::FastTrim;
+
 pub(super) fn trim_block_content(content: &str) -> &str {
     let bytes = content.as_bytes();
     let mut start = 0;
@@ -14,7 +16,7 @@ pub(super) fn trim_block_content(content: &str) -> &str {
     if content.as_bytes().first().is_some_and(|byte| !byte.is_ascii())
         || content.as_bytes().last().is_some_and(|byte| !byte.is_ascii())
     {
-        content.trim()
+        content.trim_ws()
     } else {
         content
     }

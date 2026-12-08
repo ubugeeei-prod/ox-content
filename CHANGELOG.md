@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.13.1] - 2026-12-08
+
+### Bug Fixes
+
+- polish every skin preset on phones (#1657) _(affects: crates: ox_content_ssg; npm: @ox-content/theme-analog-film, @ox-content/theme-atlas, @ox-content/theme-aurora, @ox-content/theme-bauhaus, @ox-content/theme-blueprint, @ox-content/theme-blur-glass, @ox-content/theme-brutalist, @ox-content/theme-clay (+20 more); tooling)_
+
+## [3.13.0] - 2026-12-08
+
+### Features
+
+- let manuscript's small caps be turned off with a token (#1640) _(affects: npm: @ox-content/theme-manuscript; docs, tooling)_
+
+### Performance
+
+- answer the autolink gate inside the text escaper (#1646) _(affects: crates: ox_content_renderer)_
+
 ## [3.12.2] - 2026-12-08
 
 ### Bug Fixes

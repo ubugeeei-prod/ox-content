@@ -1,12 +1,14 @@
 /// Check the usual ASCII blank line without Unicode decoding. A non-ASCII
 /// byte falls back to the previous Unicode-aware behavior.
+use crate::parser::fast_trim::FastTrim;
+
 #[inline]
 pub(super) fn is_blank(value: &str) -> bool {
     for &byte in value.as_bytes() {
         if matches!(byte, b' ' | b'\t'..=b'\r') {
             continue;
         }
-        return !byte.is_ascii() && value.trim().is_empty();
+        return !byte.is_ascii() && value.trim_ws().is_empty();
     }
     true
 }

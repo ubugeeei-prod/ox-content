@@ -50,6 +50,21 @@
   padding-block: calc(var(--octc-header-height) + clamp(3rem, 11vh, 7rem)) clamp(3.5rem, 11vh, 7rem);
 }
 
+/* On a phone the full screen is shorter than `100vh` says: the browser bars
+ * eat into the large viewport, and the mobile footer is pinned over the bottom
+ * of what remains. Sized against `100vh`, the hero centred its type in a box
+ * taller than the screen, so the wordmark sat low with its buttons pressed
+ * against the footer and a tall empty band above. Size it to the visible
+ * screen above the footer instead, and trim the top padding that only exists
+ * to clear the header on large screens. */
+@media (max-width: 768px) {
+  .hero {
+    min-height: calc(100vh - var(--octc-mobile-footer-height));
+    min-height: calc(100svh - var(--octc-mobile-footer-height) - env(safe-area-inset-bottom, 0px));
+    padding-block: calc(var(--octc-header-height) + 1.5rem) 2.5rem;
+  }
+}
+
 /* A skin's decorative background-image is painted on `.hero` itself, so the
  * softening layer has to be a separate box. `z-index: 0` keeps it above the
  * background and below `.hero-content`, which the base theme already raises. */

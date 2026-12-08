@@ -84,17 +84,35 @@ impl BareUrls {
 /// `://` that is not a Markdown link destination.
 #[inline]
 fn has_email_or_www(bytes: &[u8], bare_scheme: &mut bool) -> bool {
-    #[cfg(target_arch = "aarch64")]
-    if bytes.len() > vector::Neon::STEP {
+    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+    if bytes.len() > 16 {
+        // Most blocks hold no candidate at all; answer them without the
+        // exact scan's per-lane bookkeeping.
         // SAFETY: the length is checked above.
         #[allow(unsafe_code)]
-        return unsafe { scan_vector::<vector::Neon>(bytes, bare_scheme) };
+        if !unsafe { any_pair::any_pair(bytes) } {
+            return false;
+        }
+        return exact_vector(bytes, bare_scheme);
     }
-    #[cfg(target_arch = "x86_64")]
-    if bytes.len() > vector::Sse2::STEP {
-        return vector::scan(bytes, bare_scheme);
+    if (9..=16).contains(&bytes.len()) && !any_pair::any_pair_word(bytes) {
+        return false;
     }
     check_starts(bytes, 0, bytes.len(), bare_scheme)
+}
+
+/// The exact scan for content the fast path found a candidate in. Kept out
+/// of line so the no-candidate path stays a small leaf function.
+#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+#[cold]
+#[inline(never)]
+fn exact_vector(bytes: &[u8], bare_scheme: &mut bool) -> bool {
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: callers pass more than 16 bytes.
+    #[allow(unsafe_code)]
+    return unsafe { scan_vector::<vector::Neon>(bytes, bare_scheme) };
+    #[cfg(target_arch = "x86_64")]
+    return vector::scan(bytes, bare_scheme);
 }
 
 /// The exact test for every needle starting in `from..to`.
@@ -230,11 +248,7 @@ mod vector {
             // SAFETY: guaranteed by the caller; NEON is part of the aarch64
             // baseline.
             unsafe {
-                let a = vld1q_u8(p);
-                let b = vld1q_u8(p.add(1));
-                let ww = vandq_u8(vceqq_u8(a, vdupq_n_u8(b'w')), vceqq_u8(b, vdupq_n_u8(b'w')));
-                let colon = vandq_u8(vceqq_u8(a, vdupq_n_u8(b':')), vceqq_u8(b, vdupq_n_u8(b'/')));
-                let hit = vorrq_u8(vceqq_u8(a, vdupq_n_u8(b'@')), vorrq_u8(ww, colon));
+                let hit = super::any_pair::pair_lanes(p);
                 vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(hit), 4)), 0)
             }
         }
@@ -281,12 +295,7 @@ mod vector {
         unsafe fn pairs(p: *const u8) -> u64 {
             // SAFETY: guaranteed by the caller.
             unsafe {
-                let eq = |v: __m128i, b: u8| _mm_cmpeq_epi8(v, _mm_set1_epi8(b.cast_signed()));
-                let a = _mm_loadu_si128(p.cast());
-                let b = _mm_loadu_si128(p.add(1).cast());
-                let ww = _mm_and_si128(eq(a, b'w'), eq(b, b'w'));
-                let colon = _mm_and_si128(eq(a, b':'), eq(b, b'/'));
-                let hit = _mm_or_si128(eq(a, b'@'), _mm_or_si128(ww, colon));
+                let hit = super::any_pair::pair_lanes(p);
                 u64::from(_mm_movemask_epi8(hit).cast_unsigned())
             }
         }
@@ -316,6 +325,8 @@ mod vector {
         u64::from(_mm256_movemask_epi8(hit).cast_unsigned())
     }
 }
+
+mod any_pair;
 
 #[cfg(test)]
 mod tests;

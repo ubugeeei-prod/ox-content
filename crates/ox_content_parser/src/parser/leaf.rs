@@ -1,3 +1,4 @@
+use crate::parser::fast_trim::FastTrim;
 use ox_content_allocator::Vec as ArenaVec;
 use ox_content_ast::{Node, Span};
 
@@ -22,7 +23,7 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn try_parse_thematic_break_line(line: &str) -> bool {
-        let bytes = line.trim().as_bytes();
+        let bytes = line.trim_ws().as_bytes();
         if bytes.len() < 3 {
             return false;
         }
@@ -110,14 +111,14 @@ impl<'a> Parser<'a> {
         // A closing hash sequence only counts when preceded by a space or
         // tab (or when the heading is nothing but hashes); an escaped
         // leading hash keeps the whole run literal.
-        let line = self.source[content_start..content_end].trim_end_matches([' ', '\t']);
+        let line = self.source[content_start..content_end].trim_blank_end();
         let without_hashes = line.trim_end_matches('#');
         let content = if without_hashes.len() == line.len() {
             line
         } else if without_hashes.is_empty() {
             ""
         } else if without_hashes.ends_with([' ', '\t']) {
-            without_hashes.trim_end_matches([' ', '\t'])
+            without_hashes.trim_blank_end()
         } else {
             line
         };
