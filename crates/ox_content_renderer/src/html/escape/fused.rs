@@ -63,24 +63,27 @@ static SHIFT_DOWN: [u8; 32] = {
 };
 
 /// Escapes all of `s`, which is at least sixteen bytes long, into `out`.
-/// Returns `false`, writing nothing, when the target has no vector unit to
+/// Returns `None`, writing nothing, when the target has no vector unit to
 /// do it with.
+///
+/// With `SCHEME`, `tables` and `padded` must also flag `:` and map it to
+/// itself; the escape then stops at the first `://`, leaves `out` as it
+/// found it, and returns `Some(false)`. Otherwise it returns `Some(true)`.
 #[inline]
-pub(super) fn escape_vector(
+pub(super) fn escape_vector<const SCHEME: bool>(
     out: &mut String,
     s: &str,
     padded: &[Padded; 256],
     tables: &NibbleTables,
-) -> bool {
+) -> Option<bool> {
     debug_assert!(s.len() >= 16);
     #[cfg(target_arch = "aarch64")]
     {
         // SAFETY: NEON is part of the aarch64 baseline.
         #[allow(unsafe_code)]
         unsafe {
-            escape_vector_unchecked(out, s, padded, tables);
+            Some(escape_vector_unchecked::<SCHEME>(out, s, padded, tables))
         }
-        true
     }
     #[cfg(target_arch = "x86_64")]
     {
@@ -88,17 +91,16 @@ pub(super) fn escape_vector(
             // SAFETY: guarded by the detection above.
             #[allow(unsafe_code)]
             unsafe {
-                escape_vector_unchecked(out, s, padded, tables);
+                Some(escape_vector_unchecked::<SCHEME>(out, s, padded, tables))
             }
-            true
         } else {
-            false
+            None
         }
     }
     #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
     {
         let _ = (out, s, padded, &tables.low, &tables.high, &SHIFT_DOWN);
-        false
+        None
     }
 }
 
@@ -109,12 +111,12 @@ pub(super) fn escape_vector(
 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
 #[cfg_attr(target_arch = "x86_64", target_feature(enable = "ssse3"))]
 #[allow(unsafe_code)]
-unsafe fn escape_vector_unchecked(
+unsafe fn escape_vector_unchecked<const SCHEME: bool>(
     out: &mut String,
     s: &str,
     padded: &[Padded; 256],
     tables: &NibbleTables,
-) {
+) -> bool {
     let bytes = s.as_bytes();
     let len = bytes.len();
     let src = bytes.as_ptr();
@@ -129,7 +131,8 @@ unsafe fn escape_vector_unchecked(
     unsafe {
         let vec = out.as_mut_vec();
         vec.reserve(len + 16);
-        let mut at = vec.len();
+        let start = vec.len();
+        let mut at = start;
         let mut dst = vec.as_mut_ptr();
         let mut capacity = vec.capacity();
         let classifier = Classifier::new(tables);
@@ -149,6 +152,10 @@ unsafe fn escape_vector_unchecked(
                 continue;
             }
             let lane = Classifier::first_lane(mask);
+            if SCHEME && starts_scheme(bytes, i + lane) {
+                vec.set_len(start);
+                return false;
+            }
             at += lane;
             let replacement = &padded[*src.add(i + lane) as usize];
             std::ptr::copy_nonoverlapping(replacement.bytes.as_ptr(), dst.add(at), 8);
@@ -163,6 +170,13 @@ unsafe fn escape_vector_unchecked(
         }
         vec.set_len(at);
     }
+    true
+}
+
+/// Whether the flagged byte at `at` begins `://`.
+#[inline]
+pub(super) fn starts_scheme(bytes: &[u8], at: usize) -> bool {
+    bytes[at] == b':' && bytes.get(at + 1..at + 3) == Some(b"//")
 }
 
 #[cfg(target_arch = "aarch64")]
