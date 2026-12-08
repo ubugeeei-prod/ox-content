@@ -9,6 +9,7 @@
 //! happens later during regular block parsing via
 //! [`Parser::try_parse_definition_node`].
 
+use crate::parser::fast_trim::FastTrim;
 use compact_str::CompactString;
 use ox_content_ast::{Definition, Node, Span};
 use rustc_hash::FxHashMap;
@@ -146,7 +147,7 @@ impl<'a> Parser<'a> {
             }
         }
         let label = &text[label_start..j];
-        if label.trim().is_empty() {
+        if label.trim_ws().is_empty() {
             return None;
         }
         // With footnotes enabled, `[^label]:` belongs to the footnote

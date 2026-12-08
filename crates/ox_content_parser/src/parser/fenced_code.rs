@@ -1,3 +1,4 @@
+use crate::parser::fast_trim::FastTrim;
 use ox_content_ast::{Node, Span};
 
 use super::Parser;
@@ -102,7 +103,7 @@ impl<'a> Parser<'a> {
         self.skip_whitespace();
         let info_start = self.position;
         let info_end = line_end(bytes, info_start);
-        let info = self.source[info_start..info_end].trim();
+        let info = self.source[info_start..info_end].trim_ws();
         let (lang, meta) = if info.is_empty() {
             (None, None)
         } else if let Some(space_idx) = info.find(' ') {

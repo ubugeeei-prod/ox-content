@@ -7,6 +7,7 @@
 //! Limits: regex literals, ASI edge cases, and `${}` inside templates are not
 //! fully handled. Import resolution and hydration are left to framework plugins.
 
+use crate::parser::fast_trim::FastTrim;
 use ox_content_ast::{MdxjsEsm, Node, Span};
 
 use super::Parser;
@@ -189,7 +190,7 @@ impl<'a> Parser<'a> {
         let end = scan_esm_statement(self.source, trimmed_start);
         self.position = end;
         Some(Node::MdxjsEsm(MdxjsEsm {
-            value: self.source[trimmed_start..end].trim_end(),
+            value: self.source[trimmed_start..end].trim_ws_end(),
             span: Span::new(start as u32, end as u32),
         }))
     }

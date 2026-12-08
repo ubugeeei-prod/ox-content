@@ -19,6 +19,7 @@
 //! are not already the text the definition parser needs. No quote marker to
 //! strip and a bare `\n` after every line is the common case, and it borrows.
 
+use crate::parser::fast_trim::FastTrim;
 use memchr::{memchr, memchr_iter, memrchr};
 
 use crate::parser::Parser;
@@ -109,7 +110,7 @@ impl<'a> ChunkWindow<'a> {
             let line_end = scan_line_end(bytes, end);
             let line = &source[end..line_end];
             let stripped = strip_quote_markers(line);
-            if stripped.trim().is_empty() {
+            if stripped.trim_ws().is_empty() {
                 break;
             }
             // The source can stand in for the joined text only while each

@@ -5,6 +5,7 @@
 //! fence and paragraph-closing markers the collection pre-pass needs.
 
 use super::super::line_scan::{is_line_ending_byte, line_end, line_terminator_end};
+use crate::parser::fast_trim::FastTrim;
 
 pub(super) fn skip_ws_one_newline(bytes: &[u8], mut i: usize) -> Option<usize> {
     let mut newlines = 0;
@@ -75,7 +76,7 @@ pub(in crate::parser) fn closes_paragraph_context(trimmed: &str) -> bool {
     if trimmed.starts_with('#') {
         return true;
     }
-    let bytes = trimmed.trim_end().as_bytes();
+    let bytes = trimmed.trim_ws_end().as_bytes();
     !bytes.is_empty()
         && (bytes.iter().all(|&byte| byte == b'-')
             || bytes.iter().all(|&byte| byte == b'=')
@@ -102,7 +103,7 @@ pub(in crate::parser) fn fence_open(trimmed: &str) -> Option<(u8, usize)> {
 pub(in crate::parser) fn is_fence_close(trimmed: &str, fence_byte: u8, fence_len: usize) -> bool {
     let bytes = trimmed.as_bytes();
     let len = bytes.iter().take_while(|&&byte| byte == fence_byte).count();
-    len >= fence_len && trimmed[len..].trim().is_empty()
+    len >= fence_len && trimmed[len..].trim_ws().is_empty()
 }
 
 /// Whether `raw` can name a definition at all.
