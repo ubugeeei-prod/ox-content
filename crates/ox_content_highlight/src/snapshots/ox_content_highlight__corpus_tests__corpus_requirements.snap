@@ -1,0 +1,11 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«function|-r »«link|base.txt»
+«function|--index-url »«link|https://pypi.org/simple»
+requests«keyword|>=»«constant|2.31»«punctuation|,»«keyword|<»«constant|3.0»
+django«punctuation|[»«parameter|argon2»«punctuation|]»«keyword|==»«constant|5.0.1 »«punctuation|; »«constant|python_version »«keyword|>= »«string|"3.10"»
+«link|git+https://github.com/example/pkg.git@v1.0#egg=pkg»
+«link|./local/package»

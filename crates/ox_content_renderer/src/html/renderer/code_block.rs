@@ -158,6 +158,21 @@ impl HtmlRenderer {
         let has_focus = state.has_focus();
 
         for (index, line) in state.lines.iter().enumerate() {
+            // Source that ends in a newline splits into one last, empty
+            // element. It is not a line of the code: numbering it drew a
+            // phantom line past the end, and anchoring it made a link target
+            // out of nothing. The span itself stays, bare, because the
+            // highlighter emits the same trailing element and the two are
+            // merged by position.
+            if index > 0
+                && index + 1 == state.lines.len()
+                && line.value.is_empty()
+                && line.annotations.is_empty()
+            {
+                self.write("<span class=\"line ox-code-line\"></span>");
+                break;
+            }
+
             let line_number = index + 1;
             let mut class_names: SmallVec<[&str; 8]> = SmallVec::new();
             class_names.push("line");

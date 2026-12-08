@@ -1,0 +1,33 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«string|'dart:async'»«punctuation|;»
+«keyword|import »«string|'package:flutter/material.dart' »«keyword|show» Widget«punctuation|;»
+
+«comment|/// Docs.»
+«constant|@immutable»
+«keyword|abstract class »«constant|Shape»«punctuation|<»«parameter|T »«keyword|extends »«constant|num»«punctuation|> »«keyword|implements »«constant|Comparable»«punctuation|<»«constant|Shape»«punctuation|<»«constant|T»«punctuation|>> {»
+«keyword|  static const »«constant|int» max «keyword|= »«constant|10»«punctuation|;»
+«keyword|  final »«constant|String» name«punctuation|;»
+«constant|  T»«keyword|?» size«punctuation|;»
+«function|  Shape»«punctuation|(»«keyword|this»«punctuation|.»«parameter|name»«punctuation|, {»«keyword|this»«punctuation|.»«parameter|size»«punctuation|});»
+«keyword|  factory »«function|Shape»«punctuation|.»«function|unit»«punctuation|() »«keyword|=>» Circle«punctuation|<»«constant|T»«punctuation|>(»«constant|1 »«keyword|as »«constant|T»«punctuation|);»
+«constant|  double »«keyword|get »«function|area»«punctuation|;»
+«punctuation|}»
+
+«keyword|enum »«constant|Color »«punctuation|{ »«constant|red»«punctuation|, »«constant|green »«punctuation|}»
+«keyword|mixin »«constant|Logger »«punctuation|{ »«constant|void »«function|log»«punctuation|(»«constant|String »«parameter|m»«punctuation|) »«keyword|=> »«function|print»«punctuation|(»«string|'[»«punctuation|$»«string|runtimeType] »«punctuation|$»«string|m»«constant|\n»«string|'»«punctuation|); }»
+«keyword|extension on »«constant|int »«punctuation|{ »«constant|int »«keyword|get »«function|doubled »«keyword|=> this * »«constant|2»«punctuation|; }»
+
+«constant|Future»«punctuation|<»«constant|int»«punctuation|> »«function|run»«punctuation|(»«constant|List»«punctuation|<»«constant|String»«punctuation|> »«parameter|args»«punctuation|, {»«constant|bool »«parameter|verbose »«keyword|= »«constant|false»«punctuation|}) »«keyword|async »«punctuation|{»
+«keyword|  var» total «keyword|= »«constant|0»«punctuation|;»
+«keyword|  for »«punctuation|(»«keyword|final» arg «keyword|in» args«punctuation|) {»
+«keyword|    if »«punctuation|(»arg«punctuation|.»«constant|isEmpty»«punctuation|) »«keyword|continue»«punctuation|;»
+    total «keyword|+= switch »«punctuation|(»arg«punctuation|.»«constant|length»«punctuation|) { »«constant|0 »«keyword|=> »«constant|0»«punctuation|, »«keyword|> »«constant|5 »«keyword|=> »«constant|5»«punctuation|,» _ «keyword|=> »«constant|1 »«punctuation|};»
+«punctuation|  }»
+«keyword|  try »«punctuation|{ »«keyword|await» Future«punctuation|.»«function|delayed»«punctuation|(»«keyword|const »«constant|Duration»«punctuation|(»«parameter|seconds»«punctuation|: »«constant|1»«punctuation|)); }»
+«keyword|  on »«constant|Exception »«keyword|catch »«punctuation|(»e«punctuation|) { »«keyword|rethrow»«punctuation|; } »«keyword|finally »«punctuation|{ »«function|print»«punctuation|(»«string|"total=»«punctuation|${»«string|total »«keyword|+ »«constant|1»«punctuation|} ${»«constant|1.5e3»«punctuation|} ${»«constant|0xFF»«punctuation|} $»«string|verbose"»«punctuation|); }»
+«keyword|  final» fn «keyword|= »«punctuation|(»«constant|int »«parameter|x»«punctuation|) »«keyword|=>» x «keyword|* »«constant|2»«punctuation|;»
+«keyword|  return» total «keyword|~/ »«function|fn»«punctuation|(»«constant|2»«punctuation|); »«comment|// comment»
+«punctuation|}»

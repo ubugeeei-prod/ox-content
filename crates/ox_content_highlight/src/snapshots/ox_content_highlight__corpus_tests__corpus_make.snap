@@ -1,0 +1,28 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«constant|CC »«keyword|:= »«string|gcc»
+«constant|CFLAGS »«keyword|?= »«string|-O2 -Wall»
+«constant|SRCS »«keyword|= »«punctuation|$(»«keyword|wildcard »«string|src/*.c»«punctuation|)»
+«constant|OBJS »«keyword|= »«punctuation|$(»«string|SRCS»«punctuation|:»«string|.c»«keyword|=»«string|.o»«punctuation|)»
+«constant|.PHONY»«punctuation|:» all clean
+
+«constant|all»«punctuation|:» app
+
+app«punctuation|: $(»«constant|OBJS»«punctuation|)»
+«punctuation|	$(»«constant|CC»«punctuation|) $(»«constant|CFLAGS»«punctuation|)» -o «constant|$@ $^»
+
+«string|%.o»«punctuation|: »«string|%.c»
+«keyword|	@»echo "CC «constant|$<»"
+«punctuation|	$(»«constant|CC»«punctuation|)» -c «constant|$<» -o «constant|$@»
+
+«keyword|ifeq »«punctuation|($(»«constant|DEBUG»«punctuation|),»1«punctuation|)»
+«constant|CFLAGS »«keyword|+= »«string|-g»
+«keyword|else»
+«constant|CFLAGS »«keyword|+= »«string|-DNDEBUG»
+«keyword|endif»
+«keyword|include» config.mk
+«constant|clean»«punctuation|:»
+	rm -f «punctuation|$(»«constant|OBJS»«punctuation|)» app

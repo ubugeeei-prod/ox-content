@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env perl»
+«keyword|use »«constant|strict»«punctuation|;»
+«keyword|use »«constant|warnings»«punctuation|;»
+«keyword|package »«constant|Demo»«punctuation|::»«constant|User»«punctuation|;»
+
+«keyword|my »«constant|%config »«keyword|= »«punctuation|(»«constant|name »«keyword|=> »«string|"demo"»«punctuation|, »«constant|retries »«keyword|=> »«constant|3»«punctuation|);»
+«keyword|my »«constant|@items »«keyword|= »«punctuation|(»«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|0x1f»«punctuation|);»
+«keyword|our »«constant|$VERSION »«keyword|= »«string|'1.0'»«punctuation|;»
+
+«comment|# comment»
+«keyword|sub »«function|greet »«punctuation|{»
+«keyword|    my »«punctuation|(»«constant|$self»«punctuation|, »«constant|$name»«punctuation|, »«constant|%opts»«punctuation|) »«keyword|= »«constant|@_»«punctuation|;»
+«keyword|    return »«string|"Hello, »«constant|$name»«string|!»«constant|\n»«string|" »«keyword|unless »«function|defined »«constant|$opts»«punctuation|{»loud«punctuation|};»
+«keyword|    foreach my »«constant|$item »«punctuation|(»«constant|@items»«punctuation|) {»
+«keyword|        next if »«constant|$item »«keyword|=~ /»«string|^\d+$»«keyword|/»«punctuation|;»
+«function|        print uc»«punctuation|(»«constant|$name»«punctuation|), »«string|" »«constant|$item\n»«string|"»«punctuation|;»
+«punctuation|    }»
+«keyword|    while »«punctuation|(»«keyword|my »«punctuation|(»«constant|$k»«punctuation|, »«constant|$v»«punctuation|) »«keyword|= »«function|each »«constant|%config»«punctuation|) { »«keyword|last if »«constant|$k »«keyword|eq »«string|'name'»«punctuation|; }»
+«keyword|    my »«constant|$ref »«keyword|= »«punctuation|{ »«function|list »«keyword|=> »«punctuation|[»«constant|1»«punctuation|, »«constant|2»«punctuation|], »«function|code »«keyword|=> sub »«punctuation|{ »«constant|$_»«punctuation|[»«constant|0»«punctuation|] »«keyword|* »«constant|2 »«punctuation|} };»
+«function|    die »«string|"boom" »«keyword|if !»«constant|@items »«keyword|or not »«constant|$ref»«keyword|->»«punctuation|{»«constant|list»«punctuation|}[»«constant|0»«punctuation|];»
+«keyword|    return »«function|scalar»«punctuation|(»«constant|@items»«punctuation|) »«keyword|// »«constant|0»«punctuation|;»
+«punctuation|}»
+«constant|1»«punctuation|;»
+«keyword|__END__»
+«comment|=pod»
+«comment|docs»
+«comment|=cut»

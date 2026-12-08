@@ -40,11 +40,13 @@ test.describe("Kanagawa Dragon highlighted fixture", () => {
     const colors = await collectColors(page);
 
     expect(colors.blockBackground).toBe("rgb(231, 219, 160)");
-    expect(colors.keyword).toBe("rgb(179, 91, 121)");
-    expect(colors.string).toBe("rgb(111, 137, 78)");
-    expect(colors.constant).toBe("rgb(119, 113, 63)");
-    expect(colors.function).toBe("rgb(77, 105, 155)");
-    expect(colors.parameter).toBe("rgb(200, 64, 83)");
+    // Lotus's accents, each moved in lightness along its own hue until it
+    // reads at WCAG AA on the Lotus code surface.
+    expect(colors.keyword).toBe("rgb(140, 56, 88)");
+    expect(colors.string).toBe("rgb(69, 92, 34)");
+    expect(colors.constant).toBe("rgb(92, 86, 36)");
+    expect(colors.function).toBe("rgb(58, 85, 133)");
+    expect(colors.parameter).toBe("rgb(165, 28, 56)");
   });
 
   test("renders canonical Dragon syntax tokens in dark mode", async ({ page }) => {
@@ -53,7 +55,8 @@ test.describe("Kanagawa Dragon highlighted fixture", () => {
     const colors = await collectColors(page);
 
     expect(colors.blockBackground).toBe("rgb(24, 22, 22)");
-    expect(colors.comment).toBe("rgb(115, 124, 115)");
+    // Dragon's own values, except the comment grey, which is lifted to AA.
+    expect(colors.comment).toBe("rgb(135, 144, 135)");
     expect(colors.punctuation).toBe("rgb(158, 155, 147)");
     expect(colors.keyword).toBe("rgb(137, 146, 167)");
     expect(colors.string).toBe("rgb(138, 154, 123)");

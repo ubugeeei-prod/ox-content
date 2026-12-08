@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+const { title = "Demo" } = Astro.props;
+const posts: string[] = await fetchPosts();
+---
+<!-- comment -->
+<Layout title={title}>
+  <h1 class="heading">{title}</h1>
+  <ul>
+    {posts.map((post) => <li>{post}</li>)}
+  </ul>
+  <Counter client:load count={1} />
+</Layout>
+
+<style>
+  .heading { color: red; }
+</style>
+<script>
+  console.log("hi");
+</script>

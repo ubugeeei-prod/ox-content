@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+    id "org.springframework.boot" version "3.2.0"
+}
+// comment
+def version = '1.0'
+ext.libs = [junit: "org.junit:junit:${version}", count: 3, ratio: 2.5, on: true, none: null]
+
+dependencies {
+    implementation "com.example:core:$version"
+    testImplementation libs.junit
+}
+
+class Greeter<T> extends Base implements Runnable {
+    static final int MAX = 10
+    String name
+    void run() {
+        for (int i = 0; i < MAX; i++) { if (i % 2 == 0) continue; println "i=${i}\n" }
+        try { throw new IllegalStateException('boom') } catch (Exception e) { return } finally { }
+        def doubled = [1, 2].collect { it * 2 }
+        assert doubled instanceof List /* block */
+    }
+}
+task hello(type: Copy) { doLast { println "hi" } }

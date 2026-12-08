@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|#include »«string|<vector>»
+«keyword|#include »«string|<string>»
+«keyword|namespace» app«punctuation|::»core «punctuation|{»
+
+«keyword|template »«punctuation|<»«keyword|typename »«constant|T»«punctuation|,» std«punctuation|::»«constant|size_t »«parameter|N »«keyword|= »«constant|4»«punctuation|>»
+«keyword|class »«constant|Buffer »«keyword|final »«punctuation|: »«keyword|public »«constant|Base»«punctuation|<»«constant|T»«punctuation|> {»
+«keyword|public»«punctuation|:»
+«keyword|    explicit »«function|Buffer»«punctuation|(»std«punctuation|::»«constant|string »«parameter|name»«punctuation|) »«keyword|noexcept »«punctuation|: »«constant|name_»«punctuation|(»std«punctuation|::»«function|move»«punctuation|(»name«punctuation|)) {}»
+«keyword|    virtual ~»«function|Buffer»«punctuation|() »«keyword|override = default»«punctuation|;»
+«constant|    [[nodiscard]] »«keyword|constexpr »«constant|auto »«function|size»«punctuation|() »«keyword|const ->» std«punctuation|::»«constant|size_t »«punctuation|{ »«keyword|return »«constant|N»«punctuation|; }»
+«constant|    T»«keyword|& operator»«function|[]»«punctuation|(»std«punctuation|::»«constant|size_t »«parameter|index»«punctuation|) { »«keyword|return» data_«punctuation|[»index«punctuation|]; }»
+«keyword|private»«punctuation|:»
+    std«punctuation|::»«constant|string name_»«punctuation|;»
+«constant|    T data_»«punctuation|[»«constant|N»«punctuation|]{};»
+«punctuation|};»
+
+«constant|auto »«function|run»«punctuation|(»«keyword|const» std«punctuation|::»«constant|vector»«punctuation|<»«constant|int»«punctuation|>»«keyword|& »«parameter|xs»«punctuation|) »«keyword|-> »«constant|int »«punctuation|{»
+«constant|    int» total «keyword|= »«constant|0»«punctuation|;»
+«keyword|    for »«punctuation|(»«keyword|const »«constant|auto»«keyword|&» x «punctuation|:» xs«punctuation|) {»
+«keyword|        if »«punctuation|(»x «keyword|== »«constant|nullptr »«keyword||| !»«constant|true»«punctuation|) »«keyword|throw» std«punctuation|::»«function|runtime_error»«punctuation|(»«string|"bad"»«punctuation|);»
+        total «keyword|+= »«function|static_cast»«punctuation|<»«constant|int»«punctuation|>(»x «keyword|* »«constant|1.5»«punctuation|);»
+«punctuation|    }»
+«constant|    auto» fn «keyword|= »«punctuation|[»«keyword|&»«punctuation|](»«constant|int »«parameter|y»«punctuation|) { »«keyword|return» y «keyword|+» total«punctuation|; };»
+«keyword|    try »«punctuation|{ »«keyword|delete new »«constant|int»«punctuation|(»«constant|1»«punctuation|); } »«keyword|catch »«punctuation|(»«keyword|...»«punctuation|) { »«keyword|return »«constant|-1»«punctuation|; }»
+«keyword|    return »«function|fn»«punctuation|(»«constant|0x1F»«punctuation|);»
+«punctuation|}»
+«punctuation|} »«comment|// namespace app::core»

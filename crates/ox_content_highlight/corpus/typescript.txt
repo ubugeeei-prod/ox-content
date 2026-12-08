@@ -1,0 +1,27 @@
+import { readFile } from "node:fs/promises";
+import type { Config } from "./types";
+
+/** Loads a config file. */
+export async function loadConfig<T extends Config>(path: string, fallback?: T): Promise<T> {
+  const raw = await readFile(path, "utf8").catch(() => null);
+  if (raw === null || raw.length === 0) return fallback!;
+  // merge defaults
+  return { ...fallback, ...(JSON.parse(raw) as Partial<T>) };
+}
+
+enum Level { Debug = 1, Info, Warn }
+interface User { readonly id: number; name?: string }
+type Handler = (event: CustomEvent<User>) => void | Promise<void>;
+
+class Store<K, V> extends Map<K, V> implements Iterable<[K, V]> {
+  static #count = 0;
+  private cache = new WeakMap<object, V>();
+  constructor(private readonly ttl = 1_000) { super(); }
+  get size(): number { return super.size; }
+  @memo async *entries(): AsyncGenerator<[K, V]> {
+    for (const [key, value] of this) yield [key, value];
+    throw new Error(`expired after ${this.ttl}ms\n`);
+  }
+}
+const re = /^[a-z]+\d*$/gi, big = 10n, hex = 0xff, t = true, u = undefined;
+declare module "x" { export const y: unique symbol; }

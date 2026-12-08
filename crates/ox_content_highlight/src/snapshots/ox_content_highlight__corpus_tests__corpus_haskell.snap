@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|{-# LANGUAGE OverloadedStrings #-}»
+«keyword|module »«constant|Main »«punctuation|(»«constant|main»«punctuation|, »«constant|greet»«punctuation|) »«keyword|where»
+
+«keyword|import qualified »«constant|Data»«keyword|.»«constant|Map »«keyword|as »«constant|M»
+«keyword|import »«constant|Data»«keyword|.»«constant|Maybe »«punctuation|(»«constant|fromMaybe»«punctuation|)»
+
+«comment|-- | Docs.»
+«keyword|data »«constant|Shape »«keyword|= »«function|Circle »«constant|Double »«keyword|| »«function|Rect »«punctuation|{ »«constant|width »«keyword|:: »«constant|Double»«punctuation|, »«constant|height »«keyword|:: »«constant|Double »«punctuation|} »«keyword|deriving »«punctuation|(»«constant|Show»«punctuation|, »«constant|Eq»«punctuation|)»
+«keyword|newtype »«constant|Name »«keyword|= »«function|Name »«constant|String»
+«keyword|class »«constant|Describable a »«keyword|where »«constant|describe »«keyword|:: »«constant|a »«keyword|-> »«constant|String»
+«keyword|instance »«constant|Describable Shape »«keyword|where»
+«constant|  describe »«punctuation|(»«function|Circle »«constant|r»«punctuation|) »«keyword|= »«string|"circle " »«keyword|++ »«constant|show r»
+«constant|  describe »«keyword|_ = »«string|"rect"»
+
+«constant|greet »«keyword|:: »«constant|Maybe String »«keyword|-> »«constant|Int »«keyword|-> »«constant|String»
+«constant|greet name n»
+«keyword|  | »«constant|n »«keyword|> »«constant|1 »«keyword|= »«constant|concat »«punctuation|(»«constant|replicate n hello»«punctuation|)»
+«keyword|  | »«constant|otherwise »«keyword|= »«constant|hello»
+«keyword|  where »«constant|hello »«keyword|= »«string|"Hello, " »«keyword|<> »«constant|fromMaybe »«string|"world" »«constant|name »«keyword|<> »«string|"!\n"»
+
+«constant|main »«keyword|:: »«constant|IO »«punctuation|()»
+«constant|main »«keyword|= do»
+«keyword|  let »«constant|xs »«keyword|= »«punctuation|[»«constant|x »«keyword|* »«constant|2 »«keyword|| »«constant|x »«keyword|<- »«punctuation|[»«constant|1 »«keyword|.. »«constant|10»«punctuation|], »«constant|even x»«punctuation|]»
+«constant|  mapM_ print xs»
+«keyword|  case »«constant|M»«keyword|.»«constant|lookup »«string|'a' »«punctuation|(»«constant|M»«keyword|.»«constant|fromList »«punctuation|[(»«string|'a'»«punctuation|, »«constant|1.5e3»«punctuation|)]) »«keyword|of»
+«function|    Just »«constant|v »«keyword|-> »«constant|putStrLn »«punctuation|(»«constant|greet »«function|Nothing »«constant|2»«punctuation|) »«keyword|>> »«constant|print »«punctuation|(»«constant|v »«keyword|:: »«constant|Double»«punctuation|)»
+«function|    Nothing »«keyword|-> if »«constant|True »«keyword|then »«constant|pure »«punctuation|() »«keyword|else error »«string|"no"»

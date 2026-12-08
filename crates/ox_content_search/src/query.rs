@@ -214,7 +214,7 @@ impl SearchIndex {
             .map(|(doc_idx, candidate)| {
                 let doc = &self.documents[doc_idx];
                 let score = candidate.score;
-                let matches = candidate.matches.clone();
+                let matches = candidate.matches();
                 let snippet = self.generate_snippet(&doc.body, &matches, SNIPPET_MAX_CHARS);
                 let metadata =
                     result_metadata(doc, &matches, constraints, parsed_query.filters.clone());
@@ -243,13 +243,13 @@ impl SearchIndex {
         ((n - df + 0.5) / (df + 0.5)).ln_1p()
     }
 
-    fn score_matching_term(
+    fn score_matching_term<'a>(
         &self,
-        term: &str,
+        term: &'a str,
         weight: f64,
         kind: MatchKind,
         constraints: SearchConstraints<'_>,
-        doc_scores: &mut FxHashMap<usize, SearchCandidate>,
+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,
     ) {
         let Some(postings) = self.index.get(term) else {
             return;
@@ -284,11 +284,11 @@ impl SearchIndex {
         }
     }
 
-    fn score_matching_phrase(
+    fn score_matching_phrase<'a>(
         &self,
-        phrase: &str,
+        phrase: &'a str,
         constraints: SearchConstraints<'_>,
-        doc_scores: &mut FxHashMap<usize, SearchCandidate>,
+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,
     ) {
         for (doc_idx, doc) in self.documents.iter().enumerate() {
             if !constraints.matches(doc) {

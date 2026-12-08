@@ -1,0 +1,28 @@
+defmodule Demo.User do
+  @moduledoc "Docs."
+  use GenServer
+  alias Demo.{Repo, Mailer}
+  @max 10
+  defstruct [:name, age: 0]
+
+  @doc "Greets."
+  @spec greet(t(), keyword()) :: String.t()
+  def greet(%__MODULE__{name: name} = user, opts \\ []) when is_binary(name) do
+    loud? = Keyword.get(opts, :loud, false)
+    msg = "Hello, #{name}!\n"
+    if loud?, do: String.upcase(msg), else: msg
+  end
+
+  defp count(list) do
+    list
+    |> Enum.filter(&(&1 > 1))
+    |> Enum.map(fn x -> x * 2.5 end)
+    |> case do
+      [] -> {:error, :empty}
+      [h | _] = all -> {:ok, h, length(all), nil, true, ~r/re+/i, 'c', 0x1F}
+    end
+  rescue
+    e in ArgumentError -> reraise e, __STACKTRACE__
+  end
+  # comment
+end

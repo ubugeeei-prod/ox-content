@@ -1,0 +1,19 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#Requires -Version 7»
+«keyword|param»«punctuation|([»«constant|string»«punctuation|]»«constant|$Name »«keyword|= »«string|"world"»«punctuation|, [»«constant|switch»«punctuation|]»«constant|$Force»«punctuation|)»
+
+«keyword|function »«function|Get-Greeting »«punctuation|{»
+«punctuation|  [»«constant|CmdletBinding»«punctuation|()]»
+«keyword|  param»«punctuation|([»«constant|Parameter»«punctuation|(»Mandatory«punctuation|)][»«constant|string»«punctuation|]»«constant|$Who»«punctuation|)»
+«keyword|  if »«punctuation|(»«constant|$Who »«keyword|-eq »«constant|$null »«keyword|-or -not »«constant|$Force»«punctuation|) { »«keyword|return »«string|"Hello, »«constant|$Who»«string|!" »«punctuation|}»
+«keyword|  foreach »«punctuation|(»«constant|$i »«keyword|in »«function|1..3»«punctuation|) { »«function|Write-Host »«string|"n=»«constant|$i»«string|" »«constant|-ForegroundColor» Green «punctuation|}»
+«keyword|  try »«punctuation|{ »«keyword|throw »«string|"boom" »«punctuation|} »«keyword|catch »«punctuation|[»«constant|System»«punctuation|.»«constant|Exception»«punctuation|] { »«function|Write-Error »«constant|$_»«punctuation|.»«constant|Exception»«punctuation|.»«constant|Message »«punctuation|} »«keyword|finally »«punctuation|{ }»
+«comment|  # comment»
+«constant|  $map »«keyword|= »«punctuation|@{ »«constant|a »«keyword|= »«constant|1»«punctuation|; »«constant|b »«keyword|= »«constant|$true»«punctuation|; »«constant|c »«keyword|=» @(«constant|1»«punctuation|, »«constant|2.5»«punctuation|) }»
+«function|  Get-ChildItem» *.md «keyword|| »«function|Where-Object »«punctuation|{ »«constant|$_»«punctuation|.»«constant|Length »«keyword|-gt »«constant|1kb »«punctuation|} »«keyword|| »«function|ForEach-Object» Name
+«punctuation|}»
+«comment|<# block»
+«comment|comment #>»

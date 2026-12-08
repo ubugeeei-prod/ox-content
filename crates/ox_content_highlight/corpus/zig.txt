@@ -1,0 +1,31 @@
+const std = @import("std");
+const Allocator = std.mem.Allocator;
+
+/// Docs.
+pub const Point = struct {
+    x: f32 = 0,
+    y: f32 = 0,
+    pub fn len(self: Point) f32 { return @sqrt(self.x * self.x + self.y * self.y); }
+};
+const Color = enum(u8) { red, green };
+const Err = error{ OutOfMemory, Invalid };
+
+pub fn main() !void {
+    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    defer _ = gpa.deinit();
+    const list = try gpa.allocator().alloc(u8, 16);
+    for (list, 0..) |*item, i| {
+        if (i % 2 == 0) continue;
+        item.* = @intCast(i);
+    }
+    var n: usize = 0;
+    while (n < 3) : (n += 1) {
+        std.debug.print("n={d} {s}\n", .{ n, "str" });
+    }
+    const v: ?u32 = null;
+    const w = v orelse 0x1F;
+    _ = switch (w) { 0 => true, else => false };
+    comptime var c = 'x'; // comment
+    return error.Invalid;
+}
+test "len" { try std.testing.expectEqual(@as(f32, 5), (Point{ .x = 3, .y = 4 }).len()); }

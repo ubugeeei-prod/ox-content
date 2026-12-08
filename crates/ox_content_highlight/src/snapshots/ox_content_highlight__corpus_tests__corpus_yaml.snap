@@ -1,0 +1,29 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«constant|%YAML 1.2»
+«punctuation|---»
+«constant|name»«punctuation|: »«string|demo»
+«constant|enabled»«punctuation|: »«constant|true»
+«constant|disabled»«punctuation|: »«string|no»
+«constant|count»«punctuation|: »«constant|42»
+«constant|ratio»«punctuation|: »«constant|0.5»
+«constant|nothing»«punctuation|: »«constant|null»
+«constant|empty»«punctuation|: »«constant|~»
+«constant|date»«punctuation|: »«string|2024-01-01»
+«constant|"quoted key"»«punctuation|: »«string|'single'»
+«constant|anchors»«punctuation|: &»«keyword|base »«punctuation|{ »«constant|a»«punctuation|: »«constant|1»«punctuation|, »«constant|b»«punctuation|: [»«string|x»«punctuation|, »«string|y»«punctuation|] }»
+«constant|merged»«punctuation|:»
+«constant|  <<»«punctuation|: *»«keyword|base»
+«constant|  multi»«punctuation|: |»
+«string|    literal block»
+«string|    second line»
+«constant|  folded»«punctuation|: >-»
+«string|    folded text»
+«constant|steps»«punctuation|:»
+«punctuation|  - »«constant|run»«punctuation|: »«string|echo "hi"»
+«constant|    if»«punctuation|: »«string|${{ github.event_name == 'push' }}»
+«punctuation|  - »«constant|!!str »«string|tagged»
+«punctuation|...»

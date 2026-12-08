@@ -1,0 +1,18 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|;;; demo.el --- Demo  -*- lexical-binding: t; -*-»
+«punctuation|(»require «keyword|'»cl-lib«punctuation|)»
+«punctuation|(»«keyword|defvar» demo-count «constant|10 »«string|"Docs."»«punctuation|)»
+«punctuation|(»«keyword|defun »«function|demo-greet »«punctuation|(»«parameter|name &optional loud»«punctuation|)»
+«string|  "Greet NAME."»
+«punctuation|  (»«keyword|interactive »«string|"sName: "»«punctuation|)»
+«punctuation|  (»«keyword|let »«punctuation|((»msg «punctuation|(»format «string|"Hello, %s!\n"» name«punctuation|)))»
+«punctuation|    (»«keyword|if »«punctuation|(»«keyword|and» loud «punctuation|(»> demo-count «constant|1»«punctuation|))»
+«punctuation|        (»message «punctuation|(»upcase msg«punctuation|))»
+«punctuation|      (»message msg«punctuation|))»
+«punctuation|    (»dolist «punctuation|(»x «keyword|'»«punctuation|(»«constant|1 2.5 ?a :key nil t»«punctuation|))»
+«punctuation|      (»when «punctuation|(»numberp x«punctuation|) (»cl-incf demo-count x«punctuation|)))))»
+«punctuation|(»add-hook «keyword|'»after-init-hook «keyword|#'»«function|demo-greet»«punctuation|)»
+«punctuation|(»provide «keyword|'»demo«punctuation|)»

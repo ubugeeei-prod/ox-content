@@ -1,0 +1,85 @@
+name: Search allocation profile
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base revision to compare
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: search-allocations-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  allocations:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'allocation-perf')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Checkout base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base || github.event.pull_request.base.sha }}
+          path: .allocation/base
+          persist-credentials: false
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Prepare identical profiling driver and record environment
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          mkdir -p .allocation/results .allocation/base/crates/ox_content_search/benches
+          { git rev-parse HEAD; git -C .allocation/base rev-parse HEAD; printf 'pr_head=%s\n' "$PR_HEAD_SHA"; rustc -Vv; lscpu; } > .allocation/results/environment.txt
+          cp crates/ox_content_search/benches/search_allocations.rs .allocation/base/crates/ox_content_search/benches/
+          if ! grep -q 'name = "search_allocations"' .allocation/base/crates/ox_content_search/Cargo.toml; then
+            printf '\n[[bench]]\nname = "search_allocations"\nharness = false\n' >> .allocation/base/crates/ox_content_search/Cargo.toml
+          fi
+      - name: Build profiles in independent targets
+        shell: bash
+        run: |
+          CARGO_TARGET_DIR=/tmp/ox-content-allocations/base cargo bench --manifest-path .allocation/base/Cargo.toml -p ox_content_search --bench search_allocations --no-run --message-format=json > .allocation/base-build.jsonl
+          CARGO_TARGET_DIR=/tmp/ox-content-allocations/head cargo bench -p ox_content_search --bench search_allocations --no-run --message-format=json > .allocation/head-build.jsonl
+      - name: Compare full results and requested allocations
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          data = {}
+          for variant in ("base", "head"):
+              messages = [json.loads(line) for line in Path(f".allocation/{variant}-build.jsonl").read_text().splitlines()]
+              paths = {m["executable"] for m in messages if m.get("reason") == "compiler-artifact" and m.get("target", {}).get("name") == "search_allocations" and m.get("executable")}
+              assert len(paths) == 1, paths
+              text = subprocess.check_output([next(iter(paths))], text=True)
+              Path(f".allocation/results/{variant}.json").write_text(text)
+              data[variant] = json.loads(text)
+          assert [r["query"] for r in data["base"]] == [r["query"] for r in data["head"]]
+          summary = ["Allocation requests and requested-byte traffic; not RSS or retained memory. Latency is measured separately.", "", "| Query | Base requests | Head requests | Change | Base bytes | Head bytes |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
+          for before, after in zip(data["base"], data["head"]):
+              assert before["results"] == after["results"], before["query"]
+              summary.append(f'| {before["query"]} | {before["allocationRequests"]} | {after["allocationRequests"]} | {(after["allocationRequests"]/before["allocationRequests"]-1)*100:+.1f}% | {before["requestedBytes"]} | {after["requestedBytes"]} |')
+          Path(".allocation/results/comparison.md").write_text("\n".join(summary) + "\n")
+          fingerprint = hashlib.sha256(json.dumps([r["results"] for r in data["head"]], sort_keys=True).encode()).hexdigest()
+          Path(".allocation/results/output-sha256.txt").write_text(fingerprint + "\n")
+          PY
+          cat .allocation/results/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload profiling receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: search-allocations-${{ github.sha }}
+          path: .allocation/results
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,23 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|@echo off»
+«comment|REM comment»
+«comment|:: another comment»
+«keyword|setlocal EnableDelayedExpansion»
+«keyword|set» "NAME«keyword|=»%~1"
+«keyword|set »«constant|/a »«string|COUNT=1+2»
+«keyword|if »«string|"%NAME%"»«keyword|==»«string|"" »«punctuation|(»
+«function|    echo »«string|Usage:»«keyword| %~nx0 »«string|name»
+«keyword|    exit /b »«constant|1»
+«punctuation|)»«keyword| else if exist »«string|"%NAME%.txt" »«punctuation|(»
+«function|    type »«string|"%NAME%.txt" »«keyword|> »«string|nul »«keyword|2>&1»
+«punctuation|)»
+«keyword|for »«parameter|%%f»«keyword| in »«punctuation|(»«string|*.md»«punctuation|)»«keyword| do »«punctuation|(»
+«function|    echo»«keyword| %%f !COUNT!»
+«punctuation|)»
+«keyword|goto :done»
+«keyword|:done»
+«keyword|call :helper »«string|arg»
+«keyword|endlocal & exit /b %ERRORLEVEL%»

@@ -34,3 +34,11 @@ harness = false
 [[bench]]
 name = "search_ranking"
 harness = false
+
+[[bench]]
+name = "search_materialization"
+harness = false
+
+[[bench]]
+name = "search_allocations"
+harness = false

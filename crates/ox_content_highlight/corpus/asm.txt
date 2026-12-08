@@ -1,0 +1,19 @@
+; comment
+section .data
+msg:    db "Hello, world!", 0x0a, 0
+len     equ $ - msg
+
+section .text
+global _start
+_start:
+    mov rax, 1          ; write
+    mov rdi, 1
+    lea rsi, [rel msg]
+    mov rdx, len
+    syscall
+    cmp rax, 0
+    jne .error
+    xor edi, edi
+.error:
+    mov eax, 60
+    syscall

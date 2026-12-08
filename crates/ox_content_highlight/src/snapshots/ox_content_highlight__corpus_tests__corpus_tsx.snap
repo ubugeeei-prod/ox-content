@@ -1,0 +1,20 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«punctuation|{» useState«punctuation|, »«keyword|type »«constant|FC »«punctuation|} »«keyword|from »«string|"react"»«punctuation|;»
+
+«keyword|export const »«constant|Counter»«punctuation|: »«constant|FC»«punctuation|<{ »«constant|start»«punctuation|?: »«constant|number»«punctuation|; »«constant|label»«punctuation|: »«constant|string »«punctuation|}> »«keyword|= »«punctuation|({» start «keyword|= »«constant|0»«punctuation|,» label «punctuation|}) »«keyword|=> »«punctuation|{»
+«keyword|  const »«punctuation|[»count«punctuation|,» setCount«punctuation|] »«keyword|= »«function|useState»«punctuation|<»«constant|number»«punctuation|>(»start«punctuation|);»
+«keyword|  return »«punctuation|(»
+«punctuation|    <»«keyword|section »«constant|className»«punctuation|=»«string|"counter" »«constant|data-count»«punctuation|={»count«punctuation|}>»
+«punctuation|      {»«comment|/* a comment */»«punctuation|}»
+«punctuation|      <»«constant|Button disabled»«punctuation|={»count «keyword|> »«constant|9»«punctuation|} »«constant|onClick»«punctuation|={() »«keyword|=> »«function|setCount»«punctuation|((»«parameter|c»«punctuation|) »«keyword|=> »«parameter|c »«keyword|+ »«constant|1»«punctuation|)}>»
+«punctuation|        {»label«punctuation|}»: «punctuation|{»count«punctuation|} »«constant|&amp;» more
+«punctuation|      </»«constant|Button»«punctuation|>»
+«punctuation|      <>»
+«punctuation|        <»«keyword|input »«constant|type»«punctuation|=»«string|"text" »«constant|value»«punctuation|={»«string|`»«punctuation|${»count«punctuation|}»«string|`»«punctuation|} »«constant|readOnly »«punctuation|/>»
+«punctuation|      </>»
+«punctuation|    </»«keyword|section»«punctuation|>»
+«punctuation|  );»
+«punctuation|};»

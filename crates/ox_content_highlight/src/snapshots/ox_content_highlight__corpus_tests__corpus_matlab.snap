@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|% comment»
+«keyword|function »«punctuation|[»total«punctuation|,» avg«punctuation|] »«keyword|= »«function|stats»«punctuation|(»«parameter|values»«punctuation|, »«parameter|varargin»«punctuation|)»
+«comment|    %{»
+«comment|    block comment»
+«comment|    %}»
+    total «keyword|= »«constant|0»«punctuation|;»
+«keyword|    for» i «keyword|= »«constant|1»«keyword|:»«function|numel»«punctuation|(»values«punctuation|)»
+«keyword|        if »«function|values»«punctuation|(»i«punctuation|) »«keyword|> »«constant|0 »«keyword|&& »«constant|~»«function|isnan»«punctuation|(»«function|values»«punctuation|(»i«punctuation|))»
+            total «keyword|=» total «keyword|+ »«function|values»«punctuation|(»i«punctuation|);»
+«keyword|        elseif »«function|values»«punctuation|(»i«punctuation|) »«keyword|== -»«constant|1»
+«keyword|            continue»
+«keyword|        else»
+«keyword|            break»
+«keyword|        end»
+«keyword|    end»
+    avg «keyword|=» total «keyword|/ »«function|max»«punctuation|(»«function|numel»«punctuation|(»values«punctuation|), »«constant|1»«punctuation|);»
+    s «keyword|= »«function|struct»«punctuation|(»«string|'name»«keyword|'»«punctuation|, »«string|"demo"»«punctuation|, »«string|'flag»«keyword|'»«punctuation|, »«constant|true»«punctuation|);»
+«function|    fprintf»«punctuation|(»«string|'total=%d avg=%.2f»«constant|\n»«keyword|'»«punctuation|,» total«punctuation|,» avg«punctuation|);»
+    A «keyword|= »«punctuation|[»«constant|1 2»; «constant|3 4»«punctuation|]»«keyword|' * »«constant|1.5e3»«punctuation|;»
+«keyword|    try»«punctuation|, »«function|error»«punctuation|(»«string|'id:x»«keyword|'»«punctuation|, »«string|'boom»«keyword|'»«punctuation|); »«keyword|catch» err«punctuation|, »«function|disp»«punctuation|(»err«punctuation|.»«constant|message»«punctuation|); »«keyword|end»
+«keyword|    while »«constant|false»«punctuation|, »«keyword|end»
+    f «keyword|= @»«punctuation|(»x«punctuation|)» x«keyword|.^»«constant|2 »«keyword|+ »«constant|1»«punctuation|;»
+«keyword|end»
+«keyword|classdef »«constant|Point»
+«keyword|    properties»«punctuation|, »«constant|x »«keyword|= »«constant|0»«punctuation|; »«keyword|end»
+«keyword|    methods»«punctuation|, »«keyword|function» obj «keyword|= »«function|Point»«punctuation|(»«parameter|x»«punctuation|),» obj«punctuation|.»«constant|x »«keyword|=» x«punctuation|; »«keyword|end»«punctuation|, »«keyword|end»
+«keyword|end»

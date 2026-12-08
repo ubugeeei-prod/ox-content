@@ -1,0 +1,10 @@
+<%!-- comment --%>
+<div class="list" id={@id}>
+  <%= for item <- @items do %>
+    <.item name={item.name} active={item.active?} />
+  <% end %>
+  <MyApp.Components.card :if={@show} title="Hi">
+    <:header>Head</:header>
+    {@inner}
+  </MyApp.Components.card>
+</div>

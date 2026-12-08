@@ -1,0 +1,29 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«keyword|terraform »«punctuation|{»
+«constant|  required_version »«keyword|= »«string|">= 1.5"»
+«punctuation|}»
+
+«keyword|variable »«string|"region" »«punctuation|{»
+«constant|  type    »«keyword|=» string
+«constant|  default »«keyword|= »«string|"us-east-1"»
+«punctuation|}»
+
+«keyword|locals »«punctuation|{»
+«constant|  tags »«keyword|= »«punctuation|{» env «keyword|= »«string|"prod"»«punctuation|,» count «keyword|= »«constant|2»«punctuation|,» enabled «keyword|= »«constant|true »«punctuation|}»
+«punctuation|}»
+
+«keyword|resource »«string|"aws_instance" "web" »«punctuation|{»
+«constant|  for_each      »«keyword|= »«function|toset»«punctuation|([»«string|"a"»«punctuation|, »«string|"b"»«punctuation|])»
+«constant|  ami           »«keyword|=» data«punctuation|.»«constant|aws_ami»«punctuation|.»«constant|ubuntu»«punctuation|.»«constant|id»
+«constant|  instance_type »«keyword|=» var«punctuation|.»«constant|region »«keyword|== »«string|"us-east-1" »«keyword|? »«string|"t3.micro" »«punctuation|: »«string|"t3.small"»
+«constant|  tags          »«keyword|= »«function|merge»«punctuation|(»local«punctuation|.»«constant|tags»«punctuation|, {» Name «keyword|=» "«string|web-»«punctuation|${»each«punctuation|.»«constant|key»«punctuation|}»" «punctuation|})»
+«keyword|  dynamic »«string|"ebs_block_device" »«punctuation|{»
+«constant|    for_each »«keyword|= »«punctuation|[»«keyword|for» d «keyword|in» var«punctuation|.»«constant|disks »«punctuation|:» d «keyword|if» d«punctuation|.»«constant|size »«keyword|> »«constant|10»«punctuation|]»
+«keyword|    content »«punctuation|{ »«constant|volume_size »«keyword|=» ebs_block_device«punctuation|.»«constant|value»«punctuation|.»«constant|size »«punctuation|}»
+«punctuation|  }»
+«punctuation|}»
+«keyword|output »«string|"ids" »«punctuation|{ »«constant|value »«keyword|= »«punctuation|[»«keyword|for» i «keyword|in» aws_instance«punctuation|.»«constant|web »«punctuation|:» i«punctuation|.»«constant|id»«punctuation|] }»

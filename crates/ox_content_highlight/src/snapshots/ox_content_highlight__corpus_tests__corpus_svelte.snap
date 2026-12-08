@@ -1,0 +1,27 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|<»«keyword|script »«constant|lang»«punctuation|=»«string|"ts"»«punctuation|>»
+«keyword|  import »«punctuation|{» onMount «punctuation|} »«keyword|from »«string|"svelte"»«punctuation|;»
+«keyword|  export let» name«punctuation|: »«constant|string »«keyword|= »«string|"world"»«punctuation|;»
+«keyword|  let» count «keyword|= »«function|$state»«punctuation|(»«constant|0»«punctuation|);»
+«keyword|  $»«punctuation|:» doubled «keyword|=» count «keyword|* »«constant|2»«punctuation|;»
+«punctuation|</»«keyword|script»«punctuation|>»
+
+«comment|<!-- comment -->»
+«punctuation|<»«keyword|main »«constant|class»«punctuation|=»«string|"app" »«constant|class:active»«punctuation|={»count «keyword|> »«constant|0»«punctuation|}>»
+«punctuation|  <»«keyword|h1»«punctuation|>»Hello «punctuation|{»name«punctuation|}»!«punctuation|</»«keyword|h1»«punctuation|>»
+«punctuation|  {#»«keyword|if» count «keyword|> »«constant|3»«punctuation|}»
+«punctuation|    <»«keyword|p»«punctuation|>»Too many: «punctuation|{»doubled«punctuation|}</»«keyword|p»«punctuation|>»
+«punctuation|  {:»«keyword|else»«punctuation|}»
+«punctuation|    <»«keyword|button »«constant|on:click»«punctuation|={() »«keyword|=>» count«keyword|++»«punctuation|} »«constant|disabled»«punctuation|={»«constant|false»«punctuation|}>»Clicked «punctuation|{»count«punctuation|}» times«punctuation|</»«keyword|button»«punctuation|>»
+«punctuation|  {/»«keyword|if»«punctuation|}»
+«punctuation|  {#»«keyword|each» items «keyword|as» item«punctuation|, »«function|i »«punctuation|(»item«punctuation|.»«constant|id»«punctuation|)}»
+«punctuation|    <»«keyword|Item »«punctuation|{»«keyword|...»«constant|item»«punctuation|} »«constant|bind:value»«punctuation|={»item«punctuation|.»«constant|value»«punctuation|} />»
+«punctuation|  {/»«keyword|each»«punctuation|}»
+«punctuation|</»«keyword|main»«punctuation|>»
+
+«punctuation|<»«keyword|style»«punctuation|>»
+«function|  .app »«punctuation|{ »«constant|color»«punctuation|:» red«punctuation|; }»
+«punctuation|</»«keyword|style»«punctuation|>»

@@ -1,0 +1,40 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|---»
+«constant|title»«punctuation|: »«string|Demo»
+«punctuation|---»
+
+«punctuation|# »«function|Heading 1»
+
+«function|Setext heading»
+«punctuation|--------------»
+
+Some «punctuation|*»«constant|emphasis»«punctuation|*», «punctuation|**»«constant|strong»«punctuation|**», «comment|~~strike~~», «punctuation|`»«string|code»«punctuation|`» and a «punctuation|[»«link|link»«punctuation|](»«link|https://example.com »«string|"title"»«punctuation|)».
+An «punctuation|![»«link|image»«punctuation|](»«link|a.png»«punctuation|)», «link|<https://auto.link>», [«link|ref»]«link|[id]» and a footnote«punctuation|[»«link|^1»«punctuation|]».
+
+«punctuation|> »Quote with «punctuation|**»«constant|bold»«punctuation|**»
+«punctuation|> »second line
+
+«punctuation|- »item one
+«punctuation|  1. »nested ordered
+«punctuation|- [ ]» todo
+«punctuation|- [x]» done
+
+«punctuation||» a «punctuation||» b «punctuation||»
+«punctuation||---|:-:|»
+«punctuation||» 1 «punctuation||» 2 «punctuation||»
+
+«punctuation|```»«keyword|ts»
+«keyword|const» a «keyword|= »«constant|1»«punctuation|;»
+«punctuation|```»
+
+«string|    indented code»
+
+«link|[id]»: «link|https://example.com/ref»
+«punctuation|[»«link|^1»«punctuation|]»: The note.
+
+«punctuation|<»«keyword|div »«constant|class»«punctuation|=»«string|"raw"»«punctuation|>»html«punctuation|</»«keyword|div»«punctuation|>»
+
+«punctuation|***»
