@@ -175,7 +175,7 @@ mod tests {
         // ones so most inputs hold several openers and closers.
         const ALPHABET: &[u8] = b"[[[]]]:::^^  >>\n\n\r\ta";
         let mut state = 0x9E37_79B9_7F4A_7C15;
-        let mut source = std::string::String::new();
+        let mut source = compact_str::CompactString::default();
         for _ in 0..200_000 {
             source.clear();
             let len = (next(&mut state) % 40) as usize;
@@ -201,7 +201,7 @@ mod tests {
         for decoy in ["", "x]: y\n", "[a]: \n"] {
             for len in 990_usize..1010 {
                 for split in [0, 1, len / 2, len.saturating_sub(1)] {
-                    let mut source = std::string::String::from(decoy);
+                    let mut source = compact_str::CompactString::from(decoy);
                     source.push('[');
                     source.extend(std::iter::repeat_n('a', split));
                     source.push('\n');
