@@ -96,6 +96,16 @@
   white-space: nowrap;
   border: 0;
 }
+/* Without hover the button stays visible, so a long line that scrolls
+   sideways runs straight underneath its transparent face and the icon is
+   drawn over the code. Give it the code surface so the line passes behind. */
+@media (hover: none) and (pointer: coarse) {
+  .ox-copy {
+    background: color-mix(in srgb, var(--octc-color-code-bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+}
 @media (any-hover: hover) and (any-pointer: fine) {
   .ox-copy {
     opacity: 0;

@@ -575,6 +575,13 @@ a:hover {
   border-radius: 4px;
   font-family: var(--octc-font-mono);
 }
+/* Arrow, Enter and Esc hints describe a keyboard a phone does not have, and at
+   phone width the three of them wrap into a cramped second line. */
+@media (hover: none) and (pointer: coarse) {
+  .search-footer {
+    display: none;
+  }
+}
 .theme-toggle {
   background: none;
   border: none;
@@ -2416,6 +2423,11 @@ a:hover {
   }
   .content code {
     font-size: 0.8em;
+  }
+  /* Table text is already reduced on a phone; another 0.8em on top of it
+     shrank inline code in cells to under 10px. */
+  .content :is(td, th) code {
+    font-size: max(0.9em, 0.6875rem);
   }
   .content pre {
     font-size: 0.72rem;
