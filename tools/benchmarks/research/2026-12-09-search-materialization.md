@@ -75,3 +75,30 @@ alternating rounds with full-output checks. `search_allocations` profiles
 allocation requests separately; the `allocation-perf` label selects its own
 workflow, builds the same profiling driver against both revisions and verifies
 complete result equality before reporting counts.
+
+## x86 Actions result
+
+[Latency run 48149895387](https://github.com/ubugeeei-prod/ox-content/actions/runs/48149895387)
+measured head `c459c768` as merge `8a0895e5` against `9ad4a869`, with seven
+alternating rounds, independent build targets and an uninstrumented executable.
+
+| Documents | Query / limit |      Base | Candidate | Speedup |
+| --------- | ------------- | --------: | --------: | ------: |
+| 1,000     | exact-k10     |  0.503 ms |  0.124 ms |   4.05x |
+| 1,000     | multi-k10     |  0.628 ms |  0.120 ms |   5.22x |
+| 50,000    | exact-k10     | 46.598 ms |  8.759 ms |   5.32x |
+| 50,000    | multi-k10     | 64.632 ms | 10.077 ms |   6.41x |
+| 50,000    | phrase-k10    | 99.049 ms | 21.549 ms |   4.60x |
+| 50,000    | scoped-k10    | 13.951 ms |  8.153 ms |   1.71x |
+
+The narrow 50,000-document control was 1.86 to 1.85 microseconds. All 45
+complete result receipts match byte for byte.
+[Full latency samples](results/2026-12-09-materialization-x86.json) retain
+revisions, environment, corpus and output fingerprints.
+
+[Separate counter run 48149895811](https://github.com/ubugeeei-prod/ox-content/actions/runs/48149895811)
+confirmed exact-query allocation requests of 70,221 to 10,271 (-85.4%) and
+two-term requests of 110,245 to 10,325 (-90.6%). Counts for all five cases
+exactly reproduced the local pilot, with byte-identical outputs.
+[Raw x86 counters](results/2026-12-09-materialization-allocation-x86.json)
+remain separate from latency.
