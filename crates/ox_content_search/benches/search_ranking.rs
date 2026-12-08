@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 fn measure(mut operation: impl FnMut(), millis: u64) -> f64 {
+    assert!(millis > 0, "OX_CONTENT_PERF_MILLIS must be positive");
     operation();
     let start = Instant::now();
     let mut iterations = 0u32;
@@ -14,7 +15,9 @@ fn measure(mut operation: impl FnMut(), millis: u64) -> f64 {
         operation();
         iterations += 1;
     }
-    start.elapsed().as_nanos() as f64 / f64::from(iterations)
+    let elapsed = start.elapsed();
+    assert!(iterations > 0, "measurement interval had no iterations");
+    elapsed.as_nanos() as f64 / f64::from(iterations)
 }
 
 fn main() {
