@@ -429,6 +429,12 @@ Syntax colors are mapped to Ox Content semantic roles (`comment`,
 `punctuation`, `keyword`, `string`, `constant`, `function`, `parameter`, and
 `link`); exact TextMate scope fidelity is intentionally out of scope.
 
+A migrated export keeps the upstream theme's exact color wherever that color
+reads. Every scheme holds each syntax color at WCAG AA (4.5:1) against the
+code surface and against that surface under each line annotation, so where an
+upstream value falls short — One Dark Pro's comment grey, Material Lighter's
+foreground — the export keeps the hue and moves the lightness until it does.
+
 | Shiki theme ID               | Ox Content package                   | Export                | Pairing                                                | Notes                                                                                                                    |
 | ---------------------------- | ------------------------------------ | --------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `github-light`               | `@ox-content/theme-color-github`     | `githubClassic`       | GitHub Light + GitHub Dark                             | -                                                                                                                        |

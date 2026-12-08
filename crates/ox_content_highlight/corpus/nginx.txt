@@ -1,0 +1,24 @@
+# comment
+user nginx;
+worker_processes auto;
+events { worker_connections 1024; }
+
+http {
+    include       mime.types;
+    gzip          on;
+    upstream backend { server 127.0.0.1:3000 weight=2; keepalive 16; }
+
+    server {
+        listen 443 ssl http2;
+        server_name example.com *.example.com;
+        root /var/www/html;
+
+        location ~* \.(png|jpg)$ { expires 30d; add_header Cache-Control "public"; }
+        location /api/ {
+            proxy_pass http://backend;
+            proxy_set_header Host $host;
+            if ($request_method = POST) { return 405; }
+        }
+        error_page 404 /404.html;
+    }
+}

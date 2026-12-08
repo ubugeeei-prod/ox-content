@@ -1,0 +1,10 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|<%# comment %>»
+«punctuation|<»«keyword|ul »«constant|class»«punctuation|=»«string|"list"»«punctuation|>»
+«keyword|  <% for »«punctuation|(»«keyword|const» item «keyword|of» items«punctuation|) { »«keyword|%>»
+«punctuation|    <»«keyword|li»«punctuation|>»«keyword|<%=» item«punctuation|.»«constant|name »«keyword|%> <%-» item«punctuation|.»«constant|html »«keyword|%>»«punctuation|</»«keyword|li»«punctuation|>»
+«keyword|  <% »«punctuation|} »«keyword|%>»
+«punctuation|</»«keyword|ul»«punctuation|>»

@@ -1,0 +1,16 @@
+import { useState, type FC } from "react";
+
+export const Counter: FC<{ start?: number; label: string }> = ({ start = 0, label }) => {
+  const [count, setCount] = useState<number>(start);
+  return (
+    <section className="counter" data-count={count}>
+      {/* a comment */}
+      <Button disabled={count > 9} onClick={() => setCount((c) => c + 1)}>
+        {label}: {count} &amp; more
+      </Button>
+      <>
+        <input type="text" value={`${count}`} readOnly />
+      </>
+    </section>
+  );
+};

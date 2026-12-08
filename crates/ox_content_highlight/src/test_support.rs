@@ -1,17 +1,32 @@
 //! Helpers shared by this crate's test modules.
 
+/// Asserts that `text` is painted with the token `capture` maps to.
+///
+/// The renderer coalesces neighbouring runs, so a token rarely has a span to
+/// itself: `let ` and `x = ` are each one span. This looks for `text` as a
+/// whole word inside a run of the right color rather than for a span holding
+/// exactly `text`, which would pin how runs happen to be merged.
 pub fn assert_text_has_capture_token(html: &str, text: &str, capture: &str) {
     let token = crate::theme::token_for(capture).expect(capture);
     let mut style = String::new();
     crate::theme::push_color(&mut style, token);
-    let escaped = text
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#39;");
-    let needle = format!("<span style=\"{style}\">{escaped}</span>");
-    assert!(html.contains(&needle), "missing {capture} token for {text:?}\n{html}");
+    let open = format!("<span style=\"{style}\">");
+
+    let found = html.match_indices(&open).any(|(at, _)| {
+        let body = &html[at + open.len()..];
+        let run = visible_text(&body[..body.find("</span>").unwrap_or(body.len())]);
+        run.match_indices(text).any(|(start, _)| {
+            let word = |ch: char| ch.is_alphanumeric() || ch == '_';
+            let before = run[..start].chars().next_back();
+            let after = run[start + text.len()..].chars().next();
+            let starts_word = text.chars().next().is_some_and(word);
+            let ends_word = text.chars().next_back().is_some_and(word);
+            let joins_before = starts_word && before.is_some_and(word);
+            let joins_after = ends_word && after.is_some_and(word);
+            !joins_before && !joins_after
+        })
+    });
+    assert!(found, "missing {capture} token for {text:?}\n{html}");
 }
 
 /// Strips the generated markup and unescapes, leaving what a reader sees.

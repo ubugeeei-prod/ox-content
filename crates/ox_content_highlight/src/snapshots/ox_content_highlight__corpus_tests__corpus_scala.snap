@@ -1,0 +1,28 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|package» com«punctuation|.»example«punctuation|.»demo
+
+«keyword|import »«constant|scala»«punctuation|.»concurrent«punctuation|.{»«constant|ExecutionContext»«punctuation|, »«constant|Future»«punctuation|}»
+«keyword|import »«constant|scala»«punctuation|.»util«punctuation|.»«keyword|*»
+
+«comment|/** Scaladoc. */»
+«keyword|@»«constant|main »«keyword|def »«function|run»«punctuation|(»«parameter|args»«punctuation|: »«constant|String»«keyword|*»«punctuation|): »«constant|Unit »«keyword|=»
+«keyword|  val» xs «keyword|= »«constant|List»«punctuation|(»«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|0x1F»«punctuation|)»
+«keyword|  for» x «keyword|<-» xs «keyword|if» x «keyword|> »«constant|1 »«keyword|do »«function|println»«punctuation|(»«function|s»«string|"x=»«punctuation|$»x «punctuation|${»xs«punctuation|.»«constant|size»«punctuation|}»«string|\n"»«punctuation|)»
+
+«keyword|sealed trait »«constant|Shape»
+«keyword|final case class »«constant|Circle»«punctuation|(»«parameter|radius»«punctuation|: »«constant|Double»«punctuation|) »«keyword|extends »«constant|Shape»
+«keyword|case object »«constant|Empty »«keyword|extends »«constant|Shape»
+«keyword|enum »«constant|Color »«punctuation|{ »«keyword|case »«constant|Red»«punctuation|, »«constant|Green »«punctuation|}»
+
+«keyword|class »«constant|Store»«punctuation|[»«constant|K»«punctuation|, »«keyword|+»«constant|V»«punctuation|](»«keyword|private val »«parameter|limit»«punctuation|: »«constant|Int »«keyword|= »«constant|10»«punctuation|)(»«keyword|using »«parameter|ec»«punctuation|: »«constant|ExecutionContext»«punctuation|) »«keyword|extends »«constant|Base »«keyword|with »«constant|Serializable»«punctuation|:»
+«keyword|  private var» items «keyword|= »«constant|Map»«punctuation|.»«constant|empty»«punctuation|[»«constant|K»«punctuation|, »«constant|V»«punctuation|]»
+«keyword|  def »«function|get»«punctuation|(»«parameter|key»«punctuation|: »«constant|K»«punctuation|): »«constant|Option»«punctuation|[»«constant|V»«punctuation|] »«keyword|=» items«punctuation|.»«function|get»«punctuation|(»key«punctuation|) »«keyword|match»
+«keyword|    case »«constant|Some»«punctuation|(»v«punctuation|) »«keyword|if» v «keyword|!= »«constant|null »«keyword|=> »«constant|Some»«punctuation|(»v«punctuation|)»
+«keyword|    case »«parameter|_ »«keyword|=> »«constant|None»
+«keyword|  def »«function|load»«punctuation|(): »«constant|Future»«punctuation|[»«constant|Int»«punctuation|] »«keyword|= »«constant|Future »«punctuation|{ »«keyword|try »«constant|1 »«keyword|catch »«punctuation|{ »«keyword|case» e«punctuation|: »«constant|Exception »«keyword|=> throw» e «punctuation|} »«keyword|finally »«punctuation|() }»
+«keyword|  lazy val» doubled«punctuation|: »«constant|Int »«keyword|=> »«constant|Int »«keyword|= »«parameter|_ »«keyword|* »«constant|2 »«comment|// comment»
+«keyword|  while »«punctuation|(»«constant|true»«punctuation|) { »«keyword|return »«punctuation|}»
+«keyword|object »«constant|Store »«punctuation|{ »«keyword|implicit val» x«punctuation|: »«constant|Int »«keyword|= »«constant|1»«punctuation|; »«keyword|type »«constant|Id »«keyword|= »«constant|String »«punctuation|}»

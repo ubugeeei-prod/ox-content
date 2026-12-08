@@ -1,0 +1,25 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|--!strict»
+«comment|-- comment»
+«keyword|local »«constant|Players »«keyword|= »«constant|game»«punctuation|:»«function|GetService»«punctuation|(»«string|"Players"»«punctuation|)»
+«keyword|type »«constant|Point »«keyword|= »«punctuation|{ »«constant|x»«punctuation|: »«keyword|number»«punctuation|, »«constant|y»«punctuation|: »«keyword|number »«punctuation|}»
+«keyword|export type »«constant|Shape»«punctuation|<»«constant|T»«punctuation|> »«keyword|= »«punctuation|{ »«constant|kind»«punctuation|: »«string|"circle"»«punctuation|, »«constant|radius»«punctuation|: »«constant|T »«punctuation|} »«keyword|| »«punctuation|{ »«constant|kind»«punctuation|: »«string|"rect" »«punctuation|}»
+
+«keyword|local function »«function|length»«punctuation|(»«parameter|p»«punctuation|: »«constant|Point»«punctuation|): »«keyword|number»
+«keyword|	return »«constant|math»«punctuation|.»«function|sqrt»«punctuation|(»«constant|p»«punctuation|.»«constant|x »«keyword|^ »«constant|2 »«keyword|+ »«constant|p»«punctuation|.»«constant|y »«keyword|^ »«constant|2»«punctuation|)»
+«keyword|end»
+
+«keyword|local »«constant|total»«punctuation|: »«keyword|number = »«constant|0»
+«keyword|for »«constant|i»«punctuation|, »«constant|v »«keyword|in »«function|ipairs»«punctuation|({ »«constant|1»«punctuation|, »«constant|2.5»«punctuation|, »«constant|0xFF »«punctuation|}) »«keyword|do»
+«keyword|	if »«constant|v »«keyword|> »«constant|1 »«keyword|and »«constant|i »«keyword|~= »«constant|2 »«keyword|then»
+«constant|		total »«keyword|+= »«constant|v»
+«keyword|	elseif not »«constant|v »«keyword|then»
+«keyword|		continue»
+«keyword|	end»
+«keyword|end»
+«keyword|local »«constant|s »«keyword|= »«string|`total=»«punctuation|{»«constant|total»«punctuation|}»«string|\n` »«keyword|.. »«string|"str" »«keyword|.. »«string|'single'»
+«keyword|while »«constant|true »«keyword|do break end»
+«keyword|return »«punctuation|{ »«constant|length »«keyword|= »«constant|length»«punctuation|, »«constant|total »«keyword|= »«constant|total»«punctuation|, »«constant|flag »«keyword|= »«constant|true»«punctuation|, »«constant|none »«keyword|= »«constant|nil »«punctuation|}»

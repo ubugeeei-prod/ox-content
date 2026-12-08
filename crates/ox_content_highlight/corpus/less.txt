@@ -1,0 +1,11 @@
+@brand: #ff0066;
+@gap: 1.5rem;
+.mixin(@radius: 4px) { border-radius: @radius; }
+// line comment
+.card {
+  color: darken(@brand, 10%);
+  margin: (@gap * 2) auto;
+  .mixin(8px);
+  &:hover { color: lighten(@brand, 10%); }
+  @media (min-width: 640px) { padding: @gap; }
+}

@@ -1,0 +1,25 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|" comment»
+«keyword|set »«constant|nocompatible»
+«keyword|let »«constant|g:»mapleader «keyword|= »«string|' '»
+«keyword|let »«constant|s:»count «keyword|= »«constant|10»
+«keyword|function! »«constant|s:»«function|Run»«punctuation|(»«parameter|cmd»«punctuation|, ...) »«keyword|abort»
+«keyword|  let »«constant|l:»output «keyword|= »«function|execute»«punctuation|(»«constant|a:»cmd«punctuation|)»
+«keyword|  if »«function|empty»«punctuation|(»«constant|l:»output«punctuation|) »«keyword||| »«constant|a:0 »«keyword|> »«constant|1»
+«keyword|    echoerr »«string|'empty: ' »«punctuation|. »«constant|a:»cmd
+«keyword|    return »«constant|v:»false
+«keyword|  endif»
+«keyword|  for» item «keyword|in »«function|split»«punctuation|(»«constant|l:»output«punctuation|, »«string|"\n"»«punctuation|)»
+«keyword|    echo» item
+«keyword|  endfor»
+«keyword|  return »«constant|1»
+«keyword|endfunction»
+«keyword|nnoremap »«constant|<silent> »«keyword|<»«constant|leader»«keyword|>»r :call «keyword|<»«constant|SID»«keyword|>»Run('ls')«keyword|<»«constant|CR»«keyword|>»
+«keyword|augroup »«constant|demo»
+«keyword|  autocmd!»
+«keyword|  autocmd »«constant|BufWritePre »«string|*»«keyword|.»«string|ts »«keyword|call »«constant|s:»«function|Run»«punctuation|(»«string|'fmt'»«punctuation|)»
+«keyword|augroup »«constant|END»
+«keyword|command! »«constant|-nargs»«keyword|=»«constant|1 »«function|Greet»«string| echo <q-args>»

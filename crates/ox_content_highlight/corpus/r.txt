@@ -1,0 +1,18 @@
+#!/usr/bin/env Rscript
+library(dplyr)
+# comment
+greet <- function(name = "world", n = 1L, ...) {
+  if (is.null(name) || n < 1) {
+    stop("bad input")
+  } else if (n == 1) {
+    return(paste0("Hello, ", name, "!\n"))
+  }
+  for (i in seq_len(n)) print(i)
+  while (TRUE) break
+  repeat { next }
+}
+df <- data.frame(x = c(1, 2.5, NA), y = c("a", 'b', NULL), stringsAsFactors = FALSE)
+result <- df |> filter(x > 1) %>% mutate(z = x^2, w = stats::sd(x))
+lst <- list(a = TRUE, b = Inf, c = NaN, d = 0x1F, e = 1e-3)
+f <- \(x) x + 1
+df$x[[1]] <- lst[["a"]]

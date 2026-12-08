@@ -10,6 +10,7 @@
 mod case;
 mod color_math;
 mod color_readme;
+mod color_syntax;
 mod color_tokens;
 mod colors;
 mod css;

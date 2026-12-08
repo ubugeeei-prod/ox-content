@@ -93,7 +93,7 @@ fn mdx_highlights_custom_element_closing_tags() {
     let closing = html.split("&lt;/").nth(1).expect("closing tag should be present");
 
     assert!(closing.contains("WebContainer"), "{html}");
-    assert!(closing.contains("--octc-syntax-token-constant"), "{html}");
+    assert!(closing.contains("--octc-syntax-token-keyword"), "{html}");
     assert!(closing.contains("--octc-syntax-token-punctuation"), "{html}");
 }
 
@@ -130,6 +130,6 @@ fn html_highlights_tab_custom_elements() {
     assert!(html.contains("--octc-syntax-token-string"), "{html}");
     assert!(html.contains("tabs"), "{html}");
     assert!(html.contains("tab"), "{html}");
-    assert!(closing.contains("--octc-syntax-token-constant"), "{html}");
+    assert!(closing.contains("--octc-syntax-token-keyword"), "{html}");
     assert!(closing.contains("--octc-syntax-token-punctuation"), "{html}");
 }

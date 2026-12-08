@@ -1,0 +1,24 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|%% comment»
+«keyword|-module»«punctuation|(»«constant|demo»«punctuation|).»
+«keyword|-export»«punctuation|([»«function|greet»«keyword|/»«constant|1»«punctuation|, »«function|sum»«keyword|/»«constant|2»«punctuation|]).»
+«keyword|-include_lib»«punctuation|(»«string|"kernel/include/logger.hrl"»«punctuation|).»
+«keyword|-define»«punctuation|(»«constant|MAX»«punctuation|, »«constant|10»«punctuation|).»
+«keyword|-record»«punctuation|(»«constant|user»«punctuation|, {»«constant|name »«keyword|:: »«function|binary»«punctuation|(), »«constant|age »«keyword|= »«constant|0 »«keyword|:: »«function|non_neg_integer»«punctuation|()}).»
+«keyword|-type »«function|result»«punctuation|() »«keyword|:: »«punctuation|{»«constant|ok»«punctuation|, »«function|term»«punctuation|()} »«keyword|| »«punctuation|{»«constant|error»«punctuation|, »«function|atom»«punctuation|()}.»
+
+«keyword|-spec »«function|greet»«punctuation|(»«function|binary»«punctuation|() »«keyword|| »«constant|undefined»«punctuation|) »«keyword|-> »«function|binary»«punctuation|().»
+«function|greet»«punctuation|(»«constant|undefined»«punctuation|) »«keyword|-> »«punctuation|<<»«string|"Hello, world!\n"»«punctuation|>>;»
+«function|greet»«punctuation|(»Name«punctuation|) »«keyword|when »«function|is_binary»«punctuation|(»Name«punctuation|), »«function|byte_size»«punctuation|(»Name«punctuation|) »«keyword|> »«constant|0 »«keyword|->»
+«punctuation|    <<»«string|"Hello, "»«punctuation|,» Name«keyword|/»«constant|binary»«punctuation|, »«string|"!"»«punctuation|>>.»
+
+«function|sum»«punctuation|(»List«punctuation|,» Acc«punctuation|) »«keyword|->»
+    F «keyword|= fun»«punctuation|(»X«punctuation|,» A«punctuation|) »«keyword|->» X «keyword|* »«constant|2 »«keyword|+» A «keyword|end»«punctuation|,»
+«keyword|    case »«constant|lists»«keyword|:»«function|foldl»«punctuation|(»F«punctuation|,» Acc«punctuation|,» List«punctuation|) »«keyword|of»
+        N «keyword|when» N «keyword|> ?»«constant|MAX »«keyword|-> »«punctuation|{»«constant|error»«punctuation|, »«constant|too_big»«punctuation|};»
+        N «keyword|-> »«punctuation|{»«constant|ok»«punctuation|,» N«punctuation|, »«keyword|#»«constant|user»«punctuation|{»«constant|name »«keyword|= »«punctuation|<<»«string|"a"»«punctuation|>>}, [»H «keyword|||» H «keyword|<-» List«punctuation|,» H «keyword|rem »«constant|2 »«keyword|=:= »«constant|0»«punctuation|], »«constant|$c»«punctuation|,» 1.5e3«punctuation|, »«constant|16#FF»«punctuation|}»
+«keyword|    end»«punctuation|,»
+«keyword|    try »«function|throw»«punctuation|(»«constant|boom»«punctuation|) »«keyword|catch »«comment|_»«keyword|:»Reason «keyword|-> »«constant|io»«keyword|:»«function|format»«punctuation|(»«string|"~p~n"»«punctuation|, [»Reason«punctuation|]) »«keyword|after »«constant|ok »«keyword|end»«punctuation|.»

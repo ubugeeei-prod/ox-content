@@ -1,0 +1,29 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env lua»
+«comment|-- comment»
+«comment|--[[ block»
+«comment|comment ]]»
+«keyword|local »«constant|M »«keyword|= »«punctuation|{}»
+«keyword|local» version «punctuation|<»const«punctuation|> »«keyword|= »«string|"1.0"»
+
+«keyword|function »«constant|M»«punctuation|.»«function|fib»«punctuation|(»«parameter|n»«punctuation|)»
+«keyword|  if »«parameter|n »«keyword|< »«constant|2 »«keyword|then»
+«keyword|    return »«parameter|n»
+«keyword|  elseif »«parameter|n »«keyword|== »«constant|nil »«keyword|then»
+«function|    error»«punctuation|(»«string|"nil"»«punctuation|)»
+«keyword|  end»
+«keyword|  for» i «keyword|= »«constant|1»«punctuation|, »«constant|10»«punctuation|, »«constant|2 »«keyword|do »«function|print»«punctuation|(»i«punctuation|, »«constant|true»«punctuation|, »«constant|false»«punctuation|, »«constant|nil»«punctuation|) »«keyword|end»
+«keyword|  for» k«punctuation|,» v «keyword|in »«function|pairs»«punctuation|({ »«constant|a »«keyword|= »«constant|1»«punctuation|, [»«constant|2»«punctuation|] »«keyword|= »«string|"x" »«punctuation|}) »«keyword|do» io«punctuation|.»«function|write»«punctuation|(»k«punctuation|,» v«punctuation|, »«string|"»«constant|\n»«string|"»«punctuation|) »«keyword|end»
+«keyword|  while »«constant|true »«keyword|do break end»
+«keyword|  repeat» n «keyword|=» n «keyword|- »«constant|1 »«keyword|until» n «keyword|<= »«constant|0»
+«keyword|  local» s «keyword|= »«string|[[long string]] »«keyword|.. »«string|'single' »«keyword|.. #»«constant|M»
+«keyword|  return »«constant|M»«punctuation|.»«function|fib»«punctuation|(»«parameter|n »«keyword|- »«constant|1»«punctuation|) »«keyword|+ »«constant|M»«punctuation|.»«function|fib»«punctuation|(»«parameter|n »«keyword|- »«constant|2»«punctuation|), »«constant|0xff»«punctuation|, »«constant|1.5e3»
+«keyword|end»
+
+«function|setmetatable»«punctuation|(»«constant|M»«punctuation|, { »«function|__index »«keyword|= function»«punctuation|(»«parameter|_»«punctuation|, »«parameter|key»«punctuation|) »«keyword|return »«parameter|key »«keyword|end »«punctuation|})»
+«keyword|goto» done
+«punctuation|::»«keyword|done»«punctuation|::»
+«keyword|return »«constant|M»

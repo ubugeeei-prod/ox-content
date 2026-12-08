@@ -1,0 +1,12 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«comment|! another comment»
+«constant|app»«punctuation|.»«constant|name»«keyword|=»«string|Demo»
+«constant|app»«punctuation|.»«constant|port »«keyword|= »«string|8080»
+«constant|app»«punctuation|.»«constant|debug»«keyword|: »«string|true»
+«constant|DATABASE_URL»«keyword|=»«string|"postgres://user:pass@localhost/db"»
+«constant|path »«keyword|= »«string|C:»«constant|\\»«string|Users»«constant|\\»«string|demo »«punctuation|\»
+«string|       continued»

@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env fish»
+«keyword|function »«function|greet »«constant|--argument-names» who
+«function|  set »«constant|-l» branch «punctuation|(»«function|git» branch «constant|--show-current»«punctuation|)»
+«keyword|  if »«function|test »«constant|-n »«string|"»«constant|$who»«string|"»«punctuation|; »«keyword|and not »«function|string» match «constant|-q »«string|'x*' »«constant|$who»
+«function|    echo »«string|"Hello, »«constant|$who»«string| on »«constant|$branch»«string|" »«keyword|| »«function|string» upper
+«keyword|  else if »«function|set »«constant|-q» argv«punctuation|[»«constant|1»«punctuation|]»
+«keyword|    return »«constant|1»
+«keyword|  end»
+«keyword|  for» f «keyword|in» *.md
+«function|    cat »«constant|$f »«keyword|>» /dev/null «comment|# comment»
+«keyword|  end»
+«keyword|  switch »«constant|$who»
+«keyword|    case» a b
+«function|      echo» one
+«keyword|    case »«string|'*'»
+«function|      echo» other
+«keyword|  end»
+«keyword|end»

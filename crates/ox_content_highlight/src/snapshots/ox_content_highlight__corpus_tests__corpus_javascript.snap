@@ -1,0 +1,27 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env node»
+«string|"use strict"»«punctuation|;»
+«keyword|import» fs«punctuation|, {» promises «keyword|as» fsp «punctuation|} »«keyword|from »«string|"node:fs"»«punctuation|;»
+«keyword|const »«punctuation|{» a«punctuation|, »«constant|b»«punctuation|: [»c «keyword|= »«constant|1»«punctuation|, »«keyword|...»rest«punctuation|] } »«keyword|= »«function|require»«punctuation|(»«string|"./x.cjs"»«punctuation|);»
+
+«keyword|export default class »«function|Queue »«keyword|extends »«function|EventEmitter »«punctuation|{»
+«keyword|  static »«constant|#instances »«keyword|= »«constant|0»«punctuation|;»
+«constant|  #items »«keyword|= »«punctuation|[];»
+«keyword|  get »«function|length»«punctuation|() { »«keyword|return »«constant|this»«punctuation|.»«constant|#items»«punctuation|.»«constant|length»«punctuation|; }»
+«keyword|  async »«function|push»«punctuation|(»item«punctuation|, {» retry «keyword|= »«constant|3 »«punctuation|} »«keyword|= »«punctuation|{}) {»
+«keyword|    try »«punctuation|{»
+«keyword|      await »«constant|this»«punctuation|.»«function|emit»«punctuation|(»«string|"push"»«punctuation|,» item «keyword|?? »«constant|null»«punctuation|);»
+«punctuation|    } »«keyword|catch »«punctuation|(»error«punctuation|) {»
+«constant|      console»«punctuation|.»«function|error»«punctuation|(»«string|`failed: »«punctuation|${»error«punctuation|.»«constant|message»«punctuation|}»«string|`»«punctuation|,» retry«punctuation|);»
+«punctuation|    } »«keyword|finally »«punctuation|{»
+«function|      Queue»«punctuation|.»«constant|#instances »«keyword|+= »«constant|1»«punctuation|;»
+«punctuation|    }»
+«punctuation|  }»
+«punctuation|}»
+«keyword|function* »«function|gen»«punctuation|() { »«keyword|yield* »«punctuation|[»«constant|1»«punctuation|, »«constant|2.5e3»«punctuation|, »«constant|0b101»«punctuation|, »«constant|NaN»«punctuation|, »«constant|Infinity»«punctuation|]; }»
+«keyword|const »«function|fn »«keyword|= async »«punctuation|(»x«punctuation|) »«keyword|=> typeof» x «keyword|=== »«string|"string" »«keyword|?» x«punctuation|.»«function|replace»«punctuation|(»«string|/»«constant|\s»«keyword|+»«string|/g»«punctuation|, »«string|" "»«punctuation|) : »«keyword|void »«constant|0»«punctuation|;»
+«keyword|label»«punctuation|: »«keyword|for »«punctuation|(»«keyword|let» i «keyword|= »«constant|0»«punctuation|;» i «keyword|< »«constant|3»«punctuation|;» i«keyword|++»«punctuation|) { »«keyword|if »«punctuation|(»i «keyword|in» obj«punctuation|) »«keyword|continue label»«punctuation|; »«keyword|else break»«punctuation|; }»
+«keyword|export »«punctuation|{ »«function|fn »«keyword|as» default2«punctuation|,» gen «punctuation|};»

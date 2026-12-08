@@ -1,0 +1,22 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«constant|<!doctype html»«punctuation|>»
+«punctuation|<»«keyword|html »«constant|lang»«punctuation|=»«string|"en"»«punctuation|>»
+«punctuation|  <»«keyword|head»«punctuation|>»
+«punctuation|    <»«keyword|meta »«constant|charset»«punctuation|=»«string|"utf-8" »«punctuation|/>»
+«punctuation|    <»«keyword|title»«punctuation|>»Demo «constant|&amp;» test«punctuation|</»«keyword|title»«punctuation|>»
+«punctuation|    <»«keyword|style»«punctuation|>»
+«function|      .a »«keyword|> b »«punctuation|{ »«constant|color»«punctuation|:» red«punctuation|; }»
+«punctuation|    </»«keyword|style»«punctuation|>»
+«punctuation|  </»«keyword|head»«punctuation|>»
+«punctuation|  <»«keyword|body »«constant|class»«punctuation|=»«string|"page" »«constant|data-x»«punctuation|=»«string|'1'»«punctuation|>»
+«comment|    <!-- comment -->»
+«punctuation|    <»«keyword|button »«constant|type»«punctuation|=»«string|"button" »«constant|onclick»«punctuation|=»«string|"go(1)" »«constant|disabled»«punctuation|>»Go«punctuation|</»«keyword|button»«punctuation|>»
+«punctuation|    <»«keyword|my-element »«constant|some-attr»«punctuation|=»«string|"v"»«punctuation|><»«keyword|slot »«constant|name»«punctuation|=»«string|"x"»«punctuation|></»«keyword|slot»«punctuation|></»«keyword|my-element»«punctuation|>»
+«punctuation|    <»«keyword|script »«constant|type»«punctuation|=»«string|"module"»«punctuation|>»
+«keyword|      const» answer «keyword|= await »«function|fetch»«punctuation|(»«string|"/api"»«punctuation|).»«function|then»«punctuation|((»r«punctuation|) »«keyword|=>» r«punctuation|.»«function|json»«punctuation|());»
+«punctuation|    </»«keyword|script»«punctuation|>»
+«punctuation|  </»«keyword|body»«punctuation|>»
+«punctuation|</»«keyword|html»«punctuation|>»

@@ -1,0 +1,32 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|defmodule »«constant|Demo.User »«keyword|do»
+«comment|  @moduledoc "Docs."»
+«keyword|  use »«constant|GenServer»
+«keyword|  alias »«constant|Demo»«keyword|.»«punctuation|{»«constant|Repo»«punctuation|, »«constant|Mailer»«punctuation|}»
+«constant|  @max 10»
+«keyword|  defstruct »«punctuation|[»«constant|:name»«punctuation|, »«constant|age: 0»«punctuation|]»
+
+«comment|  @doc "Greets."»
+«constant|  @spec »«function|greet»«punctuation|(»«function|t»«punctuation|(), »«function|keyword»«punctuation|()) »«keyword|:: »«constant|String»«keyword|.»«function|t»«punctuation|()»
+«keyword|  def »«function|greet»«punctuation|(%»«constant|__MODULE__»«punctuation|{»«constant|name: »name«punctuation|} »«keyword|=» user«punctuation|,» opts «keyword|\\ »«punctuation|[]) »«keyword|when »«function|is_binary»«punctuation|(»name«punctuation|) »«keyword|do»
+    loud? «keyword|= »«constant|Keyword»«keyword|.»«function|get»«punctuation|(»opts«punctuation|, »«constant|:loud»«punctuation|, »«constant|false»«punctuation|)»
+    msg «keyword|= »«string|"Hello, »«punctuation|#{»name«punctuation|}»«string|!»«constant|\n»«string|"»
+«keyword|    if» loud?«punctuation|, »«constant|do: String»«keyword|.»«function|upcase»«punctuation|(»msg«punctuation|), »«constant|else: »msg
+«keyword|  end»
+
+«keyword|  defp »«function|count»«punctuation|(»list«punctuation|) »«keyword|do»
+    list
+«keyword|    |> »«constant|Enum»«keyword|.»«function|filter»«punctuation|(»«keyword|&»«punctuation|(»«keyword|&1 > »«constant|1»«punctuation|))»
+«keyword|    |> »«constant|Enum»«keyword|.»«function|map»«punctuation|(»«keyword|fn» x «keyword|->» x «keyword|* »«constant|2.5 »«keyword|end»«punctuation|)»
+«keyword|    |> case do»
+«punctuation|      [] »«keyword|-> »«punctuation|{»«constant|:error»«punctuation|, »«constant|:empty»«punctuation|}»
+«punctuation|      [»h «keyword|| »«comment|_»«punctuation|] »«keyword|=» all «keyword|-> »«punctuation|{»«constant|:ok»«punctuation|,» h«punctuation|, »«function|length»«punctuation|(»all«punctuation|), »«constant|nil»«punctuation|, »«constant|true»«punctuation|, »«string|~r/re»«keyword|+»«string|/i»«punctuation|, »«string|'c'»«punctuation|, »«constant|0x1F»«punctuation|}»
+«keyword|    end»
+«keyword|  rescue»
+    e «keyword|in »«constant|ArgumentError »«keyword|-> reraise» e«punctuation|, »«constant|__STACKTRACE__»
+«keyword|  end»
+«comment|  # comment»
+«keyword|end»

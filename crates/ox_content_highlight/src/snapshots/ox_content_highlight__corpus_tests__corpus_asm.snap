@@ -1,0 +1,23 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|; comment»
+«function|section» .data
+«keyword|msg»«punctuation|:    »«function|db »«string|"Hello, world!"»«punctuation|, »«constant|0x0a»«punctuation|, »«constant|0»
+«function|len     »«constant|equ» $ «keyword|- »«constant|msg»
+
+«function|section» .text
+«function|global »«constant|_start»
+«keyword|_start»«punctuation|:»
+«function|    mov »«constant|rax»«punctuation|, »«constant|1          »«comment|; write»
+«function|    mov »«constant|rdi»«punctuation|, »«constant|1»
+«function|    lea »«constant|rsi»«punctuation|, [»«constant|rel» msg«punctuation|]»
+«function|    mov »«constant|rdx»«punctuation|, »«constant|len»
+«function|    syscall»
+«function|    cmp »«constant|rax»«punctuation|, »«constant|0»
+«function|    jne» .error
+«function|    xor »«constant|edi»«punctuation|, »«constant|edi»
+.error«punctuation|:»
+«function|    mov »«constant|eax»«punctuation|, »«constant|60»
+«function|    syscall»

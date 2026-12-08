@@ -75,8 +75,29 @@ fn aliases_resolve_to_the_same_grammar() {
     for alias in ["zig", "r", "rscript"] {
         assert!(supports(alias), "{alias} should be supported");
     }
-    assert!(!supports("assembly"));
-    assert!(!supports("asm"));
+    for alias in ["asm", "assembly", "nasm"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    for alias in ["scss", "svelte", "astro", "erb", "ejs", "jinja", "nunjucks", "heex"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    for alias in ["dart", "perl", "erlang", "elm", "gleam", "solidity", "sol", "groovy", "gradle"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    for alias in ["gdscript", "luau", "scheme", "elisp", "matlab", "starlark", "bazel"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    for alias in ["bat", "cmd", "proto", "protobuf", "prisma", "bicep", "nginx", "kdl"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    for alias in ["ini", "npmrc", "properties", "dotenv", ".env", "requirements", "regex"] {
+        assert!(supports(alias), "{alias} should be supported");
+    }
+    // No grammar is bundled for these, and none is borrowed from a
+    // neighbouring language.
+    for tag in ["llvm", "clojure", "ocaml", "julia", "sass"] {
+        assert!(!supports(tag), "{tag} should stay unhighlighted");
+    }
     assert_eq!(
         highlight_to_html("const a = 1;", "ts"),
         highlight_to_html("const a = 1;", "typescript")
@@ -151,24 +172,9 @@ fn plain_text_renders_without_tokenizing() {
     // `text` is the third most common fence tag in the documentation corpus.
     // Declining it would send those pages to the fallback highlighter purely
     // to render prose, which is the cost this avoids.
-    for lang in [
-        "text",
-        "plaintext",
-        "txt",
-        "plain",
-        "dotenv",
-        "env",
-        ".env",
-        "gitignore",
-        "dockerignore",
-        "npmrc",
-        "yarnrc",
-        "properties",
-        "ini",
-        "conf",
-        "config",
-        "TEXT",
-    ] {
+    for lang in
+        ["text", "plaintext", "txt", "plain", "gitignore", "dockerignore", "yarnrc", "conf", "TEXT"]
+    {
         assert!(supports(lang), "{lang} should be supported");
     }
 
