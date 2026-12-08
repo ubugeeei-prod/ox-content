@@ -45,6 +45,7 @@ pub use markdown::{
     build_search_index_from_directory_with_options, build_search_index_json,
     extract_search_document_from_source,
     extract_search_document_from_source_with_transform_options, search_document_id,
+    search_document_url,
 };
 pub use query::{SearchOptions, SearchResult, SearchResultMetadata, SearchResultRanking};
 pub use runtime::{

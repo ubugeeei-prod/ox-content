@@ -1,6 +1,8 @@
 use ox_content_transform::{ConditionalBlockOptions, PublishStateOptions};
 
-use super::{SearchIndexBuildOptions, build_search_index_from_directory_with_options};
+use super::{
+    SearchIndexBuildOptions, build_search_index_from_directory_with_options, search_document_url,
+};
 
 fn write_tree(root: &std::path::Path, files: &[(&str, &str)]) {
     for (relative, source) in files {
@@ -219,5 +221,76 @@ fn include_drafts_keeps_wip_out_of_unlisted() {
         }),
     ));
     assert_eq!(titles, vec!["Draft".to_string()]);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+fn urls(index_json: &str) -> Vec<(String, String)> {
+    let index: serde_json::Value = serde_json::from_str(index_json).unwrap();
+    let mut urls: Vec<(String, String)> = index["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|doc| {
+            (doc["id"].as_str().unwrap().to_string(), doc["url"].as_str().unwrap().to_string())
+        })
+        .collect();
+    urls.sort();
+    urls
+}
+
+#[test]
+fn search_document_url_follows_the_ssg_page_layout() {
+    assert_eq!(search_document_url("/", "index", None), "/index");
+    assert_eq!(search_document_url("/", "guide/index", None), "/guide/index");
+    assert_eq!(search_document_url("/", "index", Some(".html")), "/index.html");
+    assert_eq!(
+        search_document_url("/docs/", "guide/index", Some(".html")),
+        "/docs/guide/index.html"
+    );
+    assert_eq!(search_document_url("/docs/", "guide", Some(".html")), "/docs/guide/index.html");
+    assert_eq!(search_document_url("/", "guide/setup", Some("")), "/guide/setup/index");
+}
+
+#[test]
+fn page_extension_points_document_urls_at_generated_pages() {
+    let root = std::env::temp_dir().join(format!("ox-search-page-urls-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write_tree(
+        &root,
+        &[("index.md", "# Home\n"), ("hoge/index.md", "# Hoge\n"), ("guide/setup.md", "# Setup\n")],
+    );
+
+    let default_urls = urls(&build_search_index_from_directory_with_options(
+        root.to_str().unwrap(),
+        "/",
+        &[".md".to_string()],
+        None,
+    ));
+    assert_eq!(
+        default_urls,
+        [
+            ("guide/setup".to_string(), "/guide/setup".to_string()),
+            ("hoge/index".to_string(), "/hoge/index".to_string()),
+            ("index".to_string(), "/index".to_string()),
+        ]
+    );
+
+    let page_urls = urls(&build_search_index_from_directory_with_options(
+        root.to_str().unwrap(),
+        "/docs/",
+        &[".md".to_string()],
+        Some(&SearchIndexBuildOptions {
+            page_extension: Some(".html".to_string()),
+            ..SearchIndexBuildOptions::default()
+        }),
+    ));
+    assert_eq!(
+        page_urls,
+        [
+            ("guide/setup".to_string(), "/docs/guide/setup/index.html".to_string()),
+            ("hoge/index".to_string(), "/docs/hoge/index.html".to_string()),
+            ("index".to_string(), "/docs/index.html".to_string()),
+        ]
+    );
     let _ = std::fs::remove_dir_all(&root);
 }
