@@ -31,7 +31,7 @@ pub(super) fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
     let mut floor_line_start = 0;
     // The first `]:` at or after `from`, the token every reference or
     // footnote definition contains.
-    let next_closer = |from: usize| find_pair(&bytes[from..], b']', b':').map(|at| from + at);
+    let next_closer = |from: usize| next_closer(bytes, from);
     let Some(mut closer) = next_closer(0) else {
         return false;
     };
@@ -77,6 +77,38 @@ pub(super) fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
     }
 }
 
+/// The first `]:` at or after `from`.
+///
+/// In real documents a `]` is a link's, followed by `(` or `[`, and links
+/// are far apart, so jumping from `]` to `]` with `memchr` reads far fewer
+/// instructions than testing every byte pair. Each miss restarts the
+/// search, though, so bracket-dense text would pay a call per byte: after
+/// [`DENSE_MISSES`] misses closer together than [`DENSE_GAP`] bytes, the
+/// rest of the search tests pairs instead, exactly as it did before.
+fn next_closer(bytes: &[u8], from: usize) -> Option<usize> {
+    let mut at = from;
+    let mut dense = 0;
+    while let Some(offset) = memchr::memchr(b']', &bytes[at..]) {
+        let found = at + offset;
+        if bytes.get(found + 1) == Some(&b':') {
+            return Some(found);
+        }
+        at = found + 1;
+        if offset < DENSE_GAP {
+            dense += 1;
+            if dense == DENSE_MISSES {
+                return find_pair(&bytes[at..], b']', b':').map(|pair| at + pair);
+            }
+        }
+    }
+    None
+}
+
+/// A miss this close to the previous `]` counts toward [`DENSE_MISSES`].
+const DENSE_GAP: usize = 16;
+/// Close misses after which [`next_closer`] switches to the pair scan.
+const DENSE_MISSES: u32 = 8;
+
 /// How far a reference opener may sit before its `]:`: the bracket, at most
 /// 1,000 label bytes, then the closing bracket.
 const MAX_LABEL_REACH: usize = 1001;
@@ -99,8 +131,9 @@ fn line_opener(source: &str, line_start: usize, before: usize) -> Option<usize> 
 mod tests {
     use memchr::{memchr, memmem, memrchr2};
 
-    use super::has_definition_candidate;
+    use super::{has_definition_candidate, next_closer};
     use crate::parser::line_scan::line_end as scan_line_end;
+    use crate::parser::pair_scan::find_pair;
     use crate::parser::reference::strip_quote_markers;
 
     /// The opener-driven gate this one replaced.
@@ -257,5 +290,32 @@ mod tests {
         let long_footnote = definition_with_label_len("[^", 1001);
         assert!(has_definition_candidate(&long_footnote, true));
         assert!(!has_definition_candidate(&long_footnote, false));
+    }
+
+    #[test]
+    fn next_closer_matches_the_pair_scan_at_every_bracket_density() {
+        // `]` runs from sparse (jumped with memchr) to dense (handed to the
+        // pair scan), with and without a `]:` at every offset after them.
+        let mut buf = [b'a'; 160];
+        for gap in [0usize, 1, 7, 14, 15, 16, 17, 40] {
+            for at in 0..buf.len() {
+                for with_closer in [false, true] {
+                    buf.fill(b'a');
+                    let mut i = 0;
+                    while i < at {
+                        buf[i] = b']';
+                        i += gap + 1;
+                    }
+                    if with_closer && at + 1 < buf.len() {
+                        buf[at] = b']';
+                        buf[at + 1] = b':';
+                    }
+                    for from in [0, 1, at / 2] {
+                        let want = find_pair(&buf[from..], b']', b':').map(|pair| from + pair);
+                        assert_eq!(next_closer(&buf, from), want, "gap {gap} at {at} from {from}");
+                    }
+                }
+            }
+        }
     }
 }
