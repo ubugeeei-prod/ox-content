@@ -56,3 +56,15 @@ both token arrays and serialized indexes. `OX_CONTENT_PERF_MILLIS` controls each
 sample duration; base/head must use the same `OX_CONTENT_PERF_FIXTURES` root.
 The paired Actions matrix repeats the experiment with independent build targets,
 seven alternating rounds, focused tests and Clippy.
+
+## Guard refinement from x86 screening
+
+[Initial x86 screening](results/2026-12-09-tokenization-x86-screening.json),
+[Actions run 48145314080](https://github.com/ubugeeei-prod/ox-content/actions/runs/48145314080),
+confirmed a 31.1% documentation index-build reduction but showed a 4.2%
+mixed-tail index-tokenization regression. The candidate now checks small byte
+samples at both ends before the full ASCII predicate on long inputs. A negative
+sample selects the original Unicode path immediately; positive samples still
+require full validation, so non-ASCII in the middle cannot enter the byte path.
+A position sweep injects Unicode at every byte offset into an ASCII string.
+The refined revision is remeasured in Actions before adoption.

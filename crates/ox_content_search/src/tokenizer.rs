@@ -10,7 +10,7 @@ use compact_str::CompactString;
 /// - Filters out stopwords
 /// - Handles CJK characters (Japanese, Chinese, Korean)
 pub fn tokenize(text: &str) -> Vec<String> {
-    if text.is_ascii() {
+    if has_only_ascii(text) {
         return tokenize_ascii::<false>(text);
     }
     let mut tokens = Vec::new();
@@ -51,7 +51,7 @@ pub fn tokenize(text: &str) -> Vec<String> {
 
 /// Tokenizes text for query (less strict than indexing).
 pub fn tokenize_query(text: &str) -> Vec<String> {
-    if text.is_ascii() {
+    if has_only_ascii(text) {
         return tokenize_ascii::<true>(text);
     }
     let mut tokens = Vec::new();
@@ -80,6 +80,17 @@ pub fn tokenize_query(text: &str) -> Vec<String> {
     }
 
     tokens
+}
+
+// Reject a mixed input cheaply when either end already contains non-ASCII.
+// Positive samples still require the complete check before byte slicing.
+#[inline]
+fn has_only_ascii(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    if bytes.len() > 64 && (!bytes[..16].is_ascii() || !bytes[bytes.len() - 16..].is_ascii()) {
+        return false;
+    }
+    bytes.is_ascii()
 }
 
 // ASCII boundaries are UTF-8 boundaries. Slice the original input instead of

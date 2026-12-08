@@ -64,3 +64,13 @@ fn mixed_scripts_and_long_ascii_prefixes_keep_unicode_semantics() {
     check(&format!("{}日本語 ABC", "configuration ".repeat(1000)));
     check(&format!("naïveté {}", "configuration ".repeat(1000)));
 }
+
+#[test]
+fn ascii_end_samples_never_skip_validation_of_the_middle() {
+    let ascii = "aB_ ".repeat(64);
+    for at in 0..=ascii.len() {
+        let mut mixed = ascii.clone();
+        mixed.insert_str(at, "é日本語");
+        check(&mixed);
+    }
+}
