@@ -20,8 +20,10 @@ Both types instantiate the same scoring and result-construction procedure.
 Prefix resolution peeks at two matching vocabulary terms, then replays those
 two entries and directly traverses the remaining iterator. It preserves term
 order without rescanning, allocating a term plan, or chaining an extra branch
-through every remaining vocabulary entry. Legacy tuple deduplication compares
-field/kind metadata before potentially comparing strings.
+through every remaining vocabulary entry. Legacy tuple deduplication keeps the original derived equality outside Apple
+ARM. The measured Apple ARM path compares field/kind metadata before strings.
+Small empty-state constructors are explicitly inlined; the fact store is still
+chosen once per query. This is measured on each architecture, not assumed portable.
 
 The single-term precondition is checked by dispatch, including phrase and
 explicit-prefix exclusions. A debug assertion also checks the private invariant.
@@ -42,24 +44,24 @@ which already contains the previous five optimizations. Index construction is
 outside query timing. All 81 timed result receipts and 21 additional untimed
 prefix/fuzzy/overlap/repeated-token receipts match byte for byte.
 
-| Generated index  | Complete query / limit     |      Base | Candidate | Time change |
-| ---------------- | -------------------------- | --------: | --------: | ----------: |
-| 1,000 documents  | exact-k10                  |  75.02 us |  43.43 us |      -42.1% |
-| 50,000 documents | exact-k10                  |  2.907 ms |  1.311 ms |      -54.9% |
-| 50,000 documents | multi-k10                  |  3.501 ms |  3.522 ms |       +0.6% |
-| 50,000 documents | scoped-k10                 |  1.655 ms |  1.227 ms |      -25.9% |
-| 50,000 documents | phrase-k10                 | 13.411 ms | 13.318 ms |       -0.7% |
-| 50,000 documents | single-match prefix-k10    |  3.142 ms |  1.511 ms |      -51.9% |
-| 50,000 documents | two-match prefix-k10       |  3.774 ms |  3.738 ms |       -1.0% |
-| 50,000 documents | vocabulary-wide prefix-k10 |  6.963 ms |  7.023 ms |       +0.9% |
-| 50,000 documents | fuzzy-k10                  |  5.884 ms |  5.727 ms |       -2.7% |
+| Generated index | Complete query / limit |      Base | Candidate | Time change |
+| --------------- | ---------------------- | --------: | --------: | ----------: |
+| rank-1000       | exact-k10              |  0.075 ms |  0.043 ms |      -42.7% |
+| rank-50000      | exact-k10              |  2.846 ms |  1.285 ms |      -54.8% |
+| rank-50000      | multi-k10              |  3.397 ms |  3.431 ms |       +1.0% |
+| rank-50000      | scoped-k10             |  1.617 ms |  1.199 ms |      -25.9% |
+| rank-50000      | phrase-k10             | 13.178 ms | 13.282 ms |       +0.8% |
+| rank-50000      | prefix-k10             |  3.074 ms |  1.496 ms |      -51.3% |
+| rank-50000      | wide-prefix-k10        |  3.677 ms |  3.737 ms |       +1.6% |
+| rank-50000      | vocabulary-prefix-k10  |  6.792 ms |  6.812 ms |       +0.3% |
+| rank-50000      | fuzzy-k10              |  5.752 ms |  5.602 ms |       -2.6% |
 
-The 1,000-document vocabulary-wide prefix control changed +2.6% (about 3 us);
-other 1,000-document k10 fallback controls changed -1.5% to +0.8%. These are
-loaded native queries, not NAPI decoding, browser navigation or site builds.
+The wide-vocabulary k100 control changed +5.3% locally; k10 was +0.3%.
+The full receipt retains all 81 timed cases, including smaller controls. These
+are loaded native queries, not NAPI decoding, browser navigation or site builds.
 [All samples, source patch, compiler and fingerprints](results/2026-12-09-single-term-arm-pilot.json)
-identify the working-tree pilot. Clean x86 measurements gate adoption. Separate
-speedups are not multiplied.
+identify the latest working-tree pilot. Clean x86 measurements gate adoption.
+Separate speedups are not multiplied.
 
 ## Separate allocation-request profile
 
@@ -89,6 +91,14 @@ retained memory. Timing never uses the instrumented allocator.
 | Geometrically grown boxed slots                 | Both x86 drivers still showed two-term +7.9%.                                                          | [Ranking](results/2026-12-09-geometric-facts-ranking-x86-screening.json), [materialization](results/2026-12-09-geometric-facts-materialization-x86-screening.json), [local pilot](results/2026-12-09-boxed-slots-arm-pilot.json) |
 | First typed dispatcher                          | Local phrase +8.2% and vocabulary-wide prefix +9.4%; refined metadata comparisons and iterator replay. | [Source patch, all samples and counters](results/2026-12-09-typed-facts-v1-screening.json)                                                                                                                                       |
 
-These versions are not selected for adoption. Keeping the tuple-vector path for
+The second typed candidate was also held after
+[x86 run 48170022544](https://github.com/ubugeeei-prod/ox-content/actions/runs/48170022544):
+exact improved 74.6%, but two-term queries regressed 9.6% in materialization and
+19.3% in ranking. Its [x86 samples](results/2026-12-09-typed-facts-v2-materialization-x86-rejected.json)
+and [ARM pilot](results/2026-12-09-typed-facts-v2-arm-screening.json) remain available.
+The latest candidate restores original equality on x86 and inlines empty-state
+construction; its separate x86 confirmation is required before adoption.
+
+These earlier versions are not selected for adoption. Keeping the tuple-vector path for
 queries with multiple contributing terms avoids forcing every query into the
 single-term layout.

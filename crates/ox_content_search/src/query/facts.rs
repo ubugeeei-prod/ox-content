@@ -6,7 +6,8 @@ const FIELDS: [Field; 4] = [Field::Title, Field::Heading, Field::Body, Field::Co
 const KINDS: [MatchKind; 4] =
     [MatchKind::Term, MatchKind::Prefix, MatchKind::Fuzzy, MatchKind::Phrase];
 
-pub(super) trait FactStore<'a>: Default {
+pub(super) trait FactStore<'a>: Sized {
+    fn new() -> Self;
     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind);
     fn matches(&self) -> Vec<String>;
     fn count(&self) -> usize;
@@ -21,18 +22,24 @@ struct MatchReason<'a> {
 }
 
 // Keep the previous tuple representation for multi-term, phrase and fuzzy work.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(super) struct LegacyFacts<'a>(Vec<MatchReason<'a>>);
 
 impl<'a> FactStore<'a> for LegacyFacts<'a> {
-    #[inline]
+    #[inline(always)]
+    fn new() -> Self {
+        Self(Vec::new())
+    }
     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {
         let reason = MatchReason { term, field, kind };
-        if !self
+        #[cfg(all(target_arch = "aarch64", target_vendor = "apple"))]
+        let duplicate = self
             .0
             .iter()
-            .any(|known| known.field == field && known.kind == kind && known.term == term)
-        {
+            .any(|known| known.field == field && known.kind == kind && known.term == term);
+        #[cfg(not(all(target_arch = "aarch64", target_vendor = "apple")))]
+        let duplicate = self.0.contains(&reason);
+        if !duplicate {
             self.0.push(reason);
         }
     }
@@ -55,13 +62,17 @@ impl<'a> FactStore<'a> for LegacyFacts<'a> {
 
 // The dispatcher proves that one vocabulary term can contribute. Its complete
 // 4-field x 4-kind Boolean set fits inline; no per-candidate allocation is needed.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(super) struct SingleTermFacts<'a> {
     term: Option<&'a str>,
     mask: u16,
 }
 
 impl<'a> FactStore<'a> for SingleTermFacts<'a> {
+    #[inline(always)]
+    fn new() -> Self {
+        Self { term: None, mask: 0 }
+    }
     #[inline]
     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {
         debug_assert!(self.term.is_none_or(|known| known == term));
@@ -101,13 +112,17 @@ fn fact_bit(field: Field, kind: MatchKind) -> u16 {
     1 << (field * 4 + kind)
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(super) struct SearchCandidate<'a, F = LegacyFacts<'a>> {
     pub(super) score: f64,
     facts: F,
     borrow: PhantomData<&'a str>,
 }
 impl<'a, F: FactStore<'a>> SearchCandidate<'a, F> {
+    #[inline(always)]
+    pub(super) fn new() -> Self {
+        Self { score: 0.0, facts: F::new(), borrow: PhantomData }
+    }
     #[inline]
     pub(super) fn add_term_match(&mut self, term: &'a str, field: Field, kind: MatchKind) {
         self.facts.add(term, field, kind);

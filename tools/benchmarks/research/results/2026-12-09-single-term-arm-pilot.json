@@ -3,1185 +3,1256 @@
   "baselineCheckoutRevision": "216190b0162a2556ce3e42173df13baaa38ac0f7",
   "baselineDriverCopiedFromCandidate": true,
   "candidateWorkingTree": true,
-  "sourcePatchAgainstA652c2af": "diff --git a/crates/ox_content_search/src/query.rs b/crates/ox_content_search/src/query.rs\nindex 8d4492b9..a5abcb37 100644\n--- a/crates/ox_content_search/src/query.rs\n+++ b/crates/ox_content_search/src/query.rs\n@@ -1,14 +1,16 @@\n //! Search query engine with BM25 scoring.\n \n+mod dispatch;\n mod facts;\n+mod scoring;\n \n use rustc_hash::FxHashMap;\n \n use serde::{Deserialize, Serialize};\n \n-use crate::fuzzy::fuzzy_match_weight;\n use crate::index::SearchIndex;\n-use crate::scope::parse_search_query;\n+use crate::scope::SearchQuery;\n+use facts::FactStore;\n \n mod ranking;\n mod rich;\n@@ -17,8 +19,8 @@ mod snippet;\n pub use rich::{SearchResultMetadata, SearchResultRanking};\n \n use rich::{\n-    MatchKind, PHRASE_MATCH_BOOST, SearchCandidate, SearchConstraints, phrase_fields,\n-    phrase_tokens, result_aria_label, result_metadata, result_ranking, term_tokens,\n+    MatchKind, SearchCandidate, SearchConstraints, result_aria_label, result_metadata,\n+    result_ranking,\n };\n \n /// Search options.\n@@ -104,24 +106,18 @@ const MIN_PREFIX_MATCH_LEN: usize = 2;\n const SNIPPET_MAX_CHARS: usize = 150;\n \n impl SearchIndex {\n-    /// Searches the index with the given query.\n-    #[must_use]\n-    pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {\n-        if query.is_empty() || self.is_empty() {\n-            return Vec::new();\n-        }\n-\n-        let parsed_query = parse_search_query(query);\n-        if parsed_query.is_empty() {\n-            return Vec::new();\n-        }\n-        let constraints = SearchConstraints::from_query(&parsed_query);\n-\n-        let term_tokens = term_tokens(&parsed_query);\n-        let phrase_tokens = phrase_tokens(&parsed_query);\n+    fn search_with<'a, F: FactStore<'a>, I: Iterator<Item = &'a str>>(\n+        &'a self,\n+        parsed_query: &'a SearchQuery,\n+        term_tokens: &'a [String],\n+        phrase_tokens: &'a [String],\n+        options: &SearchOptions,\n+        mut prepared_prefixes: Option<([Option<&'a str>; 2], I)>,\n+    ) -> Vec<SearchResult> {\n+        let constraints = SearchConstraints::from_query(parsed_query);\n \n         // Calculate scores for each document. Borrowed facts drop before tokens.\n-        let mut doc_scores: FxHashMap<usize, SearchCandidate<'_>> = FxHashMap::default();\n+        let mut doc_scores: FxHashMap<usize, SearchCandidate<'a, F>> = FxHashMap::default();\n \n         let has_scoring_query = !term_tokens.is_empty()\n             || !phrase_tokens.is_empty()\n@@ -142,14 +138,35 @@ impl SearchIndex {\n                 // Prefix expansion is limited to the final token so a query\n                 // like \"render mar\" can reuse exact postings for \"render\" and\n                 // only scan vocabulary terms for the active completion token.\n-                for term in self.index.keys().filter(|term| term.starts_with(token)) {\n-                    self.score_matching_term(\n-                        term,\n-                        1.0,\n-                        MatchKind::Prefix,\n-                        constraints,\n-                        &mut doc_scores,\n-                    );\n+                if let Some((first, rest)) = prepared_prefixes.take() {\n+                    for term in first.into_iter().flatten() {\n+                        self.score_matching_term(\n+                            term,\n+                            1.0,\n+                            MatchKind::Prefix,\n+                            constraints,\n+                            &mut doc_scores,\n+                        );\n+                    }\n+                    for term in rest {\n+                        self.score_matching_term(\n+                            term,\n+                            1.0,\n+                            MatchKind::Prefix,\n+                            constraints,\n+                            &mut doc_scores,\n+                        );\n+                    }\n+                } else {\n+                    for term in self.index.keys().filter(|term| term.starts_with(token)) {\n+                        self.score_matching_term(\n+                            term,\n+                            1.0,\n+                            MatchKind::Prefix,\n+                            constraints,\n+                            &mut doc_scores,\n+                        );\n+                    }\n                 }\n             } else {\n                 self.score_matching_term(token, 1.0, MatchKind::Term, constraints, &mut doc_scores);\n@@ -168,7 +185,7 @@ impl SearchIndex {\n             }\n         }\n \n-        for token in &phrase_tokens {\n+        for token in phrase_tokens {\n             self.score_matching_term(token, 1.0, MatchKind::Term, constraints, &mut doc_scores);\n             if options.fuzzy {\n                 for (term, weight) in self.fuzzy_terms(token, false) {\n@@ -221,7 +238,7 @@ impl SearchIndex {\n                 let snippet = self.generate_snippet(&doc.body, &matches, SNIPPET_MAX_CHARS);\n                 let metadata =\n                     result_metadata(doc, &matches, constraints, parsed_query.filters.clone());\n-                let ranking = result_ranking(score, candidate, &parsed_query);\n+                let ranking = result_ranking(score, candidate, parsed_query);\n                 let aria_label = result_aria_label(doc, &metadata, &ranking);\n                 SearchResult {\n                     id: doc.id.clone(),\n@@ -237,98 +254,6 @@ impl SearchIndex {\n             })\n             .collect()\n     }\n-\n-    /// Computes IDF (Inverse Document Frequency).\n-    #[allow(clippy::cast_precision_loss)]\n-    fn compute_idf(&self, df: usize) -> f64 {\n-        let n = self.doc_count as f64;\n-        let df = df as f64;\n-        ((n - df + 0.5) / (df + 0.5)).ln_1p()\n-    }\n-\n-    fn score_matching_term<'a>(\n-        &self,\n-        term: &'a str,\n-        weight: f64,\n-        kind: MatchKind,\n-        constraints: SearchConstraints<'_>,\n-        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,\n-    ) {\n-        let Some(postings) = self.index.get(term) else {\n-            return;\n-        };\n-\n-        let df = self.df.get(term).copied().unwrap_or(1);\n-        let idf = self.compute_idf(df);\n-\n-        for posting in postings {\n-            let doc = &self.documents[posting.doc_idx];\n-            if !constraints.matches(doc) {\n-                continue;\n-            }\n-\n-            #[allow(clippy::cast_precision_loss)]\n-            let doc_len = doc.body.len() as f64;\n-            let tf = f64::from(posting.tf);\n-\n-            // BM25 score with field boost\n-            let score = idf\n-                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / self.avg_dl, tf))\n-                * posting.field.boost()\n-                * weight;\n-\n-            // Accumulate in one per-document entry so repeated matches across\n-            // query tokens do not allocate intermediate result rows. The small\n-            // `matches` Vec is de-duplicated in place because it is surfaced in\n-            // the final result payload.\n-            let entry = doc_scores.entry(posting.doc_idx).or_default();\n-            entry.score += score;\n-            entry.add_term_match(term, posting.field, kind);\n-        }\n-    }\n-\n-    fn score_matching_phrase<'a>(\n-        &self,\n-        phrase: &'a str,\n-        constraints: SearchConstraints<'_>,\n-        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,\n-    ) {\n-        for (doc_idx, doc) in self.documents.iter().enumerate() {\n-            if !constraints.matches(doc) {\n-                continue;\n-            }\n-\n-            let fields = phrase_fields(doc, phrase);\n-            if fields.is_empty() {\n-                continue;\n-            }\n-\n-            let entry = doc_scores.entry(doc_idx).or_default();\n-            for field in fields {\n-                entry.score = field.boost().mul_add(PHRASE_MATCH_BOOST, entry.score);\n-                entry.add_phrase_match(phrase, field);\n-            }\n-        }\n-    }\n-\n-    fn fuzzy_terms<'a>(\n-        &'a self,\n-        token: &'a str,\n-        skip_prefix_matches: bool,\n-    ) -> impl Iterator<Item = (&'a str, f64)> {\n-        self.index.keys().filter_map(move |term| {\n-            if term == token || (skip_prefix_matches && term.starts_with(token)) {\n-                return None;\n-            }\n-            fuzzy_match_weight(token, term).map(|weight| (term.as_str(), weight))\n-        })\n-    }\n-\n-    /// Generates a snippet of text around matched terms.\n-    #[allow(clippy::unused_self)]\n-    fn generate_snippet(&self, body: &str, matches: &[String], max_len: usize) -> String {\n-        snippet::generate_snippet(body, matches, max_len)\n-    }\n }\n \n #[cfg(test)]\ndiff --git a/crates/ox_content_search/src/query/facts.rs b/crates/ox_content_search/src/query/facts.rs\nindex 95bb49fd..c7124097 100644\n--- a/crates/ox_content_search/src/query/facts.rs\n+++ b/crates/ox_content_search/src/query/facts.rs\n@@ -1,78 +1,91 @@\n-use std::num::NonZeroU32;\n-\n use super::rich::MatchKind;\n use crate::index::Field;\n+use std::marker::PhantomData;\n \n const FIELDS: [Field; 4] = [Field::Title, Field::Heading, Field::Body, Field::Code];\n const KINDS: [MatchKind; 4] =\n     [MatchKind::Term, MatchKind::Prefix, MatchKind::Fuzzy, MatchKind::Phrase];\n \n-#[derive(Debug, Clone, Copy)]\n-struct TermFacts<'a> {\n-    term: &'a str,\n-    mask: NonZeroU32,\n+pub(super) trait FactStore<'a>: Default {\n+    fn add(&mut self, term: &'a str, field: Field, kind: MatchKind);\n+    fn matches(&self) -> Vec<String>;\n+    fn count(&self) -> usize;\n+    fn iter(&self) -> impl Iterator<Item = (&'a str, Field, MatchKind)> + '_;\n }\n \n-// The all-ones marker represents an empty inline slot; real facts use only\n-// the low 16 bits. NonZero gives the two-variant enum a compiler-managed niche.\n-const EMPTY_MASK: NonZeroU32 = NonZeroU32::MAX;\n-\n-#[derive(Debug)]\n-enum Facts<'a> {\n-    One(TermFacts<'a>),\n-    Many(Box<[TermFacts<'a>]>),\n+#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n+struct MatchReason<'a> {\n+    term: &'a str,\n+    field: Field,\n+    kind: MatchKind,\n }\n \n-impl Default for Facts<'_> {\n-    fn default() -> Self {\n-        Self::One(TermFacts { term: \"\", mask: EMPTY_MASK })\n+// Keep the previous tuple representation for multi-term, phrase and fuzzy work.\n+#[derive(Debug, Default)]\n+pub(super) struct LegacyFacts<'a>(Vec<MatchReason<'a>>);\n+\n+impl<'a> FactStore<'a> for LegacyFacts<'a> {\n+    #[inline]\n+    fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n+        let reason = MatchReason { term, field, kind };\n+        if !self\n+            .0\n+            .iter()\n+            .any(|known| known.field == field && known.kind == kind && known.term == term)\n+        {\n+            self.0.push(reason);\n+        }\n     }\n-}\n-\n-impl<'a> Facts<'a> {\n-    fn iter(&self) -> std::slice::Iter<'_, TermFacts<'a>> {\n-        match self {\n-            Self::One(fact) if fact.mask == EMPTY_MASK => [].iter(),\n-            Self::One(fact) => std::slice::from_ref(fact).iter(),\n-            Self::Many(facts) => {\n-                let used =\n-                    facts.iter().position(|fact| fact.mask == EMPTY_MASK).unwrap_or(facts.len());\n-                facts[..used].iter()\n+    fn matches(&self) -> Vec<String> {\n+        let mut matches = Vec::new();\n+        for reason in &self.0 {\n+            if !matches.iter().any(|term| term == reason.term) {\n+                matches.push(reason.term.to_owned());\n             }\n         }\n+        matches\n+    }\n+    fn count(&self) -> usize {\n+        self.0.len()\n     }\n+    fn iter(&self) -> impl Iterator<Item = (&'a str, Field, MatchKind)> + '_ {\n+        self.0.iter().map(|reason| (reason.term, reason.field, reason.kind))\n+    }\n+}\n \n-    fn add(&mut self, term: &'a str, mask: NonZeroU32) {\n-        match self {\n-            Self::One(fact) if fact.mask == EMPTY_MASK => *fact = TermFacts { term, mask },\n-            Self::One(fact) if fact.term == term => fact.mask |= mask,\n-            Self::Many(facts) => {\n-                if let Some(fact) =\n-                    facts.iter_mut().find(|fact| fact.mask == EMPTY_MASK || fact.term == term)\n-                {\n-                    if fact.mask == EMPTY_MASK {\n-                        *fact = TermFacts { term, mask };\n-                    } else {\n-                        fact.mask |= mask;\n-                    }\n-                } else {\n-                    let capacity = facts.len();\n-                    let mut grown = std::mem::take(facts).into_vec();\n-                    grown.reserve_exact(capacity);\n-                    grown.push(TermFacts { term, mask });\n-                    grown.resize(capacity * 2, TermFacts { term: \"\", mask: EMPTY_MASK });\n-                    *facts = grown.into_boxed_slice();\n-                }\n-            }\n-            Self::One(first) => {\n-                let empty = TermFacts { term: \"\", mask: EMPTY_MASK };\n-                *self = Self::Many(Box::new([*first, TermFacts { term, mask }, empty, empty]));\n-            }\n-        }\n+// The dispatcher proves that one vocabulary term can contribute. Its complete\n+// 4-field x 4-kind Boolean set fits inline; no per-candidate allocation is needed.\n+#[derive(Debug, Default)]\n+pub(super) struct SingleTermFacts<'a> {\n+    term: Option<&'a str>,\n+    mask: u16,\n+}\n+\n+impl<'a> FactStore<'a> for SingleTermFacts<'a> {\n+    #[inline]\n+    fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n+        debug_assert!(self.term.is_none_or(|known| known == term));\n+        self.term = Some(term);\n+        self.mask |= fact_bit(field, kind);\n+    }\n+    fn matches(&self) -> Vec<String> {\n+        self.term.map_or_else(Vec::new, |term| vec![term.to_owned()])\n+    }\n+    fn count(&self) -> usize {\n+        usize::try_from(self.mask.count_ones()).unwrap_or(16)\n+    }\n+    fn iter(&self) -> impl Iterator<Item = (&'a str, Field, MatchKind)> + '_ {\n+        self.term.into_iter().flat_map(move |term| {\n+            FIELDS.into_iter().flat_map(move |field| {\n+                KINDS.into_iter().filter_map(move |kind| {\n+                    (self.mask & fact_bit(field, kind) != 0).then_some((term, field, kind))\n+                })\n+            })\n+        })\n     }\n }\n \n-fn fact_bit(field: Field, kind: MatchKind) -> NonZeroU32 {\n+fn fact_bit(field: Field, kind: MatchKind) -> u16 {\n     let field = match field {\n         Field::Title => 0,\n         Field::Heading => 1,\n@@ -85,46 +98,31 @@ fn fact_bit(field: Field, kind: MatchKind) -> NonZeroU32 {\n         MatchKind::Fuzzy => 2,\n         MatchKind::Phrase => 3,\n     };\n-    NonZeroU32::new(1 << (field * 4 + kind)).unwrap_or(EMPTY_MASK)\n+    1 << (field * 4 + kind)\n }\n \n-// The usual single-term candidate keeps all 16 field/kind facts inline.\n-// Larger queries spill to geometrically grown slots without a query-size limit.\n #[derive(Debug, Default)]\n-pub(super) struct SearchCandidate<'a> {\n+pub(super) struct SearchCandidate<'a, F = LegacyFacts<'a>> {\n     pub(super) score: f64,\n-    facts: Facts<'a>,\n+    facts: F,\n+    borrow: PhantomData<&'a str>,\n }\n-\n-impl<'a> SearchCandidate<'a> {\n+impl<'a, F: FactStore<'a>> SearchCandidate<'a, F> {\n+    #[inline]\n     pub(super) fn add_term_match(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n-        self.facts.add(term, fact_bit(field, kind));\n+        self.facts.add(term, field, kind);\n     }\n-\n     pub(super) fn add_phrase_match(&mut self, phrase: &'a str, field: Field) {\n-        self.add_term_match(phrase, field, MatchKind::Phrase);\n+        self.facts.add(phrase, field, MatchKind::Phrase);\n     }\n-\n     pub(super) fn matches(&self) -> Vec<String> {\n-        self.facts.iter().map(|fact| fact.term.to_owned()).collect()\n+        self.facts.matches()\n     }\n-\n     pub(super) fn fact_count(&self) -> usize {\n-        self.facts\n-            .iter()\n-            .map(|fact| usize::try_from(fact.mask.get().count_ones()).unwrap_or(16))\n-            .sum()\n+        self.facts.count()\n     }\n-\n     pub(super) fn facts(&self) -> impl Iterator<Item = (&'a str, Field, MatchKind)> + '_ {\n-        self.facts.iter().flat_map(|fact| {\n-            FIELDS.into_iter().flat_map(move |field| {\n-                KINDS.into_iter().filter_map(move |kind| {\n-                    (fact.mask.get() & fact_bit(field, kind).get() != 0)\n-                        .then_some((fact.term, field, kind))\n-                })\n-            })\n-        })\n+        self.facts.iter()\n     }\n }\n \ndiff --git a/crates/ox_content_search/src/query/facts_tests.rs b/crates/ox_content_search/src/query/facts_tests.rs\nindex 36a39ebd..06a43562 100644\n--- a/crates/ox_content_search/src/query/facts_tests.rs\n+++ b/crates/ox_content_search/src/query/facts_tests.rs\n@@ -22,7 +22,7 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {\n         events.push(events[index]);\n     }\n     for count in [0, 1, 2, 15, 16, 17, 31, 32, 63, 128, 193, events.len()] {\n-        let mut candidate = SearchCandidate::default();\n+        let mut candidate = SearchCandidate::<LegacyFacts<'_>>::default();\n         let mut legacy = Vec::new();\n         let mut expected_terms = Vec::new();\n         for &(term, field, kind) in &events[..count] {\n@@ -45,3 +45,31 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {\n         assert_eq!(candidate.matches(), expected_terms);\n     }\n }\n+\n+#[test]\n+fn single_term_storage_matches_all_legacy_field_kind_combinations() {\n+    for term in [\"\", \"render\", \"\u6587\u66f8\", \"i\\u{307}\"] {\n+        let mut compact = SearchCandidate::<SingleTermFacts<'_>>::default();\n+        let mut legacy = SearchCandidate::<LegacyFacts<'_>>::default();\n+        assert_eq!(compact.fact_count(), 0);\n+        assert!(compact.matches().is_empty());\n+        for _ in 0..3 {\n+            for field in FIELDS {\n+                for kind in KINDS {\n+                    compact.add_term_match(term, field, kind);\n+                    legacy.add_term_match(term, field, kind);\n+                    assert_eq!(compact.fact_count(), legacy.fact_count());\n+                    assert_eq!(compact.matches(), legacy.matches());\n+                    let encode = |(term, field, kind): (&str, Field, MatchKind)| {\n+                        format!(\"{term:?}:{field:?}:{kind:?}\")\n+                    };\n+                    let mut actual = compact.facts().map(encode).collect::<Vec<_>>();\n+                    let mut expected = legacy.facts().map(encode).collect::<Vec<_>>();\n+                    actual.sort();\n+                    expected.sort();\n+                    assert_eq!(actual, expected);\n+                }\n+            }\n+        }\n+    }\n+}\ndiff --git a/crates/ox_content_search/src/query/ranking.rs b/crates/ox_content_search/src/query/ranking.rs\nindex 51c44c71..bd28a2ed 100644\n--- a/crates/ox_content_search/src/query/ranking.rs\n+++ b/crates/ox_content_search/src/query/ranking.rs\n@@ -1,13 +1,16 @@\n use super::rich::SearchCandidate;\n use std::cmp::Ordering;\n \n-pub(super) fn select_top_k(candidates: &mut Vec<(usize, SearchCandidate<'_>)>, limit: usize) {\n+pub(super) fn select_top_k<'a, F>(\n+    candidates: &mut Vec<(usize, SearchCandidate<'a, F>)>,\n+    limit: usize,\n+) {\n     if limit == 0 {\n         candidates.clear();\n         return;\n     }\n-    let compare = |(left_idx, left): &(usize, SearchCandidate<'_>),\n-                   (right_idx, right): &(usize, SearchCandidate<'_>)| {\n+    let compare = |(left_idx, left): &(usize, SearchCandidate<'a, F>),\n+                   (right_idx, right): &(usize, SearchCandidate<'a, F>)| {\n         right\n             .score\n             .partial_cmp(&left.score)\ndiff --git a/crates/ox_content_search/src/query/rich.rs b/crates/ox_content_search/src/query/rich.rs\nindex 4e324f88..2e2fb2d0 100644\n--- a/crates/ox_content_search/src/query/rich.rs\n+++ b/crates/ox_content_search/src/query/rich.rs\n@@ -134,9 +134,9 @@ pub(super) fn result_metadata(\n     }\n }\n \n-pub(super) fn result_ranking(\n+pub(super) fn result_ranking<'a, F: super::facts::FactStore<'a>>(\n     score: f64,\n-    candidate: SearchCandidate<'_>,\n+    candidate: SearchCandidate<'a, F>,\n     query: &SearchQuery,\n ) -> SearchResultRanking {\n     let mut matched_fields = Vec::new();\ndiff --git a/crates/ox_content_search/src/query/dispatch.rs b/crates/ox_content_search/src/query/dispatch.rs\nnew file mode 100644\nindex 00000000..5e302d00\n--- /dev/null\n+++ b/crates/ox_content_search/src/query/dispatch.rs\n@@ -0,0 +1,56 @@\n+use super::facts::{LegacyFacts, SingleTermFacts};\n+use super::rich::{phrase_tokens, term_tokens};\n+use super::{MIN_PREFIX_MATCH_LEN, SearchOptions, SearchResult};\n+use crate::index::SearchIndex;\n+use crate::scope::parse_search_query;\n+\n+impl SearchIndex {\n+    /// Searches the index with the given query.\n+    #[must_use]\n+    pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {\n+        if query.is_empty() || self.is_empty() {\n+            return Vec::new();\n+        }\n+        let parsed = parse_search_query(query);\n+        if parsed.is_empty() {\n+            return Vec::new();\n+        }\n+        let terms = term_tokens(&parsed);\n+        let phrases = phrase_tokens(&parsed);\n+        if terms.len() == 1 && phrases.is_empty() && parsed.prefixes.is_empty() && !options.fuzzy {\n+            if options.prefix && terms[0].len() >= MIN_PREFIX_MATCH_LEN {\n+                // Resolve once, preserving vocabulary iteration order. Reuse the\n+                // same plan for either storage type instead of rescanning or allocating a term list.\n+                let mut prefixes = self\n+                    .index\n+                    .keys()\n+                    .filter(|term| term.starts_with(&terms[0]))\n+                    .map(String::as_str);\n+                let first = prefixes.next();\n+                let second = prefixes.next();\n+                if let (Some(term), None) = (first, second) {\n+                    return self.search_with::<SingleTermFacts<'_>, _>(\n+                        &parsed,\n+                        &terms,\n+                        &phrases,\n+                        options,\n+                        Some(([Some(term), None], std::iter::empty())),\n+                    );\n+                }\n+                return self.search_with::<LegacyFacts<'_>, _>(\n+                    &parsed,\n+                    &terms,\n+                    &phrases,\n+                    options,\n+                    Some(([first, second], prefixes)),\n+                );\n+            }\n+            return self.search_with::<SingleTermFacts<'_>, std::iter::Empty<&str>>(\n+                &parsed, &terms, &phrases, options, None,\n+            );\n+        }\n+        self.search_with::<LegacyFacts<'_>, std::iter::Empty<&str>>(\n+            &parsed, &terms, &phrases, options, None,\n+        )\n+    }\n+}\ndiff --git a/crates/ox_content_search/src/query/scoring.rs b/crates/ox_content_search/src/query/scoring.rs\nnew file mode 100644\nindex 00000000..26675eda\n--- /dev/null\n+++ b/crates/ox_content_search/src/query/scoring.rs\n@@ -0,0 +1,108 @@\n+use super::{\n+    B, K1,\n+    facts::FactStore,\n+    rich::{MatchKind, PHRASE_MATCH_BOOST, SearchCandidate, SearchConstraints, phrase_fields},\n+    snippet,\n+};\n+use crate::fuzzy::fuzzy_match_weight;\n+use crate::index::SearchIndex;\n+use rustc_hash::FxHashMap;\n+\n+impl SearchIndex {\n+    /// Computes IDF (Inverse Document Frequency).\n+    #[allow(clippy::cast_precision_loss)]\n+    fn compute_idf(&self, df: usize) -> f64 {\n+        let n = self.doc_count as f64;\n+        let df = df as f64;\n+        ((n - df + 0.5) / (df + 0.5)).ln_1p()\n+    }\n+\n+    pub(super) fn score_matching_term<'a, F: FactStore<'a>>(\n+        &self,\n+        term: &'a str,\n+        weight: f64,\n+        kind: MatchKind,\n+        constraints: SearchConstraints<'_>,\n+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a, F>>,\n+    ) {\n+        let Some(postings) = self.index.get(term) else {\n+            return;\n+        };\n+\n+        let df = self.df.get(term).copied().unwrap_or(1);\n+        let idf = self.compute_idf(df);\n+\n+        for posting in postings {\n+            let doc = &self.documents[posting.doc_idx];\n+            if !constraints.matches(doc) {\n+                continue;\n+            }\n+\n+            #[allow(clippy::cast_precision_loss)]\n+            let doc_len = doc.body.len() as f64;\n+            let tf = f64::from(posting.tf);\n+\n+            // BM25 score with field boost\n+            let score = idf\n+                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / self.avg_dl, tf))\n+                * posting.field.boost()\n+                * weight;\n+\n+            // Accumulate in one per-document entry so repeated matches across\n+            // query tokens do not allocate intermediate result rows. The small\n+            // `matches` Vec is de-duplicated in place because it is surfaced in\n+            // the final result payload.\n+            let entry = doc_scores.entry(posting.doc_idx).or_default();\n+            entry.score += score;\n+            entry.add_term_match(term, posting.field, kind);\n+        }\n+    }\n+\n+    pub(super) fn score_matching_phrase<'a, F: FactStore<'a>>(\n+        &self,\n+        phrase: &'a str,\n+        constraints: SearchConstraints<'_>,\n+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a, F>>,\n+    ) {\n+        for (doc_idx, doc) in self.documents.iter().enumerate() {\n+            if !constraints.matches(doc) {\n+                continue;\n+            }\n+\n+            let fields = phrase_fields(doc, phrase);\n+            if fields.is_empty() {\n+                continue;\n+            }\n+\n+            let entry = doc_scores.entry(doc_idx).or_default();\n+            for field in fields {\n+                entry.score = field.boost().mul_add(PHRASE_MATCH_BOOST, entry.score);\n+                entry.add_phrase_match(phrase, field);\n+            }\n+        }\n+    }\n+\n+    pub(super) fn fuzzy_terms<'a>(\n+        &'a self,\n+        token: &'a str,\n+        skip_prefix_matches: bool,\n+    ) -> impl Iterator<Item = (&'a str, f64)> {\n+        self.index.keys().filter_map(move |term| {\n+            if term == token || (skip_prefix_matches && term.starts_with(token)) {\n+                return None;\n+            }\n+            fuzzy_match_weight(token, term).map(|weight| (term.as_str(), weight))\n+        })\n+    }\n+\n+    /// Generates a snippet of text around matched terms.\n+    #[allow(clippy::unused_self)]\n+    pub(super) fn generate_snippet(\n+        &self,\n+        body: &str,\n+        matches: &[String],\n+        max_len: usize,\n+    ) -> String {\n+        snippet::generate_snippet(body, matches, max_len)\n+    }\n+}\n",
   "sourceHashes": {
-    "crates/ox_content_search/src/query.rs": "299d68cf3918987c4b538facfdfe2f1fb10fc31ab21d83713c13ba5707916cdf",
-    "crates/ox_content_search/src/query/facts.rs": "6a02fe564f291c438067ac816ddb0d1f8606d46765f1227779056393f3ee62da",
-    "crates/ox_content_search/src/query/facts_tests.rs": "c664aca1db6e7870758f5d15c39a911b267dcd1da824ec48be7aa4d2d9b262bb",
+    "crates/ox_content_search/src/query.rs": "e94b93b379ec0d2f02324411c0cd86964619314c26162a56a2d726e42d820c72",
+    "crates/ox_content_search/src/query/facts.rs": "765120da07994927421eb018db33dcf376b8e9e0b3250fc24ed644077bba17c0",
+    "crates/ox_content_search/src/query/facts_tests.rs": "af271b264b635a79833137b0122b948bad22d62b2ccfbc209876b60707bc1e59",
     "crates/ox_content_search/src/query/dispatch.rs": "0c5141e52c1d80a707aef9c70473feab645a705d797b0120c95edf93f31fb40c",
-    "crates/ox_content_search/src/query/scoring.rs": "9b9aa143c2c21f558298a2e75839543ac6012c949e687eb799be03365f173b1c",
+    "crates/ox_content_search/src/query/scoring.rs": "a8b818d833277bd34f7a4194877ee1c3e3d24e843894bc9bcb6edbb3b2f938cf",
     "crates/ox_content_search/src/query/ranking.rs": "6b8bb9f6cac42590c9994a64ab599a343222869df35a27628bfaa097d51c1f00",
     "crates/ox_content_search/src/query/rich.rs": "240ee1eb9316b742a5b2106e1ac23b0a5a5d156a78a5a3a2c9be631293beba94"
   },
   "driverSha256": "1c60ecb155d619827754f013be1bed54e98a7138287af858f2edb9f2c3def45f",
   "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
   "cpu": "Apple M2 Max",
+  "sourcePatchAgainst323edf7b": "diff --git a/crates/ox_content_search/src/query.rs b/crates/ox_content_search/src/query.rs\nindex a5abcb37..60b32b3c 100644\n--- a/crates/ox_content_search/src/query.rs\n+++ b/crates/ox_content_search/src/query.rs\n@@ -126,7 +126,7 @@ impl SearchIndex {\n         if !has_scoring_query && constraints.has_refinements() {\n             for (doc_idx, doc) in self.documents.iter().enumerate() {\n                 if constraints.matches(doc) {\n-                    doc_scores.entry(doc_idx).or_default();\n+                    doc_scores.entry(doc_idx).or_insert_with(SearchCandidate::new);\n                 }\n             }\n         }\ndiff --git a/crates/ox_content_search/src/query/facts.rs b/crates/ox_content_search/src/query/facts.rs\nindex c7124097..de2b5197 100644\n--- a/crates/ox_content_search/src/query/facts.rs\n+++ b/crates/ox_content_search/src/query/facts.rs\n@@ -6,7 +6,8 @@ const FIELDS: [Field; 4] = [Field::Title, Field::Heading, Field::Body, Field::Co\n const KINDS: [MatchKind; 4] =\n     [MatchKind::Term, MatchKind::Prefix, MatchKind::Fuzzy, MatchKind::Phrase];\n \n-pub(super) trait FactStore<'a>: Default {\n+pub(super) trait FactStore<'a>: Sized {\n+    fn new() -> Self;\n     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind);\n     fn matches(&self) -> Vec<String>;\n     fn count(&self) -> usize;\n@@ -21,18 +22,24 @@ struct MatchReason<'a> {\n }\n \n // Keep the previous tuple representation for multi-term, phrase and fuzzy work.\n-#[derive(Debug, Default)]\n+#[derive(Debug)]\n pub(super) struct LegacyFacts<'a>(Vec<MatchReason<'a>>);\n \n impl<'a> FactStore<'a> for LegacyFacts<'a> {\n-    #[inline]\n+    #[inline(always)]\n+    fn new() -> Self {\n+        Self(Vec::new())\n+    }\n     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n         let reason = MatchReason { term, field, kind };\n-        if !self\n+        #[cfg(all(target_arch = \"aarch64\", target_vendor = \"apple\"))]\n+        let duplicate = self\n             .0\n             .iter()\n-            .any(|known| known.field == field && known.kind == kind && known.term == term)\n-        {\n+            .any(|known| known.field == field && known.kind == kind && known.term == term);\n+        #[cfg(not(all(target_arch = \"aarch64\", target_vendor = \"apple\")))]\n+        let duplicate = self.0.contains(&reason);\n+        if !duplicate {\n             self.0.push(reason);\n         }\n     }\n@@ -55,13 +62,17 @@ impl<'a> FactStore<'a> for LegacyFacts<'a> {\n \n // The dispatcher proves that one vocabulary term can contribute. Its complete\n // 4-field x 4-kind Boolean set fits inline; no per-candidate allocation is needed.\n-#[derive(Debug, Default)]\n+#[derive(Debug)]\n pub(super) struct SingleTermFacts<'a> {\n     term: Option<&'a str>,\n     mask: u16,\n }\n \n impl<'a> FactStore<'a> for SingleTermFacts<'a> {\n+    #[inline(always)]\n+    fn new() -> Self {\n+        Self { term: None, mask: 0 }\n+    }\n     #[inline]\n     fn add(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n         debug_assert!(self.term.is_none_or(|known| known == term));\n@@ -101,13 +112,17 @@ fn fact_bit(field: Field, kind: MatchKind) -> u16 {\n     1 << (field * 4 + kind)\n }\n \n-#[derive(Debug, Default)]\n+#[derive(Debug)]\n pub(super) struct SearchCandidate<'a, F = LegacyFacts<'a>> {\n     pub(super) score: f64,\n     facts: F,\n     borrow: PhantomData<&'a str>,\n }\n impl<'a, F: FactStore<'a>> SearchCandidate<'a, F> {\n+    #[inline(always)]\n+    pub(super) fn new() -> Self {\n+        Self { score: 0.0, facts: F::new(), borrow: PhantomData }\n+    }\n     #[inline]\n     pub(super) fn add_term_match(&mut self, term: &'a str, field: Field, kind: MatchKind) {\n         self.facts.add(term, field, kind);\ndiff --git a/crates/ox_content_search/src/query/facts_tests.rs b/crates/ox_content_search/src/query/facts_tests.rs\nindex 06a43562..63941358 100644\n--- a/crates/ox_content_search/src/query/facts_tests.rs\n+++ b/crates/ox_content_search/src/query/facts_tests.rs\n@@ -22,7 +22,7 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {\n         events.push(events[index]);\n     }\n     for count in [0, 1, 2, 15, 16, 17, 31, 32, 63, 128, 193, events.len()] {\n-        let mut candidate = SearchCandidate::<LegacyFacts<'_>>::default();\n+        let mut candidate = SearchCandidate::<LegacyFacts<'_>>::new();\n         let mut legacy = Vec::new();\n         let mut expected_terms = Vec::new();\n         for &(term, field, kind) in &events[..count] {\n@@ -49,8 +49,8 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {\n #[test]\n fn single_term_storage_matches_all_legacy_field_kind_combinations() {\n     for term in [\"\", \"render\", \"\u6587\u66f8\", \"i\\u{307}\"] {\n-        let mut compact = SearchCandidate::<SingleTermFacts<'_>>::default();\n-        let mut legacy = SearchCandidate::<LegacyFacts<'_>>::default();\n+        let mut compact = SearchCandidate::<SingleTermFacts<'_>>::new();\n+        let mut legacy = SearchCandidate::<LegacyFacts<'_>>::new();\n         assert_eq!(compact.fact_count(), 0);\n         assert!(compact.matches().is_empty());\n         for _ in 0..3 {\ndiff --git a/crates/ox_content_search/src/query/scoring.rs b/crates/ox_content_search/src/query/scoring.rs\nindex eec41f27..a87ace3b 100644\n--- a/crates/ox_content_search/src/query/scoring.rs\n+++ b/crates/ox_content_search/src/query/scoring.rs\n@@ -52,7 +52,7 @@ impl SearchIndex {\n             // rows. The query chooses either inline single-term facts or the\n             // existing tuple vector; both deduplicate explanations separately\n             // from score accumulation.\n-            let entry = doc_scores.entry(posting.doc_idx).or_default();\n+            let entry = doc_scores.entry(posting.doc_idx).or_insert_with(SearchCandidate::new);\n             entry.score += score;\n             entry.add_term_match(term, posting.field, kind);\n         }\n@@ -74,7 +74,7 @@ impl SearchIndex {\n                 continue;\n             }\n \n-            let entry = doc_scores.entry(doc_idx).or_default();\n+            let entry = doc_scores.entry(doc_idx).or_insert_with(SearchCandidate::new);\n             for field in fields {\n                 entry.score = field.boost().mul_add(PHRASE_MATCH_BOOST, entry.score);\n                 entry.add_phrase_match(phrase, field);\n",
   "rows": [
     {
       "fixture": "rank-32",
       "mode": "exact-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [4557.404, 4570.322, 4543.501, 4585.513, 4557.202, 4569.697, 4569.025],
-        "head": [4525.71, 3541.677, 3559.911, 3564.414, 3591.763, 3574.343, 3616.51]
+        "base": [4592.967, 4418.591, 4464.15, 4458.857, 4457.728, 4501.221, 4471.416],
+        "head": [3848.446, 3485.026, 3535.274, 3464.669, 3523.297, 3481.134, 3489.207]
       },
-      "baseNs": 4569.025,
-      "headNs": 3574.343,
-      "speedup": 1.2782838692313525,
+      "baseNs": 4464.15,
+      "headNs": 3489.207,
+      "speedup": 1.2794167843868247,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "exact-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [18652.594, 18548.621, 18566.801, 18586.663, 18531.63, 18567.521, 18635.613],
-        "head": [17603.54, 17410.16, 17559.716, 17681.002, 17683.036, 17557.848, 17492.165]
+        "base": [18283.41, 18022.662, 18157.604, 18063.422, 18271.496, 18111.614, 18311.539],
+        "head": [17159.896, 17227.505, 17276.408, 17128.975, 17164.707, 17214.608, 17083.397]
       },
-      "baseNs": 18567.521,
-      "headNs": 17559.716,
-      "speedup": 1.0573930125065805,
+      "baseNs": 18157.604,
+      "headNs": 17164.707,
+      "speedup": 1.0578452635398903,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "exact-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [53420.94, 53239.577, 53314.877, 53620.308, 53220.146, 52724.082, 53867.08],
-        "head": [51810.115, 52351.67, 52607.794, 52507.808, 52826.62, 52369.153, 51520.436]
+        "base": [52699.376, 52195.09, 51838.515, 52050.576, 52724.895, 52017.681, 52586.049],
+        "head": [51408.123, 51759.877, 51187.82, 51257.39, 51057.576, 51429.198, 50931.115]
       },
-      "baseNs": 53314.877,
-      "headNs": 52369.153,
-      "speedup": 1.0180587988505372,
+      "baseNs": 52195.09,
+      "headNs": 51257.39,
+      "speedup": 1.0182939474678676,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "multi-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [5449.607, 5409.002, 5438.646, 5453.85, 5368.129, 5425.014, 5442.596],
-        "head": [5421.123, 5395.92, 5426.443, 5505.414, 5513.637, 5449.301, 5442.073]
+        "base": [5403.716, 5512.502, 5286.997, 5272.544, 5291.541, 5310.924, 5309.726],
+        "head": [5395.654, 5312.511, 5319.456, 5368.259, 5339.667, 5355.729, 5298.252]
       },
-      "baseNs": 5438.646,
-      "headNs": 5442.073,
-      "speedup": 0.9993702767309441,
+      "baseNs": 5309.726,
+      "headNs": 5339.667,
+      "speedup": 0.9943927214936811,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "multi-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [22556.298, 22385.053, 22464.379, 22502.878, 22538.821, 22262.374, 22133.826],
-        "head": [22346.611, 22039.638, 22506.91, 22802.772, 22798.021, 22076.343, 22594.884]
+        "base": [22219.423, 22576.768, 21882.604, 21839.885, 22096.36, 21875.756, 21912.705],
+        "head": [22191.878, 21893.909, 21957.519, 22031.817, 22136.445, 22159.696, 21967.247]
       },
-      "baseNs": 22464.379,
-      "headNs": 22506.91,
-      "speedup": 0.9981103136769996,
+      "baseNs": 21912.705,
+      "headNs": 22031.817,
+      "speedup": 0.9945936370114187,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "multi-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [64272.681, 65091.656, 64502.471, 64394.639, 65663.357, 63299.077, 64084.935],
-        "head": [64240.312, 64964.421, 64073.083, 64315.916, 65171.146, 63421.37, 64487.669]
+        "base": [63953.91, 63625.106, 63066.52, 63111.751, 63807.717, 63825.994, 63408.164],
+        "head": [63348.507, 63350.327, 64020.967, 63069.672, 63675.446, 63757.489, 62955.135]
       },
-      "baseNs": 64394.639,
-      "headNs": 64315.916,
-      "speedup": 1.0012240049570313,
+      "baseNs": 63625.106,
+      "headNs": 63350.327,
+      "speedup": 1.004337451959798,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "scoped-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [3830.832, 3890.124, 3870.515, 3775.535, 3864.9, 3861.454, 3879.526],
-        "head": [3541.438, 3547.578, 3557.287, 3495.04, 3558.061, 3511.299, 3562.664]
+        "base": [3849.111, 3784.409, 3782.612, 3791.812, 3782.95, 3798.229, 3781.388],
+        "head": [3449.593, 3492.377, 3487.204, 3458.096, 3516.037, 3517.186, 3442.347]
       },
-      "baseNs": 3864.9,
-      "headNs": 3547.578,
-      "speedup": 1.08944750474831,
+      "baseNs": 3784.409,
+      "headNs": 3487.204,
+      "speedup": 1.085227305313942,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "scoped-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [15896.347, 15784.045, 15564.082, 15537.071, 15843.809, 15874.22, 16006.322],
-        "head": [15446.62, 15545.844, 15588.282, 15472.173, 15673.255, 15280.405, 15342.315]
+        "base": [15704.597, 15589.848, 15417.701, 15481.908, 15484.728, 15590.114, 15413.796],
+        "head": [15161.632, 15165.649, 15282.46, 15251.703, 15284.592, 15288.29, 15109.835]
       },
-      "baseNs": 15843.809,
-      "headNs": 15472.173,
-      "speedup": 1.0240196383533198,
+      "baseNs": 15484.728,
+      "headNs": 15251.703,
+      "speedup": 1.0152786216726093,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "scoped-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [15830.069, 15644.914, 15669.794, 15563.894, 15813.646, 15878.341, 15940.635],
-        "head": [15471.032, 15412.133, 15580.133, 15427.066, 15719.035, 15445.598, 15589.965]
+        "base": [15688.879, 15531.132, 15423.491, 15473.51, 15471.502, 15522.945, 15430.541],
+        "head": [15196.563, 15187.737, 15157.68, 15169.403, 15213.842, 15320.702, 15118.745]
       },
-      "baseNs": 15813.646,
-      "headNs": 15471.032,
-      "speedup": 1.0221455168601552,
+      "baseNs": 15473.51,
+      "headNs": 15187.737,
+      "speedup": 1.018816035595033,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "narrow-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2300.076, 2293.827, 2288.27, 2241.081, 2245.359, 2275.549, 2292.388],
-        "head": [2260.344, 2240.661, 2251.068, 2296.275, 2296.434, 2257.669, 2251.386]
+        "base": [2261.1, 2227.848, 2244.272, 2229.703, 2231.327, 2229.676, 2223.858],
+        "head": [2213.45, 2189.719, 2194.618, 2183.62, 2210.03, 2213.713, 2192.967]
       },
-      "baseNs": 2288.27,
-      "headNs": 2257.669,
-      "speedup": 1.0135542455514959,
+      "baseNs": 2229.703,
+      "headNs": 2194.618,
+      "speedup": 1.0159868368891534,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "narrow-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2245.899, 2299.108, 2281.964, 2242.86, 2243.197, 2281.364, 2271.621],
-        "head": [2246.556, 2228.804, 2220.048, 2289.669, 2291.291, 2264.871, 2260.26]
+        "base": [2251.73, 2226.0, 2248.747, 2416.321, 2231.829, 2225.945, 2228.703],
+        "head": [2200.027, 2188.326, 2193.941, 2181.982, 2208.159, 2213.842, 2190.644]
       },
-      "baseNs": 2271.621,
-      "headNs": 2260.26,
-      "speedup": 1.0050264128905524,
+      "baseNs": 2231.829,
+      "headNs": 2193.941,
+      "speedup": 1.0172693796232444,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "narrow-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2240.699, 2296.476, 2257.374, 2289.59, 2289.451, 2246.206, 2248.595],
-        "head": [2217.832, 2259.728, 2260.144, 2304.303, 2295.303, 2246.75, 2266.67]
+        "base": [2256.064, 2226.552, 2251.095, 2243.978, 2234.613, 2235.972, 2244.895],
+        "head": [2205.039, 2186.802, 2192.713, 2183.829, 2205.793, 2219.946, 2191.861]
       },
-      "baseNs": 2257.374,
-      "headNs": 2260.144,
-      "speedup": 0.9987744143735975,
+      "baseNs": 2243.978,
+      "headNs": 2192.713,
+      "speedup": 1.0233797127120603,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "phrase-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [12103.458, 12318.045, 11763.68, 12115.434, 11830.327, 12054.805, 11951.884],
-        "head": [12200.429, 12225.122, 12143.352, 12235.873, 12241.63, 12217.782, 12220.793]
+        "base": [11985.084, 11748.908, 12022.727, 11989.679, 11786.569, 12002.97, 11888.74],
+        "head": [11915.411, 11827.184, 11840.166, 11951.869, 11960.78, 11979.336, 11905.094]
       },
-      "baseNs": 12054.805,
-      "headNs": 12220.793,
-      "speedup": 0.9864175753570166,
+      "baseNs": 11985.084,
+      "headNs": 11915.411,
+      "speedup": 1.0058473014485192,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "phrase-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [33811.12, 34065.509, 33728.485, 33915.706, 33554.232, 33762.506, 33334.611],
-        "head": [34088.687, 33896.744, 33930.942, 34183.812, 34102.497, 33799.172, 34064.685]
+        "base": [33770.06, 33039.946, 33268.92, 33277.501, 33194.394, 33078.91, 33214.492],
+        "head": [33108.78, 33029.557, 33129.692, 33205.898, 33203.436, 33475.792, 33183.076]
       },
-      "baseNs": 33762.506,
-      "headNs": 34064.685,
-      "speedup": 0.9911292589378121,
+      "baseNs": 33214.492,
+      "headNs": 33183.076,
+      "speedup": 1.0009467476734224,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "phrase-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [87468.349, 88361.124, 87497.05, 88006.23, 87137.485, 87952.36, 86573.709],
-        "head": [87815.481, 86643.29, 87607.888, 88424.145, 87711.839, 87578.518, 87209.423]
+        "base": [87439.759, 86430.64, 86033.82, 86267.996, 86013.077, 85744.251, 85772.012],
+        "head": [85874.142, 85004.602, 85288.292, 85544.554, 85561.484, 86140.935, 85361.917]
       },
-      "baseNs": 87497.05,
-      "headNs": 87607.888,
-      "speedup": 0.9987348399495716,
+      "baseNs": 86033.82,
+      "headNs": 85544.554,
+      "speedup": 1.005719428965636,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "prefix-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [4695.419, 4601.174, 4628.236, 4679.84, 4656.399, 4646.334, 4664.983],
-        "head": [3626.095, 3604.658, 3609.453, 3702.316, 3702.598, 3637.534, 3639.292]
+        "base": [4670.339, 4559.433, 4552.188, 4591.219, 4555.506, 4614.947, 4589.28],
+        "head": [3560.324, 3547.867, 3538.995, 3561.401, 3574.329, 3586.433, 3544.349]
       },
-      "baseNs": 4656.399,
-      "headNs": 3637.534,
-      "speedup": 1.2800977255470327,
+      "baseNs": 4589.28,
+      "headNs": 3560.324,
+      "speedup": 1.2890062814507892,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "prefix-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [18715.896, 18224.027, 18439.367, 18169.4, 18645.538, 18574.851, 18633.152],
-        "head": [17710.805, 17183.577, 17518.02, 17441.969, 17817.834, 17659.229, 17647.712]
+        "base": [18564.693, 18189.955, 18200.311, 18284.377, 18180.02, 18333.662, 18304.203],
+        "head": [17184.851, 17254.047, 17249.123, 17161.505, 17263.968, 17307.409, 17199.463]
       },
-      "baseNs": 18574.851,
-      "headNs": 17647.712,
-      "speedup": 1.0525359321366985,
+      "baseNs": 18284.377,
+      "headNs": 17249.123,
+      "speedup": 1.0600177759762048,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "prefix-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [53591.885, 52358.704, 53536.246, 52120.18, 53558.976, 53448.251, 54034.396],
-        "head": [52555.257, 51933.173, 52185.99, 53034.288, 53365.395, 52084.592, 52632.259]
+        "base": [52380.781, 52433.373, 52313.873, 52434.792, 52453.199, 52586.794, 52686.897],
+        "head": [50951.18, 51316.851, 51179.248, 51043.601, 51220.324, 51352.37, 50938.688]
       },
-      "baseNs": 53536.246,
-      "headNs": 52555.257,
-      "speedup": 1.01866585867899,
+      "baseNs": 52434.792,
+      "headNs": 51179.248,
+      "speedup": 1.0245322869925717,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "wide-prefix-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [5463.767, 5352.578, 5282.262, 5407.517, 5407.755, 5405.966, 5420.906],
-        "head": [5476.636, 5404.549, 5384.254, 5381.817, 5467.117, 5324.736, 5437.432]
+        "base": [5360.175, 5303.442, 5327.77, 5313.951, 5350.094, 5357.737, 5358.463],
+        "head": [5343.185, 5282.46, 5345.376, 5319.735, 5329.603, 5411.722, 5287.893]
       },
-      "baseNs": 5407.517,
-      "headNs": 5404.549,
-      "speedup": 1.0005491670072748,
+      "baseNs": 5350.094,
+      "headNs": 5329.603,
+      "speedup": 1.0038447516634916,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "wide-prefix-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [22916.791, 22478.01, 22551.09, 23067.852, 22979.33, 22922.97, 22924.841],
-        "head": [22904.441, 22940.835, 22817.819, 22530.187, 22890.621, 22603.701, 22962.457]
+        "base": [22420.618, 22356.808, 22448.298, 22320.176, 22286.217, 22419.87, 22334.18],
+        "head": [22345.109, 22380.203, 22375.289, 22315.958, 22726.151, 22599.266, 22305.921]
       },
-      "baseNs": 22922.97,
-      "headNs": 22890.621,
-      "speedup": 1.0014131988817605,
+      "baseNs": 22356.808,
+      "headNs": 22375.289,
+      "speedup": 0.9991740441877645,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "wide-prefix-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [62404.216, 62520.651, 61480.511, 63012.917, 62977.75, 62649.343, 61320.611],
-        "head": [61854.927, 62383.37, 62593.815, 62974.234, 63286.185, 61866.986, 62420.15]
+        "base": [60965.773, 61132.946, 61188.991, 61148.558, 61043.446, 61041.132, 61617.195],
+        "head": [60970.902, 60774.099, 60890.8, 60863.696, 61361.273, 61527.47, 60770.2]
       },
-      "baseNs": 62520.651,
-      "headNs": 62420.15,
-      "speedup": 1.0016100730293023,
+      "baseNs": 61132.946,
+      "headNs": 60890.8,
+      "speedup": 1.0039767255480303,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "vocabulary-prefix-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [5718.839, 5665.043, 5667.238, 5712.01, 5638.176, 5682.328, 5568.005],
-        "head": [5746.701, 5755.359, 5799.956, 5845.504, 5778.182, 5759.606, 5804.484]
+        "base": [5501.27, 5541.106, 5551.23, 5533.806, 5577.234, 5536.933, 5610.194],
+        "head": [5657.551, 5648.338, 5665.758, 5675.078, 5643.725, 5691.355, 5636.571]
       },
-      "baseNs": 5667.238,
-      "headNs": 5778.182,
-      "speedup": 0.9807994971428731,
+      "baseNs": 5541.106,
+      "headNs": 5657.551,
+      "speedup": 0.9794177728137138,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "vocabulary-prefix-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [19289.489, 19241.736, 19172.123, 19327.527, 19216.348, 19236.319, 19270.962],
-        "head": [19419.725, 19215.394, 19295.59, 19578.553, 19458.747, 19338.352, 19424.379]
+        "base": [18753.156, 18722.989, 18900.523, 18756.017, 18892.614, 18698.02, 18995.347],
+        "head": [18943.487, 18874.465, 18936.738, 18921.294, 19014.417, 19017.478, 18821.852]
       },
-      "baseNs": 19241.736,
-      "headNs": 19419.725,
-      "speedup": 0.9908346281937567,
+      "baseNs": 18756.017,
+      "headNs": 18936.738,
+      "speedup": 0.9904565928936652,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "vocabulary-prefix-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [52606.72, 53069.452, 52888.044, 52664.231, 52467.865, 52476.959, 53595.949],
-        "head": [52970.781, 52635.987, 52000.325, 53126.792, 52806.692, 52689.388, 52724.17]
+        "base": [51332.542, 51663.008, 51352.392, 51595.238, 51928.76, 51195.56, 51941.632],
+        "head": [51265.847, 51318.903, 51620.356, 51291.645, 51751.638, 51697.416, 51358.38]
       },
-      "baseNs": 52664.231,
-      "headNs": 52724.17,
-      "speedup": 0.9988631589648543,
+      "baseNs": 51595.238,
+      "headNs": 51358.38,
+      "speedup": 1.004611866651557,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "fuzzy-k1",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [6705.682, 6676.503, 6686.447, 6550.509, 6507.055, 6567.514, 6695.3],
-        "head": [6638.22, 6671.684, 6570.991, 6678.356, 6688.98, 6648.26, 6600.765]
+        "base": [6568.213, 6498.264, 6457.892, 6533.538, 6617.071, 6532.489, 6606.4],
+        "head": [6478.462, 6492.698, 6491.345, 6491.855, 6495.686, 6533.715, 6446.607]
       },
-      "baseNs": 6676.503,
-      "headNs": 6648.26,
-      "speedup": 1.0042481792228342,
+      "baseNs": 6533.538,
+      "headNs": 6491.855,
+      "speedup": 1.0064208150058804,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "fuzzy-k10",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [20441.724, 20176.316, 20716.316, 20186.903, 20627.037, 20157.799, 20733.537],
-        "head": [20671.18, 20812.27, 20740.21, 20317.004, 20862.684, 20774.521, 20656.949]
+        "base": [20400.381, 20207.02, 20217.977, 20204.596, 20306.624, 20173.903, 20252.152],
+        "head": [20151.379, 20274.115, 20212.3, 20126.996, 20231.792, 20388.914, 20149.951]
       },
-      "baseNs": 20441.724,
-      "headNs": 20740.21,
-      "speedup": 0.9856083424420485,
+      "baseNs": 20217.977,
+      "headNs": 20212.3,
+      "speedup": 1.000280868580023,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-32",
       "mode": "fuzzy-k100",
       "bytes": 5686,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [54402.551, 54439.031, 55666.319, 54770.354, 55694.159, 54319.935, 55812.081],
-        "head": [55295.536, 55728.853, 55615.944, 54696.055, 56036.157, 55280.956, 55429.617]
+        "base": [54431.742, 54818.311, 54116.432, 54426.528, 54455.657, 54359.398, 54415.692],
+        "head": [54006.592, 54211.811, 54217.638, 53883.89, 54364.357, 54400.014, 54003.464]
       },
-      "baseNs": 54770.354,
-      "headNs": 55429.617,
-      "speedup": 0.9881063042524721,
+      "baseNs": 54426.528,
+      "headNs": 54211.811,
+      "speedup": 1.0039607051681043,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "exact-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [57232.981, 59024.853, 57042.783, 58890.352, 58780.528, 57326.385, 57402.347],
-        "head": [26135.147, 25464.56, 25777.653, 25886.452, 25974.231, 25493.149, 26122.29]
+        "base": [57851.335, 57105.641, 57363.89, 57581.127, 57328.319, 57415.208, 57363.7],
+        "head": [25456.212, 25379.303, 25468.763, 25365.13, 25426.869, 25672.068, 25841.344]
       },
-      "baseNs": 57402.347,
-      "headNs": 25886.452,
-      "speedup": 2.217466766013357,
+      "baseNs": 57363.89,
+      "headNs": 25456.212,
+      "speedup": 2.2534338573233126,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "exact-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [76024.822, 75022.662, 74349.938, 75984.402, 75985.732, 74477.165, 74780.331],
-        "head": [43431.43, 42743.056, 43405.924, 43871.217, 43802.361, 43289.431, 43634.744]
+        "base": [75170.674, 74302.409, 74682.929, 74474.838, 74625.031, 74657.214, 74361.121],
+        "head": [42866.449, 42867.517, 42475.46, 42512.838, 42549.908, 42740.616, 42772.313]
       },
-      "baseNs": 75022.662,
-      "headNs": 43431.43,
-      "speedup": 1.7273818062172945,
+      "baseNs": 74625.031,
+      "headNs": 42740.616,
+      "speedup": 1.7459980221155447,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "exact-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          216482.775, 214785.408, 215561.062, 216125.359, 218358.352, 217020.518, 218699.417
+          214020.923, 212011.477, 211505.638, 211567.478, 212734.696, 225610.266, 211355.485
         ],
-        "head": [183335.623, 183529.817, 182152.171, 183149.528, 183651.147, 182976.691, 184020.298]
+        "head": [182402.322, 178854.761, 178496.287, 177695.826, 179636.445, 179179.785, 177822.602]
       },
-      "baseNs": 216482.775,
-      "headNs": 183335.623,
-      "speedup": 1.1808003892402297,
+      "baseNs": 212011.477,
+      "headNs": 178854.761,
+      "speedup": 1.1853834687688298,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "multi-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [68839.499, 69139.513, 68844.46, 69113.568, 67832.769, 69109.249, 69132.112],
-        "head": [68919.995, 69246.857, 69282.808, 69360.466, 68480.093, 69296.861, 69462.79]
+        "base": [68429.092, 67171.34, 67306.359, 67297.835, 67253.475, 68652.968, 67211.917],
+        "head": [69151.06, 68589.078, 67303.668, 67746.982, 68029.847, 68628.172, 68070.805]
       },
-      "baseNs": 69109.249,
-      "headNs": 69282.808,
-      "speedup": 0.9974949196631867,
+      "baseNs": 67297.835,
+      "headNs": 68070.805,
+      "speedup": 0.9886446179092493,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "multi-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [89385.687, 89869.721, 90144.595, 88544.101, 87838.418, 89858.978, 88681.553],
-        "head": [90263.349, 89564.832, 89491.242, 89092.906, 87893.38, 89632.317, 89751.121]
+        "base": [87712.022, 87395.997, 87224.099, 87482.736, 88122.467, 87703.074, 87521.398],
+        "head": [88893.667, 88484.195, 88387.92, 88243.019, 88630.868, 87704.974, 89202.094]
       },
-      "baseNs": 89385.687,
-      "headNs": 89564.832,
-      "speedup": 0.9979998287720788,
+      "baseNs": 87521.398,
+      "headNs": 88484.195,
+      "speedup": 0.9891189946407942,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "multi-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          260516.383, 260804.794, 261191.253, 254346.129, 255559.097, 261509.572, 260791.016
+          254107.657, 256087.808, 253737.448, 255367.559, 256233.376, 254113.475, 254935.115
         ],
-        "head": [258899.548, 260422.633, 259856.06, 256821.154, 258902.884, 259822.836, 260919.922]
+        "head": [259041.773, 255906.118, 255676.446, 254312.817, 254974.98, 254747.667, 254982.402]
       },
-      "baseNs": 260791.016,
-      "headNs": 259822.836,
-      "speedup": 1.0037263083372703,
+      "baseNs": 254935.115,
+      "headNs": 254982.402,
+      "speedup": 0.9998145479859429,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "scoped-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [36627.487, 37291.325, 37033.799, 36423.707, 37781.797, 38200.137, 37764.634],
-        "head": [28186.044, 28072.235, 27340.191, 27872.19, 27986.593, 27977.576, 28058.934]
+        "base": [36352.084, 37495.19, 36972.874, 37168.246, 37361.054, 37143.01, 36244.459],
+        "head": [27993.715, 27308.927, 27384.652, 27221.013, 27122.57, 27612.196, 27528.5]
       },
-      "baseNs": 37291.325,
-      "headNs": 27986.593,
-      "speedup": 1.3324710514066502,
+      "baseNs": 37143.01,
+      "headNs": 27384.652,
+      "speedup": 1.3563440572478338,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "scoped-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [53671.83, 52758.175, 52890.688, 52648.465, 54842.859, 53524.858, 54755.086],
-        "head": [44745.694, 44464.167, 43726.297, 44936.059, 45080.629, 43676.092, 44499.722]
+        "base": [52688.993, 54239.018, 53029.759, 53578.513, 53823.601, 53190.457, 52348.858],
+        "head": [44109.733, 43617.859, 43381.451, 43555.041, 43639.816, 44195.647, 43859.053]
       },
-      "baseNs": 53524.858,
-      "headNs": 44499.722,
-      "speedup": 1.2028133119573197,
+      "baseNs": 53190.457,
+      "headNs": 43639.816,
+      "speedup": 1.218851541445546,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "scoped-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          207917.272, 206616.562, 202612.686, 204036.743, 210432.773, 205245.303, 210973.278
-        ],
-        "head": [198159.82, 197767.374, 192362.981, 199110.338, 198585.234, 197780.632, 195803.98]
+        "base": [204924.18, 206088.735, 202273.485, 204384.439, 202774.123, 203790.393, 202546.642],
+        "head": [193366.313, 192109.084, 193202.944, 192145.712, 194211.004, 194345.146, 192769.027]
       },
-      "baseNs": 206616.562,
-      "headNs": 197780.632,
-      "speedup": 1.0446754058304353,
+      "baseNs": 203790.393,
+      "headNs": 193202.944,
+      "speedup": 1.0547996256206118,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "narrow-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2289.233, 2294.803, 2263.449, 2268.8, 2281.312, 2234.819, 2292.516],
-        "head": [2278.983, 2238.318, 2226.511, 2285.745, 2268.21, 2256.417, 2210.901]
+        "base": [2243.391, 2247.768, 2243.376, 2246.759, 2257.777, 2223.024, 2235.288],
+        "head": [2207.867, 2206.354, 2208.666, 2190.889, 2226.873, 2211.937, 2228.671]
       },
-      "baseNs": 2281.312,
-      "headNs": 2256.417,
-      "speedup": 1.011032978390076,
+      "baseNs": 2243.391,
+      "headNs": 2208.666,
+      "speedup": 1.015722159891989,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "narrow-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2288.482, 2293.076, 2307.982, 2273.33, 2265.103, 2238.72, 2271.448],
-        "head": [2246.438, 2258.575, 2235.989, 2278.896, 2268.829, 2271.663, 2261.014]
+        "base": [2238.591, 2239.977, 2254.585, 2247.171, 2249.966, 2225.201, 2231.249],
+        "head": [2214.683, 2222.748, 2209.166, 2190.506, 2216.6, 2211.29, 2229.211]
       },
-      "baseNs": 2273.33,
-      "headNs": 2261.014,
-      "speedup": 1.0054471135517073,
+      "baseNs": 2239.977,
+      "headNs": 2214.683,
+      "speedup": 1.0114210476171985,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "narrow-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2274.731, 2268.52, 2316.374, 2288.82, 2252.867, 2226.9, 2281.127],
-        "head": [2224.203, 2268.209, 2219.521, 2281.174, 2232.24, 2261.851, 2265.905]
+        "base": [2235.534, 2221.691, 2254.414, 2243.191, 2266.787, 2229.124, 2230.46],
+        "head": [2220.265, 2200.436, 2210.919, 2202.759, 2214.226, 2246.684, 2227.195]
       },
-      "baseNs": 2274.731,
-      "headNs": 2261.851,
-      "speedup": 1.005694451137586,
+      "baseNs": 2235.534,
+      "headNs": 2214.226,
+      "speedup": 1.0096232272586447,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "phrase-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [265901.085, 267158.0, 262063.592, 264050.462, 258509.584, 262034.686, 265390.252],
-        "head": [265360.854, 266253.104, 265636.164, 266767.224, 265659.371, 267860.072, 266167.665]
+        "base": [257439.91, 256429.808, 263819.737, 262137.215, 261991.492, 261246.303, 256324.701],
+        "head": [260667.859, 258669.897, 258525.623, 259572.648, 261471.825, 264407.873, 259246.868]
       },
-      "baseNs": 264050.462,
-      "headNs": 266167.665,
-      "speedup": 0.9920456040368391,
+      "baseNs": 261246.303,
+      "headNs": 259572.648,
+      "speedup": 1.006447732505314,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "phrase-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [288962.775, 290316.304, 290974.081, 287965.397, 284120.5, 287703.543, 292189.14],
-        "head": [291297.238, 287451.032, 290846.416, 292713.208, 292204.324, 287747.966, 292115.767]
+        "base": [283108.873, 281744.13, 289064.428, 287788.555, 285774.049, 286357.5, 281248.129],
+        "head": [286494.286, 284392.165, 284359.256, 284502.25, 285385.328, 289582.488, 284857.364]
       },
-      "baseNs": 288962.775,
-      "headNs": 291297.238,
-      "speedup": 0.9919859761938423,
+      "baseNs": 285774.049,
+      "headNs": 284857.364,
+      "speedup": 1.0032180491567,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "phrase-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [507245.369, 507701.182, 513636.964, 496112.832, 497989.846, 506121.0, 511590.99],
-        "head": [508912.65, 497697.97, 501968.125, 507845.599, 509631.766, 510501.913, 508865.904]
+        "base": [
+          496931.312, 494445.399, 504093.804, 501069.585, 497586.856, 498595.353, 495164.193
+        ],
+        "head": [499377.279, 498855.1, 503808.834, 496267.327, 496907.386, 501573.75, 496177.802]
       },
-      "baseNs": 507245.369,
-      "headNs": 508865.904,
-      "speedup": 0.9968153987381321,
+      "baseNs": 497586.856,
+      "headNs": 498855.1,
+      "speedup": 0.9974576906199817,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "prefix-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [62403.515, 62191.516, 61594.494, 61214.862, 62688.727, 62675.256, 62689.406],
-        "head": [30570.332, 30403.787, 30152.623, 30102.586, 30571.754, 30408.103, 29956.387]
+        "base": [61586.104, 61271.765, 61430.308, 61400.604, 61210.654, 61141.861, 61254.082],
+        "head": [29897.745, 29986.544, 29868.877, 29743.099, 29724.319, 29833.532, 29932.555]
       },
-      "baseNs": 62403.515,
-      "headNs": 30403.787,
-      "speedup": 2.0524915202175307,
+      "baseNs": 61271.765,
+      "headNs": 29868.877,
+      "speedup": 2.051358174597592,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "prefix-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [79857.143, 80109.621, 80581.118, 78654.317, 80345.515, 80261.705, 80355.188],
-        "head": [47771.43, 47705.492, 47139.786, 47962.011, 47975.3, 47742.561, 46815.98]
+        "base": [78755.413, 78535.681, 78096.669, 78583.301, 78465.882, 78428.324, 78299.818],
+        "head": [47017.885, 47010.847, 46589.446, 46749.357, 46748.871, 46633.275, 47212.364]
       },
-      "baseNs": 80261.705,
-      "headNs": 47742.561,
-      "speedup": 1.6811353081792155,
+      "baseNs": 78465.882,
+      "headNs": 46749.357,
+      "speedup": 1.6784376734850062,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "prefix-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          218924.508, 219879.121, 215563.578, 220352.974, 218652.201, 215960.308, 219490.042
-        ],
-        "head": [183377.443, 187023.286, 187641.73, 188609.463, 186257.371, 187327.092, 183559.862]
+        "base": [215134.23, 216920.184, 214444.503, 215681.034, 215843.571, 216472.584, 216058.585],
+        "head": [183356.914, 182384.942, 182551.703, 186586.054, 183381.258, 182806.416, 182562.5]
       },
-      "baseNs": 218924.508,
-      "headNs": 187023.286,
-      "speedup": 1.1705735295443371,
+      "baseNs": 215843.571,
+      "headNs": 182806.416,
+      "speedup": 1.1807220759691497,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "wide-prefix-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [74386.029, 74620.371, 74145.632, 80092.133, 74735.624, 72904.337, 74713.312],
-        "head": [74535.27, 75036.821, 74666.574, 75031.196, 75150.669, 74754.079, 74853.293]
+        "base": [72826.48, 73348.118, 72851.875, 72939.947, 72912.476, 72905.977, 72825.904],
+        "head": [73053.263, 72884.559, 72637.406, 73829.213, 72924.016, 73122.471, 73831.027]
       },
-      "baseNs": 74620.371,
-      "headNs": 74853.293,
-      "speedup": 0.996888286531362,
+      "baseNs": 72905.977,
+      "headNs": 73053.263,
+      "speedup": 0.9979838546020866,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "wide-prefix-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [95693.793, 95425.652, 96062.48, 98150.515, 95401.653, 94839.258, 96000.8],
-        "head": [95255.396, 95241.747, 94718.435, 95472.209, 95782.257, 94660.478, 95227.165]
+        "base": [93210.353, 93401.767, 93527.921, 93486.254, 93027.829, 93499.883, 93176.986],
+        "head": [94510.781, 92985.208, 93178.538, 93131.362, 93240.836, 93609.603, 93877.032]
       },
-      "baseNs": 95693.793,
-      "headNs": 95241.747,
-      "speedup": 1.0047463010102073,
+      "baseNs": 93401.767,
+      "headNs": 93240.836,
+      "speedup": 1.0017259712257407,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "wide-prefix-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [274056.622, 270603.716, 275756.427, 274608.107, 270932.77, 274518.266, 274549.203],
-        "head": [269036.516, 267565.955, 268609.362, 272217.617, 277058.518, 271303.073, 273155.654]
+        "base": [266692.667, 267758.914, 267566.176, 269276.769, 267148.0, 269273.634, 268355.34],
+        "head": [269742.251, 267016.0, 265656.167, 265213.735, 266958.779, 267557.821, 265739.279]
       },
-      "baseNs": 274518.266,
-      "headNs": 271303.073,
-      "speedup": 1.0118509273206795,
+      "baseNs": 267758.914,
+      "headNs": 266958.779,
+      "speedup": 1.002997223028204,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "vocabulary-prefix-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [101866.641, 101842.243, 102048.171, 101022.39, 101104.378, 101806.587, 100709.215],
-        "head": [103540.156, 102833.89, 104500.697, 105016.484, 104515.63, 104271.31, 104777.443]
+        "base": [98854.66, 98603.489, 100078.875, 98655.037, 99332.755, 100007.792, 98940.406],
+        "head": [102759.625, 101538.409, 101939.602, 102519.424, 102011.893, 101704.395, 101999.958]
       },
-      "baseNs": 101806.587,
-      "headNs": 104500.697,
-      "speedup": 0.9742192150163362,
+      "baseNs": 98940.406,
+      "headNs": 101999.958,
+      "speedup": 0.9700043798057251,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "vocabulary-prefix-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          119362.819, 119135.019, 118454.241, 117933.815, 117549.452, 119115.824, 118296.001
+          115631.551, 115179.085, 116329.166, 115544.264, 116141.339, 116437.622, 115723.892
         ],
-        "head": [122137.313, 120825.936, 121536.654, 122217.338, 121582.372, 121193.301, 121487.763]
+        "head": [118950.951, 118278.418, 118885.589, 118927.071, 118313.436, 118214.391, 118960.118]
       },
-      "baseNs": 118454.241,
-      "headNs": 121536.654,
-      "speedup": 0.9746379968630698,
+      "baseNs": 115723.892,
+      "headNs": 118885.589,
+      "speedup": 0.9734055487583109,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "vocabulary-prefix-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          254806.087, 257213.689, 256689.208, 255928.174, 250636.694, 258788.545, 255767.688
-        ],
-        "head": [258234.43, 253345.466, 256444.979, 257861.255, 256486.433, 258174.936, 252528.652]
+        "base": [249971.945, 249606.09, 250982.98, 250516.562, 250531.355, 250511.562, 249623.753],
+        "head": [253269.727, 250737.469, 251929.892, 251110.173, 251460.113, 252018.471, 251076.336]
       },
-      "baseNs": 255928.174,
-      "headNs": 256486.433,
-      "speedup": 0.9978234365324111,
+      "baseNs": 250511.562,
+      "headNs": 251460.113,
+      "speedup": 0.9962278271942079,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "fuzzy-k1",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          115365.196, 116156.746, 114966.428, 115359.332, 115738.824, 115569.043, 112563.883
-        ],
-        "head": [113065.819, 111958.893, 111975.811, 112506.983, 112194.554, 112966.094, 109702.303]
+        "base": [112942.626, 111889.681, 110277.334, 112570.163, 112402.06, 112673.001, 112450.14],
+        "head": [109950.0, 110072.057, 109985.347, 110068.069, 109545.819, 109787.825, 109506.883]
       },
-      "baseNs": 115365.196,
-      "headNs": 112194.554,
-      "speedup": 1.0282602130581133,
+      "baseNs": 112450.14,
+      "headNs": 109950.0,
+      "speedup": 1.0227388813096863,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "fuzzy-k10",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          131753.349, 133622.941, 132473.289, 132862.163, 133555.796, 132404.706, 131029.014
-        ],
-        "head": [130421.827, 130955.551, 130523.142, 130675.696, 130087.884, 129692.466, 127787.516]
+        "base": [130888.671, 129671.038, 127111.234, 130476.151, 130195.005, 129959.74, 130573.651],
+        "head": [127197.321, 126979.485, 128624.679, 127333.121, 127092.07, 126801.331, 127471.922]
       },
-      "baseNs": 132473.289,
-      "headNs": 130421.827,
-      "speedup": 1.0157294376807033,
+      "baseNs": 130195.005,
+      "headNs": 127197.321,
+      "speedup": 1.0235671944694495,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-1000",
       "mode": "fuzzy-k100",
       "bytes": 178979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [
-          274083.447, 274927.198, 273373.634, 273033.379, 266076.021, 271676.718, 269076.277
-        ],
-        "head": [269140.906, 269351.815, 266370.013, 270539.865, 271310.976, 269801.1, 262629.593]
+        "base": [269763.14, 268187.442, 266364.138, 267256.112, 267488.636, 266684.555, 268100.649],
+        "head": [262285.885, 262427.466, 264242.855, 263168.529, 261686.901, 261796.903, 263230.045]
       },
-      "baseNs": 273033.379,
-      "headNs": 269351.815,
-      "speedup": 1.0136682353523403,
+      "baseNs": 267488.636,
+      "headNs": 262427.466,
+      "speedup": 1.0192859767201348,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "exact-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          2695405.711, 2710704.973, 2749228.595, 2712865.973, 2725616.0, 2643540.579, 2712636.27
+          2646578.947, 2661425.447, 2690016.447, 2688604.184, 2631967.105, 2656450.658, 2667281.789
         ],
         "head": [
-          1065850.617, 1074140.521, 1076652.774, 1081458.333, 1050136.719, 1071905.138, 1050542.969
+          1051329.427, 1045965.271, 1047858.51, 1047102.865, 1054765.789, 1045245.229, 1051157.99
         ]
       },
-      "baseNs": 2712636.27,
-      "headNs": 1071905.138,
-      "speedup": 2.530668222247107,
+      "baseNs": 2661425.447,
+      "headNs": 1047858.51,
+      "speedup": 2.5398710051035422,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "exact-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          2903654.743, 2910415.486, 2904016.686, 2930695.229, 2907170.257, 3193384.094, 2872533.343
+          2833091.444, 2826972.222, 2866272.629, 2845516.194, 2846000.0, 2879384.543, 2829394.694
         ],
         "head": [
-          1311457.26, 1301273.26, 1311916.662, 1313942.636, 1291525.115, 1314408.0, 1281318.038
+          1285496.795, 1286388.359, 1285030.987, 1277966.772, 1281445.671, 1288771.372, 1287781.526
         ]
       },
-      "baseNs": 2907170.257,
-      "headNs": 1311457.26,
-      "speedup": 2.2167479990922465,
+      "baseNs": 2845516.194,
+      "headNs": 1285496.795,
+      "speedup": 2.213553705515073,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "exact-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3043559.333, 3060931.818, 3054426.788, 3060359.848, 3067500.0, 3291775.548, 3106229.788
+          2989792.882, 2965730.412, 2988926.471, 2969969.353, 2981672.794, 2993795.353, 2968013.5
         ],
         "head": [
-          1450596.623, 1451381.043, 1451531.406, 1440220.243, 1453900.362, 1447873.814, 1417486.507
+          1431537.5, 1415002.93, 1419355.056, 1415243.535, 1419666.085, 1447979.171, 1415278.169
         ]
       },
-      "baseNs": 3060931.818,
-      "headNs": 1450596.623,
-      "speedup": 2.110119222302919,
+      "baseNs": 2981672.794,
+      "headNs": 1419355.056,
+      "speedup": 2.1007236923528456,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "multi-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3244938.161, 3258872.323, 3233104.839, 3291219.097, 3269848.129, 3533436.793, 3193061.188
+          3217507.812, 3158298.188, 3176171.875, 3171947.906, 3208053.375, 3212957.031, 3165295.562
         ],
         "head": [
-          3312982.516, 3296630.387, 3334683.333, 3344288.9, 3328104.839, 3324526.871, 3243982.516
+          3347688.9, 3214867.188, 3383850.0, 3208614.562, 3226803.774, 3275698.935, 3217276.062
         ]
       },
-      "baseNs": 3258872.323,
-      "headNs": 3324526.871,
-      "speedup": 0.9802514611709993,
+      "baseNs": 3176171.875,
+      "headNs": 3226803.774,
+      "speedup": 0.9843089625071202,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "multi-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3485643.655, 3491831.897, 3516554.586, 3513012.931, 3471277.31, 4354532.609, 3501179.621
+          3458714.069, 3390173.633, 3393568.033, 3397229.167, 3427312.5, 3399822.233, 3393355.533
         ],
         "head": [
-          3528768.655, 3507906.621, 3536363.517, 3501379.31, 3526145.103, 3467218.414, 3521540.241
+          3512721.276, 3425744.467, 3630029.75, 3426609.733, 3429001.4, 3458507.172, 3431020.833
         ]
       },
-      "baseNs": 3501179.621,
-      "headNs": 3521540.241,
-      "speedup": 0.9942182628603959,
+      "baseNs": 3397229.167,
+      "headNs": 3431020.833,
+      "speedup": 0.9901511335416597,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "multi-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3660181.536, 3658628.0, 3675580.357, 3685665.179, 3615441.964, 3849237.192, 3651550.607
+          3597391.393, 3562188.207, 3562988.483, 3803381.148, 3649122.036, 3581657.75, 3576108.643
         ],
         "head": [
-          3700538.714, 3662278.286, 3704166.667, 3692860.143, 3726560.185, 3623108.643, 3697846.75
+          3655061.036, 3697468.75, 4138243.36, 3593258.929, 3616218.75, 3636519.357, 3643885.393
         ]
       },
-      "baseNs": 3660181.536,
-      "headNs": 3697846.75,
-      "speedup": 0.9898142847590966,
+      "baseNs": 3581657.75,
+      "headNs": 3643885.393,
+      "speedup": 0.9829227222350239,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "scoped-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          1593622.349, 1592457.0, 1606927.254, 1595366.413, 1592478.825, 1616764.79, 1558210.892
+          1563905.594, 1554742.308, 1548866.031, 1558710.262, 1564912.766, 1571373.688, 1556675.646
         ],
         "head": [
-          1165400.198, 1152150.391, 1166648.256, 1164244.674, 1139631.159, 1139948.864, 1156306.506
+          1136472.534, 1138741.477, 1152535.448, 1138364.591, 1143054.92, 1140104.636, 1143926.602
         ]
       },
-      "baseNs": 1593622.349,
-      "headNs": 1156306.506,
-      "speedup": 1.3782006247744834,
+      "baseNs": 1558710.262,
+      "headNs": 1140104.636,
+      "speedup": 1.3671642170219191,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "scoped-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          1650701.492, 1656271.852, 1663451.508, 1650168.721, 1654838.787, 1683253.467, 1629178.758
+          1620555.774, 1617026.21, 1606763.889, 1616870.968, 1620731.855, 1627440.871, 1610138.222
         ],
         "head": [
-          1229793.695, 1201906.75, 1230026.927, 1230392.78, 1226750.512, 1198252.976, 1197898.81
+          1202189.976, 1197068.952, 1200173.607, 1194447.917, 1198867.071, 1195385.917, 1199550.595
         ]
       },
-      "baseNs": 1654838.787,
-      "headNs": 1226750.512,
-      "speedup": 1.3489611545399542,
+      "baseNs": 1617026.21,
+      "headNs": 1198867.071,
+      "speedup": 1.3487952493775683,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "scoped-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          1789226.929, 1770185.667, 1814621.268, 1789683.036, 1803319.196, 1852087.963, 1805914.446
+          1776910.825, 1764062.86, 1759486.123, 1762690.789, 1768758.035, 1758610.386, 1766595.035
         ],
         "head": [
-          1384019.973, 1386297.945, 1385092.466, 1380309.37, 1375143.274, 1345690.0, 1382944.055
+          1345199.453, 1346647.213, 1348505.547, 1346822.213, 1346570.0, 1343122.227, 1343141.667
         ]
       },
-      "baseNs": 1803319.196,
-      "headNs": 1382944.055,
-      "speedup": 1.3039711834185512,
+      "baseNs": 1764062.86,
+      "headNs": 1346570.0,
+      "speedup": 1.3100417059640421,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "narrow-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2324.996, 2289.45, 2302.838, 2252.121, 2257.769, 2289.375, 2307.23],
-        "head": [2280.473, 2276.02, 2213.117, 2332.458, 2336.875, 2234.245, 2265.928]
+        "base": [2247.07, 2253.387, 2255.214, 2277.025, 2267.912, 2243.987, 2264.909],
+        "head": [2213.892, 2251.253, 2206.68, 2210.247, 2240.449, 2226.838, 2204.965]
       },
-      "baseNs": 2289.45,
-      "headNs": 2276.02,
-      "speedup": 1.005900651136633,
+      "baseNs": 2255.214,
+      "headNs": 2213.892,
+      "speedup": 1.0186648671208893,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "narrow-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2276.236, 2289.412, 2299.451, 2272.372, 2280.796, 2248.387, 2306.765],
-        "head": [2287.501, 2265.89, 2221.071, 2321.789, 2329.85, 2234.655, 2249.402]
+        "base": [2247.659, 2284.529, 2259.942, 2270.232, 2267.355, 2252.643, 2246.164],
+        "head": [2213.641, 2259.927, 2213.461, 2209.416, 2238.325, 2246.61, 2202.92]
       },
-      "baseNs": 2280.796,
-      "headNs": 2265.89,
-      "speedup": 1.006578430550468,
+      "baseNs": 2259.942,
+      "headNs": 2213.641,
+      "speedup": 1.0209162190255783,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "narrow-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [2317.361, 2290.983, 2303.037, 2311.405, 2283.88, 2261.45, 2297.773],
-        "head": [2294.407, 2263.981, 2220.822, 2266.82, 2288.64, 2236.718, 2250.179]
+        "base": [2249.001, 2262.39, 2254.819, 2270.257, 2265.807, 2254.191, 2246.586],
+        "head": [2212.558, 2273.471, 2194.374, 2206.599, 2229.096, 2234.239, 2199.485]
       },
-      "baseNs": 2297.773,
-      "headNs": 2263.981,
-      "speedup": 1.0149259203147023,
+      "baseNs": 2254.819,
+      "headNs": 2212.558,
+      "speedup": 1.0191005162350546,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "phrase-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          13110224.0, 13501979.25, 13310760.375, 13385822.875, 13272062.5, 13223526.0, 13217692.75
+          12902843.75, 12878114.625, 13152630.125, 13142145.75, 12855666.625, 13673807.25,
+          12814026.0
         ],
         "head": [
-          13404843.75, 13425536.5, 13258937.5, 13291770.875, 13361437.5, 13182901.0, 13248338.5
+          13342625.0, 15074738.0, 13095328.125, 13016520.75, 13255057.25, 13159901.0, 13368781.25
         ]
       },
-      "baseNs": 13272062.5,
-      "headNs": 13291770.875,
-      "speedup": 0.9985172498694611,
+      "baseNs": 12902843.75,
+      "headNs": 13255057.25,
+      "speedup": 0.9734279910409289,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "phrase-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          13199182.25, 13696125.0, 13388437.5, 13376583.375, 13441953.125, 15706827.429,
-          13410765.625
+          13178093.75, 12992437.5, 13275312.5, 13261213.625, 13006427.125, 13218505.25, 12947671.875
         ],
         "head": [
-          13578182.375, 13583489.5, 13217463.625, 13603807.25, 13317614.5, 13293687.5, 13194083.25
+          13281963.5, 13156500.0, 13131609.375, 13466234.375, 13170359.375, 13570062.5, 13492406.25
         ]
       },
-      "baseNs": 13410765.625,
-      "headNs": 13317614.5,
-      "speedup": 1.0069945803732343,
+      "baseNs": 13178093.75,
+      "headNs": 13281963.5,
+      "speedup": 0.9921796389517258,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "phrase-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          13580958.25, 13457916.625, 13634666.625, 13633500.0, 13436411.375, 16730513.833,
-          13485312.5
+          13326885.375, 13212630.25, 13624213.5, 13599692.625, 13332109.375, 13442312.5,
+          13284635.375
         ],
         "head": [
-          13809182.25, 13819182.25, 13338822.875, 13839192.75, 13642994.75, 13522599.0, 13422312.5
+          13479343.75, 13538875.0, 13344369.75, 13350479.25, 13404390.625, 13846708.25, 13442520.875
         ]
       },
-      "baseNs": 13580958.25,
-      "headNs": 13642994.75,
-      "speedup": 0.9954528678536654,
+      "baseNs": 13332109.375,
+      "headNs": 13442520.875,
+      "speedup": 0.991786399215839,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "prefix-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          2914414.286, 2835650.472, 2940444.057, 2928425.0, 2944387.265, 3087271.455, 2875194.029
+          2851314.806, 2841643.5, 2886326.171, 2867178.571, 2868046.429, 2858991.917, 2847924.778
         ],
         "head": [
-          1294944.449, 1295396.897, 1260926.562, 1301858.766, 1290808.218, 1267357.595, 1263532.812
+          1271295.354, 1264699.488, 1262191.137, 1264999.475, 1259520.837, 1276665.608, 1269254.747
         ]
       },
-      "baseNs": 2928425.0,
-      "headNs": 1290808.218,
-      "speedup": 2.26867551597816,
+      "baseNs": 2858991.917,
+      "headNs": 1264999.475,
+      "speedup": 2.2600735996352883,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "prefix-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3106382.576, 3054189.394, 3155121.094, 3151945.312, 3141602.875, 3151572.938, 3130563.812
+          3067818.182, 3071902.788, 3093026.515, 3097362.364, 3066585.879, 3074005.03, 3089339.636
         ],
         "head": [
-          1529412.242, 1510686.567, 1500034.209, 1537070.076, 1529440.652, 1510535.448, 1493228.851
+          1501254.985, 1491971.824, 1495604.478, 1499688.433, 1489941.176, 1491664.221, 1499731.343
         ]
       },
-      "baseNs": 3141602.875,
-      "headNs": 1510686.567,
-      "speedup": 2.0795861587878934,
+      "baseNs": 3074005.03,
+      "headNs": 1495604.478,
+      "speedup": 2.0553596055761476,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "prefix-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3259247.323, 3193033.844, 3284567.194, 3298543.0, 3321467.742, 3274227.129, 3279142.452
+          3545198.276, 3202899.75, 3220997.375, 3198972.656, 3235810.484, 3234384.387, 3186066.406
         ],
         "head": [
-          1675515.267, 1669224.317, 1627032.935, 1660362.705, 1663517.066, 1672100.7, 1629723.113
+          1629615.597, 1633143.145, 1631291.0, 1637331.984, 1627263.435, 1637674.726, 1637489.242
         ]
       },
-      "baseNs": 3279142.452,
-      "headNs": 1663517.066,
-      "speedup": 1.9712105869071979,
+      "baseNs": 3220997.375,
+      "headNs": 1633143.145,
+      "speedup": 1.9722688637927082,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "wide-prefix-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3559413.793, 3688882.429, 3572491.071, 3592401.786, 3624052.071, 3592703.857, 3512515.793
+          3548137.931, 3485685.345, 3540936.793, 3485231.31, 3465994.276, 3527679.621, 3461412.379
         ],
         "head": [
-          3594805.071, 3597825.893, 3510636.483, 3657915.179, 3597117.571, 3595305.071, 3551889.379
+          3491215.517, 3666062.5, 3493988.483, 3536304.621, 3575863.107, 3568507.207, 3628224.679
         ]
       },
-      "baseNs": 3592401.786,
-      "headNs": 3595305.071,
-      "speedup": 0.9991924788181625,
+      "baseNs": 3485685.345,
+      "headNs": 3568507.207,
+      "speedup": 0.9767908940081342,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "wide-prefix-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3755171.296, 3694300.607, 3718734.556, 3775555.556, 3774966.037, 3774415.111, 3831875.0
+          3685395.857, 3696995.536, 3676614.571, 3668209.821, 3655194.964, 3865104.192, 3661145.857
         ],
         "head": [
-          3736848.778, 3767317.926, 3664440.5, 3791175.926, 3737844.111, 3764367.296, 3702461.321
+          3656867.536, 3669595.25, 3814050.926, 3672894.357, 3737237.667, 3886088.115, 3909224.346
         ]
       },
-      "baseNs": 3774415.111,
-      "headNs": 3737844.111,
-      "speedup": 1.0097839821335448,
+      "baseNs": 3676614.571,
+      "headNs": 3737237.667,
+      "speedup": 0.9837786350771038,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "wide-prefix-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          3865884.615, 3884027.231, 4014316.68, 3949411.846, 3960562.5, 3937371.808, 4030861.68
+          3884485.577, 4034911.68, 3834884.259, 3861084.923, 3831703.704, 4054251.64, 3841604.926
         ],
         "head": [
-          3975543.269, 3966059.308, 4009468.36, 4000413.462, 3960466.346, 3935471.154, 3884286.885
+          3843185.185, 3843296.296, 4106923.32, 3828762.333, 3893185.885, 4223501.75, 3858487.154
         ]
       },
-      "baseNs": 3949411.846,
-      "headNs": 3966059.308,
-      "speedup": 0.9958025181402557,
+      "baseNs": 3861084.923,
+      "headNs": 3858487.154,
+      "speedup": 1.000673261020788,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "vocabulary-prefix-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          6391718.75, 6496229.188, 6934802.8, 7205776.786, 6545799.438, 6714488.867, 6621187.5
+          6334604.125, 6261872.588, 6352236.938, 6579546.875, 6578031.25, 6284841.188, 6369044.25
         ],
         "head": [
-          6714669.467, 7011213.867, 6741741.667, 7135458.333, 6611612.0, 7129783.333, 6791450.0
+          6502921.875, 6707197.2, 6503721.375, 6480343.75, 6508242.188, 6831936.133, 6604302.125
         ]
       },
-      "baseNs": 6621187.5,
-      "headNs": 6791450.0,
-      "speedup": 0.9749298750634989,
+      "baseNs": 6352236.938,
+      "headNs": 6508242.188,
+      "speedup": 0.9760295874840607,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "vocabulary-prefix-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
-        "base": [6689105.6, 7169017.857, 6943797.2, 8233166.692, 6795358.333, 7126175.0, 6962725.0],
-        "head": [
-          6967288.867, 8012516.077, 6826472.2, 8116907.0, 6899900.0, 7023486.133, 7056011.133
-        ]
+        "base": [
+          6539692.688, 6653075.5, 7144538.933, 6687452.8, 6791808.333, 6795669.4, 6828861.133
+        ],
+        "head": [7092347.2, 6812250.0, 6630656.25, 6819500.0, 6675050.0, 6691938.867, 6846663.933]
       },
-      "baseNs": 6962725.0,
-      "headNs": 7023486.133,
-      "speedup": 0.9913488641040362,
+      "baseNs": 6791808.333,
+      "headNs": 6812250.0,
+      "speedup": 0.9969992782120444,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "vocabulary-prefix-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          6809200.0, 7961714.769, 6860669.467, 10601325.0, 6902663.867, 12386185.222, 6886966.667
+          6651184.938, 6954975.0, 8739229.167, 6658869.812, 6713600.0, 6735538.933, 6708388.867
         ],
         "head": [
-          7010052.8, 8291083.308, 6917730.533, 8408097.167, 6993994.467, 6830633.333, 8495878.417
+          6872427.733, 6979650.0, 7071475.0, 6991319.467, 7144497.0, 7858256.385, 7131122.267
         ]
       },
-      "baseNs": 6902663.867,
-      "headNs": 7010052.8,
-      "speedup": 0.9846807240881267,
+      "baseNs": 6713600.0,
+      "headNs": 7071475.0,
+      "speedup": 0.9493917464178265,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "fuzzy-k1",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          5692159.722, 5988397.059, 5735833.333, 5793027.778, 5689520.833, 6183759.824, 5679016.222
+          5554188.579, 5511589.895, 6064634.824, 5856134.278, 5560074.056, 5634923.611, 5681842.556
         ],
         "head": [
-          5563687.5, 5626881.944, 5574596.474, 5707354.167, 5572078.667, 5502396.895, 5748113.389
+          5457013.158, 5438254.421, 5387706.158, 5591277.778, 5430388.158, 5439028.474, 5741965.278
         ]
       },
-      "baseNs": 5735833.333,
-      "headNs": 5574596.474,
-      "speedup": 1.0289235032081712,
+      "baseNs": 5634923.611,
+      "headNs": 5439028.474,
+      "speedup": 1.0360165676529236,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "fuzzy-k10",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          5884470.588, 5953345.588, 5941747.529, 5946431.353, 5875289.389, 5753849.556, 5884208.294
+          5751946.778, 5788965.278, 5626569.444, 5891441.176, 5730995.333, 5829583.333, 5688444.444
         ],
         "head": [
-          5697981.5, 5727541.667, 5778532.444, 5801467.556, 5715550.944, 5715053.222, 5726615.722
+          5623231.5, 5626430.556, 5601884.222, 5527791.684, 5574412.056, 5600840.278, 5928816.176
         ]
       },
-      "baseNs": 5884470.588,
-      "headNs": 5726615.722,
-      "speedup": 1.0275651228689167,
+      "baseNs": 5751946.778,
+      "headNs": 5601884.222,
+      "speedup": 1.0267878717326335,
       "outputsIdentical": true
     },
     {
       "fixture": "rank-50000",
       "mode": "fuzzy-k100",
       "bytes": 8949979,
+      "rounds": 7,
       "samplesNanoseconds": {
         "base": [
-          5998495.059, 5946835.765, 6046093.176, 6033828.412, 5929352.941, 6135921.588, 6049997.588
+          5796287.056, 5850921.278, 5893782.389, 5807916.667, 5889490.176, 5907034.294, 5794766.167
         ],
         "head": [
-          5856280.111, 5870488.389, 5815053.278, 5860631.944, 5922754.882, 5828155.111, 5870949.056
+          5828956.0, 5795819.444, 5698067.111, 5658259.278, 5705303.222, 5732317.111, 6275304.688
         ]
       },
-      "baseNs": 6033828.412,
-      "headNs": 5860631.944,
-      "speedup": 1.029552524310508,
+      "baseNs": 5850921.278,
+      "headNs": 5732317.111,
+      "speedup": 1.020690440654863,
       "outputsIdentical": true
     }
   ],

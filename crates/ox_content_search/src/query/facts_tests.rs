@@ -22,7 +22,7 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {
         events.push(events[index]);
     }
     for count in [0, 1, 2, 15, 16, 17, 31, 32, 63, 128, 193, events.len()] {
-        let mut candidate = SearchCandidate::<LegacyFacts<'_>>::default();
+        let mut candidate = SearchCandidate::<LegacyFacts<'_>>::new();
         let mut legacy = Vec::new();
         let mut expected_terms = Vec::new();
         for &(term, field, kind) in &events[..count] {
@@ -49,8 +49,8 @@ fn packed_facts_preserve_the_legacy_unique_tuples_and_first_seen_terms() {
 #[test]
 fn single_term_storage_matches_all_legacy_field_kind_combinations() {
     for term in ["", "render", "文書", "i\u{307}"] {
-        let mut compact = SearchCandidate::<SingleTermFacts<'_>>::default();
-        let mut legacy = SearchCandidate::<LegacyFacts<'_>>::default();
+        let mut compact = SearchCandidate::<SingleTermFacts<'_>>::new();
+        let mut legacy = SearchCandidate::<LegacyFacts<'_>>::new();
         assert_eq!(compact.fact_count(), 0);
         assert!(compact.matches().is_empty());
         for _ in 0..3 {

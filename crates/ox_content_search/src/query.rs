@@ -126,7 +126,7 @@ impl SearchIndex {
         if !has_scoring_query && constraints.has_refinements() {
             for (doc_idx, doc) in self.documents.iter().enumerate() {
                 if constraints.matches(doc) {
-                    doc_scores.entry(doc_idx).or_default();
+                    doc_scores.entry(doc_idx).or_insert_with(SearchCandidate::new);
                 }
             }
         }

@@ -52,7 +52,7 @@ impl SearchIndex {
             // rows. The query chooses either inline single-term facts or the
             // existing tuple vector; both deduplicate explanations separately
             // from score accumulation.
-            let entry = doc_scores.entry(posting.doc_idx).or_default();
+            let entry = doc_scores.entry(posting.doc_idx).or_insert_with(SearchCandidate::new);
             entry.score += score;
             entry.add_term_match(term, posting.field, kind);
         }
@@ -74,7 +74,7 @@ impl SearchIndex {
                 continue;
             }
 
-            let entry = doc_scores.entry(doc_idx).or_default();
+            let entry = doc_scores.entry(doc_idx).or_insert_with(SearchCandidate::new);
             for field in fields {
                 entry.score = field.boost().mul_add(PHRASE_MATCH_BOOST, entry.score);
                 entry.add_phrase_match(phrase, field);
