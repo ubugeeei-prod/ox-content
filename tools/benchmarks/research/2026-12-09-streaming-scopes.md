@@ -56,3 +56,24 @@ is retained. The pilot explicitly identifies the uncommitted candidate.
 The paired `parser-perf` matrix copies the identical driver into the current
 base, builds separate targets, compares complete outputs, runs focused tests
 and Clippy, and alternates timing order over seven rounds.
+
+## x86 Actions result
+
+[Run 48153291665](https://github.com/ubugeeei-prod/ox-content/actions/runs/48153291665)
+measured PR head `713ddc4b` as merge `9bb6aa89` against `6b52a378`, seven
+alternating rounds on Ubuntu x86-64. All 48 complete outputs are byte-identical.
+
+| ASCII index      | Query / limit    |      Base | Candidate | Change |
+| ---------------- | ---------------- | --------: | --------: | -----: |
+| 1,000 documents  | scoped-k10       |  0.274 ms |  0.150 ms | -45.3% |
+| 1,000 documents  | filter-only-k10  |  0.177 ms |  0.066 ms | -62.4% |
+| 50,000 documents | scoped-k10       | 17.966 ms | 15.583 ms | -13.3% |
+| 50,000 documents | multi-scopes-k10 | 55.977 ms | 48.639 ms | -13.1% |
+| 50,000 documents | filter-only-k10  | 11.713 ms |  5.652 ms | -51.7% |
+
+The unchanged unscoped k10 controls varied +1.6% / +2.8% on ASCII IDs, and
+-0.2% / -0.7% on Unicode IDs. Scoped Unicode controls varied -0.1% to -2.8%.
+[All samples, environment and fingerprints](results/2026-12-09-scopes-x86.json)
+retain controls as well as improved cases. This isolated result precedes
+late materialization and partial selection. Final integrated performance is
+measured directly instead of multiplying these independent ratios.
