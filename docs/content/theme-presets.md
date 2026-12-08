@@ -574,6 +574,14 @@ theme: [
 Token names are validated at build time — a name that could break out of its
 declaration block fails the build rather than shipping a corrupt stylesheet.
 
+Some skins read a token of their own. `manuscript` sets its titles, headings and
+hero in small caps through `--octc-skin-caps`; set it to `normal` to keep them as
+written:
+
+```ts
+theme: [manuscript, { tokens: { "skin-caps": "normal" } }];
+```
+
 ## How composition works
 
 `resolveTheme` flattens every layer's `extends` chain, then merges the result:

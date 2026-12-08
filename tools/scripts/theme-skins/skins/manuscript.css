@@ -4,6 +4,9 @@
  * Structural move: the table of contents stops being a fixed rail on the right
  * and becomes marginalia sitting in the outer margin, which is why the margin is
  * that wide in the first place.
+ *
+ * Titles and headings are set in small caps. Set `--octc-skin-caps` (for
+ * example `tokens: { "skin-caps": "normal" }`) to set them as written instead.
  */
 
 .layout {
@@ -15,7 +18,7 @@
   border-bottom: 1px solid color-mix(in srgb, var(--octc-color-border) 60%, transparent);
 }
 .header-title {
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.09em;
   font-weight: 600;
 }
@@ -31,7 +34,7 @@
 }
 .nav-title,
 .toc-title {
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.12em;
   font-size: 0.86rem;
   color: var(--octc-accent-b-ink, var(--octc-color-primary));
@@ -104,7 +107,7 @@
 .content h1,
 .content h2,
 .content h3 {
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.05em;
   font-weight: 600;
   color: var(--octc-accent-b-ink, var(--octc-color-primary));
@@ -168,7 +171,7 @@
   text-align: center;
 }
 .hero-name {
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.02em;
   font-weight: 600;
 }
@@ -179,7 +182,7 @@
 .hero-action {
   border: 1px solid var(--octc-color-border);
   border-radius: 0;
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.08em;
 }
 .features .feature-card {
@@ -187,7 +190,7 @@
   border-top: 1px solid color-mix(in srgb, var(--octc-color-border) 55%, transparent);
 }
 .feature-title {
-  font-variant-caps: small-caps;
+  font-variant-caps: var(--octc-skin-caps, small-caps);
   letter-spacing: 0.06em;
 }
 
