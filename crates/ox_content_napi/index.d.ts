@@ -2265,6 +2265,11 @@ export interface JsSearchIndexBuildOptions {
   mdx?: boolean
   /** Conditional blocks are resolved before extracting searchable content. */
   conditionalBlocks?: JsConditionalBlockOptions
+  /**
+   * Page file extension of the generated site (for example `.html`).
+   * When set, document URLs point at the emitted SSG page files.
+   */
+  pageExtension?: string
 }
 
 /** Search options for JavaScript. */
