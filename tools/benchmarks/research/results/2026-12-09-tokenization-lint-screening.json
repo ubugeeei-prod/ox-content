@@ -1,0 +1,233 @@
+{
+  "run": "https://github.com/ubugeeei-prod/ox-content/actions/runs/48149857128",
+  "prHead": "9e79558af27b0de6ca6e99a6c74083e6dc89beaa",
+  "base": "9ad4a869f48d63abba908cbc576cdf1f69f5bef2",
+  "conclusion": "failure",
+  "failure": "English serial median exceeded unchanged 25 percent gate",
+  "samples": {
+    "base-1.json": {
+      "corpus": "english",
+      "profile": "legacy",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 1767424,
+      "medianMs": 20.803247,
+      "mibPerSecond": 81.02325925371169,
+      "allocations": 5256,
+      "allocatedBytes": 20908114
+    },
+    "cli-base.json": {
+      "profile": "legacy",
+      "documents": 1024,
+      "sourceBytes": 7791616,
+      "diagnosticCount": 0,
+      "outputBytes": 134,
+      "resultHash": "ea02ce15b9110635f6255e3f0ee31dc30298c2f286dad7b11b5ac1b3f5614a28",
+      "runs": [
+        {
+          "threads": 1,
+          "medianMs": 109.59959099999139
+        },
+        {
+          "threads": 8,
+          "medianMs": 24.277228999991962
+        }
+      ],
+      "speedup": 4.514501675624828,
+      "diagnosticOutput": {
+        "profile": "legacy",
+        "documents": 1024,
+        "sourceBytes": 254976,
+        "diagnosticCount": 8192,
+        "outputBytes": 1917066,
+        "resultHash": "03282d98b888ea741f5002a04bf7c71066eaf6cd0d60cb568d6a5e27dd0274e1",
+        "runs": [
+          {
+            "threads": 1,
+            "medianMs": 14.33943499999657
+          },
+          {
+            "threads": 8,
+            "medianMs": 9.098738999995248
+          }
+        ],
+        "speedup": 1.575980473778186
+      }
+    },
+    "cli-markdownlint.json": {
+      "profile": "markdownlint",
+      "documents": 1024,
+      "sourceBytes": 7791616,
+      "diagnosticCount": 0,
+      "outputBytes": 134,
+      "resultHash": "ea02ce15b9110635f6255e3f0ee31dc30298c2f286dad7b11b5ac1b3f5614a28",
+      "runs": [
+        {
+          "threads": 1,
+          "medianMs": 61.2316379999811
+        },
+        {
+          "threads": 8,
+          "medianMs": 16.497072999982265
+        }
+      ],
+      "speedup": 3.7116667908329513,
+      "diagnosticOutput": {
+        "profile": "markdownlint",
+        "documents": 1024,
+        "sourceBytes": 17408,
+        "diagnosticCount": 2048,
+        "outputBytes": 560266,
+        "resultHash": "5d32bdba1c13bfa6644ddef088e6e7b87ba5a5653be58a594ce71de0e8145287",
+        "runs": [
+          {
+            "threads": 1,
+            "medianMs": 7.629758000007314
+          },
+          {
+            "threads": 8,
+            "medianMs": 5.663521000002447
+          }
+        ],
+        "speedup": 1.3471757233713828
+      }
+    },
+    "cli.json": {
+      "profile": "legacy",
+      "documents": 1024,
+      "sourceBytes": 7791616,
+      "diagnosticCount": 0,
+      "outputBytes": 134,
+      "resultHash": "ea02ce15b9110635f6255e3f0ee31dc30298c2f286dad7b11b5ac1b3f5614a28",
+      "runs": [
+        {
+          "threads": 1,
+          "medianMs": 101.84730599999625
+        },
+        {
+          "threads": 8,
+          "medianMs": 26.839121999984172
+        }
+      ],
+      "speedup": 3.794733151108904,
+      "diagnosticOutput": {
+        "profile": "legacy",
+        "documents": 1024,
+        "sourceBytes": 254976,
+        "diagnosticCount": 8192,
+        "outputBytes": 1917066,
+        "resultHash": "03282d98b888ea741f5002a04bf7c71066eaf6cd0d60cb568d6a5e27dd0274e1",
+        "runs": [
+          {
+            "threads": 1,
+            "medianMs": 19.093675000021904
+          },
+          {
+            "threads": 8,
+            "medianMs": 7.986508999977104
+          }
+        ],
+        "speedup": 2.390741060966267
+      }
+    },
+    "head-1.json": {
+      "corpus": "english",
+      "profile": "legacy",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 1767424,
+      "medianMs": 26.21014,
+      "mibPerSecond": 64.30896115015028,
+      "allocations": 5256,
+      "allocatedBytes": 20908114
+    },
+    "head-8.json": {
+      "corpus": "english",
+      "profile": "legacy",
+      "threads": 8,
+      "documents": 128,
+      "sourceBytes": 1767424,
+      "medianMs": 3.7733380000000003,
+      "mibPerSecond": 446.6991494003452,
+      "allocations": 5256,
+      "allocatedBytes": 20908114
+    },
+    "japanese-base-1.json": {
+      "corpus": "japanese",
+      "profile": "legacy",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 3549184,
+      "medianMs": 17.491607,
+      "mibPerSecond": 193.50798500103508,
+      "allocations": 5000,
+      "allocatedBytes": 38232658
+    },
+    "japanese-head-1.json": {
+      "corpus": "japanese",
+      "profile": "legacy",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 3549184,
+      "medianMs": 15.984571999999998,
+      "mibPerSecond": 211.75203346076455,
+      "allocations": 5000,
+      "allocatedBytes": 38232658
+    },
+    "japanese-head-8.json": {
+      "corpus": "japanese",
+      "profile": "legacy",
+      "threads": 8,
+      "documents": 128,
+      "sourceBytes": 3549184,
+      "medianMs": 3.060358,
+      "mibPerSecond": 1106.0031620483617,
+      "allocations": 5000,
+      "allocatedBytes": 38232658
+    },
+    "markdownlint-1.json": {
+      "corpus": "english",
+      "profile": "markdownlint",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 1705984,
+      "medianMs": 8.207771000000001,
+      "mibPerSecond": 198.221066962029,
+      "allocations": 6401,
+      "allocatedBytes": 20738176
+    },
+    "markdownlint-8.json": {
+      "corpus": "english",
+      "profile": "markdownlint",
+      "threads": 8,
+      "documents": 128,
+      "sourceBytes": 1705984,
+      "medianMs": 1.893612,
+      "mibPerSecond": 859.1797712519777,
+      "allocations": 6401,
+      "allocatedBytes": 20738176
+    },
+    "markdownlint-japanese-1.json": {
+      "corpus": "japanese",
+      "profile": "markdownlint",
+      "threads": 1,
+      "documents": 128,
+      "sourceBytes": 2443264,
+      "medianMs": 9.762216,
+      "mibPerSecond": 238.68331995522325,
+      "allocations": 6401,
+      "allocatedBytes": 27029632
+    },
+    "markdownlint-japanese-8.json": {
+      "corpus": "japanese",
+      "profile": "markdownlint",
+      "threads": 8,
+      "documents": 128,
+      "sourceBytes": 2443264,
+      "medianMs": 2.127773,
+      "mibPerSecond": 1095.0783401236881,
+      "allocations": 6401,
+      "allocatedBytes": 27029632
+    }
+  }
+}

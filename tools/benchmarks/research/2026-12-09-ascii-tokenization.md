@@ -68,3 +68,29 @@ sample selects the original Unicode path immediately; positive samples still
 require full validation, so non-ASCII in the middle cannot enter the byte path.
 A position sweep injects Unicode at every byte offset into an ASCII string.
 The refined revision is remeasured in Actions before adoption.
+
+## Refined x86 Actions result
+
+[Actions run 48149857071](https://github.com/ubugeeei-prod/ox-content/actions/runs/48149857071)
+measured PR head `9e79558a` as synthetic merge `3a8e8938` against `9ad4a869`,
+using Rust stable on an x86-64 Ubuntu runner and seven alternating rounds.
+
+| Fixture             | Operation            |     Base | Candidate | Change |
+| ------------------- | -------------------- | -------: | --------: | -----: |
+| ASCII documentation | index tokens         | 4.130 ms |  1.727 ms | -58.2% |
+| ASCII documentation | complete index build | 7.350 ms |  4.617 ms | -37.2% |
+| Identifiers         | complete index build | 1.113 ms |  0.517 ms | -53.6% |
+| Unicode             | complete index build | 2.176 ms |  2.136 ms |  -1.8% |
+
+The mixed-tail tokenizer control changed by +0.1% / +0.2%, removing the
+initial 4.2% regression. Complete token and serialized-index receipts remain
+identical. [All seven samples and environment](results/2026-12-09-tokenization-x86.json)
+are retained, including the exact measured and PR revisions.
+
+An unrelated Native CLI lint check on this head reported 20.803 ms versus
+26.210 ms (+26.0%). Its linter, parser, allocator, AST, dependency lock and
+workspace manifest have no diff against the measured base; search is absent
+from that bench's dependency build. Allocation requests and requested bytes
+were identical. The failure is retained in
+[its original receipt](results/2026-12-09-tokenization-lint-screening.json);
+the unchanged gate is rerun rather than relaxed.
