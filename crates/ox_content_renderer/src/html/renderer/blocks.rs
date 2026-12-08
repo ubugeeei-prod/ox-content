@@ -17,6 +17,7 @@ const PLAIN_FENCE_MARKUP_LEN: usize =
     "<pre><code class=\"language-".len() + "\">".len() + "</code></pre>\n".len();
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_paragraph(&mut self, paragraph: &Paragraph<'_>) {
         crate::profile_span!("renderer::visit_paragraph");
         // Skip the `[[toc]]` byte scan entirely when the document has no
@@ -39,6 +40,7 @@ impl HtmlRenderer {
         self.output.push_str("</p>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_heading(&mut self, heading: &Heading<'_>) {
         crate::profile_span!("renderer::visit_heading");
         // Avoid the heading.depth -> &str match per call: heading depth is
@@ -76,6 +78,7 @@ impl HtmlRenderer {
         self.output.push_str(">\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_thematic_break(
         &mut self,
         thematic_break: &ThematicBreak,
@@ -90,6 +93,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_block_quote(&mut self, block_quote: &BlockQuote<'_>) {
         crate::profile_span!("renderer::visit_block_quote");
         if self.render_callout_block_quote(block_quote) {
@@ -105,6 +109,7 @@ impl HtmlRenderer {
         self.write("</blockquote>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_list(&mut self, list: &List<'_>) {
         crate::profile_span!("renderer::visit_list");
         if list.ordered {
@@ -140,6 +145,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_list_item(&mut self, list_item: &ListItem<'_>) {
         self.render_list_item_with_tightness(list_item, false);
     }
@@ -182,6 +188,7 @@ impl HtmlRenderer {
         self.write("</li>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_code_block(&mut self, code_block: &CodeBlock<'_>) {
         crate::profile_span!("renderer::visit_code_block");
         if !self.options.code_annotations {
@@ -266,6 +273,7 @@ impl HtmlRenderer {
         self.write("</code></pre>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_math_block(&mut self, math: &MathBlock<'_>) {
         crate::profile_span!("renderer::visit_math_block");
         self.write("<div class=\"ox-math ox-math-block\"");
@@ -277,6 +285,7 @@ impl HtmlRenderer {
         self.write("</mtext></math></div>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_html(&mut self, html: &Html<'_>) {
         crate::profile_span!("renderer::visit_html_block");
         self.write_html_value(html.value);
@@ -287,6 +296,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_table(&mut self, table: &Table<'_>) {
         crate::profile_span!("renderer::visit_table");
         self.write("<table");

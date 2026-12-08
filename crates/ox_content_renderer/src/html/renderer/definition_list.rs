@@ -5,6 +5,7 @@ use ox_content_ast::{DefinitionList, DefinitionListDefinition, DefinitionListTer
 use super::HtmlRenderer;
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_definition_list(&mut self, list: &DefinitionList<'_>) {
         crate::profile_span!("renderer::visit_definition_list");
         self.write("<dl class=\"ox-definition-list\"");
@@ -22,6 +23,7 @@ impl HtmlRenderer {
         self.write("</dl>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_definition_list_term(
         &mut self,
         term: &DefinitionListTerm<'_>,
@@ -36,6 +38,7 @@ impl HtmlRenderer {
         self.write("</dt>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_definition_list_definition(
         &mut self,
         definition: &DefinitionListDefinition<'_>,
