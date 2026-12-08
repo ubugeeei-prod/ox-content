@@ -34,6 +34,9 @@ jobs:
           - kind: search
             package: ox_content_search
             bench: fuzzy_search
+          - kind: ranking
+            package: ox_content_search
+            bench: search_ranking
           - kind: scopes
             package: ox_content_search
             bench: search_scopes

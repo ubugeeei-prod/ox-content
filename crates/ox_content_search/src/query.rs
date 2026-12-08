@@ -1,7 +1,5 @@
 //! Search query engine with BM25 scoring.
 
-use std::cmp::Ordering;
-
 use rustc_hash::FxHashMap;
 
 use serde::{Deserialize, Serialize};
@@ -10,6 +8,7 @@ use crate::fuzzy::fuzzy_match_weight;
 use crate::index::SearchIndex;
 use crate::scope::parse_search_query;
 
+mod ranking;
 mod rich;
 mod snippet;
 
@@ -208,14 +207,7 @@ impl SearchIndex {
             .filter(|(_, candidate)| candidate.score >= options.threshold)
             .collect();
 
-        ranked_docs.sort_by(|(left_idx, left), (right_idx, right)| {
-            right
-                .score
-                .partial_cmp(&left.score)
-                .unwrap_or(Ordering::Equal)
-                .then_with(|| left_idx.cmp(right_idx))
-        });
-        ranked_docs.truncate(options.limit);
+        ranking::select_top_k(&mut ranked_docs, options.limit);
 
         ranked_docs
             .into_iter()
@@ -338,3 +330,7 @@ impl SearchIndex {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "query/ranking_tests.rs"]
+mod ranking_tests;
