@@ -49,6 +49,27 @@ fn main() {
             });
         }
         let index = builder.build();
+        if let Some(output) = &output {
+            for (name, query, prefix, fuzzy) in [
+                ("prefix", "configur", true, false),
+                ("fuzzy", "configuratoin", false, true),
+                ("both", "configur", true, true),
+                ("overlap", "\"configuration pipeline\" configuration", false, true),
+                ("phrase-prefix", "\"configuration pipeline\" configur", true, false),
+                ("scoped-fuzzy", "@guide configuratoin", false, true),
+                ("repeated", "configuration configuration pipeline", true, true),
+            ] {
+                let options =
+                    SearchOptions { limit: 10, prefix, fuzzy, ..SearchOptions::default() };
+                let results = index.search(query, &options);
+                assert!(!results.is_empty(), "positive parity fixture: {name}");
+                fs::write(
+                    output.join(format!("rank-{count}-parity-{name}.json")),
+                    serde_json::to_vec(&results).unwrap(),
+                )
+                .unwrap();
+            }
+        }
         for (name, query) in [
             ("exact", "configuration"),
             ("multi", "configuration pipeline"),

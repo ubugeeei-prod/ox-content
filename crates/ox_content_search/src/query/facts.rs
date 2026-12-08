@@ -1,3 +1,5 @@
+use std::num::NonZeroU32;
+
 use super::rich::MatchKind;
 use crate::index::Field;
 
@@ -8,48 +10,69 @@ const KINDS: [MatchKind; 4] =
 #[derive(Debug, Clone, Copy)]
 struct TermFacts<'a> {
     term: &'a str,
-    mask: u16,
+    mask: NonZeroU32,
 }
 
-#[derive(Debug, Default)]
+// The all-ones marker represents an empty inline slot; real facts use only
+// the low 16 bits. NonZero gives the two-variant enum a compiler-managed niche.
+const EMPTY_MASK: NonZeroU32 = NonZeroU32::MAX;
+
+#[derive(Debug)]
 enum Facts<'a> {
-    #[default]
-    Empty,
     One(TermFacts<'a>),
-    Many(Vec<TermFacts<'a>>),
+    Many(Box<[TermFacts<'a>]>),
+}
+
+impl Default for Facts<'_> {
+    fn default() -> Self {
+        Self::One(TermFacts { term: "", mask: EMPTY_MASK })
+    }
 }
 
 impl<'a> Facts<'a> {
     fn iter(&self) -> std::slice::Iter<'_, TermFacts<'a>> {
         match self {
-            Self::Empty => [].iter(),
+            Self::One(fact) if fact.mask == EMPTY_MASK => [].iter(),
             Self::One(fact) => std::slice::from_ref(fact).iter(),
-            Self::Many(facts) => facts.iter(),
+            Self::Many(facts) => {
+                let used =
+                    facts.iter().position(|fact| fact.mask == EMPTY_MASK).unwrap_or(facts.len());
+                facts[..used].iter()
+            }
         }
     }
 
-    fn add(&mut self, term: &'a str, mask: u16) {
+    fn add(&mut self, term: &'a str, mask: NonZeroU32) {
         match self {
-            Self::Empty => *self = Self::One(TermFacts { term, mask }),
+            Self::One(fact) if fact.mask == EMPTY_MASK => *fact = TermFacts { term, mask },
             Self::One(fact) if fact.term == term => fact.mask |= mask,
             Self::Many(facts) => {
-                if let Some(fact) = facts.iter_mut().find(|fact| fact.term == term) {
-                    fact.mask |= mask;
+                if let Some(fact) =
+                    facts.iter_mut().find(|fact| fact.mask == EMPTY_MASK || fact.term == term)
+                {
+                    if fact.mask == EMPTY_MASK {
+                        *fact = TermFacts { term, mask };
+                    } else {
+                        fact.mask |= mask;
+                    }
                 } else {
-                    facts.push(TermFacts { term, mask });
+                    let capacity = facts.len();
+                    let mut grown = std::mem::take(facts).into_vec();
+                    grown.reserve_exact(capacity);
+                    grown.push(TermFacts { term, mask });
+                    grown.resize(capacity * 2, TermFacts { term: "", mask: EMPTY_MASK });
+                    *facts = grown.into_boxed_slice();
                 }
             }
             Self::One(first) => {
-                let mut facts = Vec::with_capacity(4);
-                facts.push(*first);
-                facts.push(TermFacts { term, mask });
-                *self = Self::Many(facts);
+                let empty = TermFacts { term: "", mask: EMPTY_MASK };
+                *self = Self::Many(Box::new([*first, TermFacts { term, mask }, empty, empty]));
             }
         }
     }
 }
 
-fn fact_bit(field: Field, kind: MatchKind) -> u16 {
+fn fact_bit(field: Field, kind: MatchKind) -> NonZeroU32 {
     let field = match field {
         Field::Title => 0,
         Field::Heading => 1,
@@ -62,11 +85,11 @@ fn fact_bit(field: Field, kind: MatchKind) -> u16 {
         MatchKind::Fuzzy => 2,
         MatchKind::Phrase => 3,
     };
-    1 << (field * 4 + kind)
+    NonZeroU32::new(1 << (field * 4 + kind)).unwrap_or(EMPTY_MASK)
 }
 
 // The usual single-term candidate keeps all 16 field/kind facts inline.
-// Larger queries spill to a vector without imposing any query-size limit.
+// Larger queries spill to geometrically grown slots without a query-size limit.
 #[derive(Debug, Default)]
 pub(super) struct SearchCandidate<'a> {
     pub(super) score: f64,
@@ -87,14 +110,18 @@ impl<'a> SearchCandidate<'a> {
     }
 
     pub(super) fn fact_count(&self) -> usize {
-        self.facts.iter().map(|fact| usize::try_from(fact.mask.count_ones()).unwrap_or(16)).sum()
+        self.facts
+            .iter()
+            .map(|fact| usize::try_from(fact.mask.get().count_ones()).unwrap_or(16))
+            .sum()
     }
 
     pub(super) fn facts(&self) -> impl Iterator<Item = (&'a str, Field, MatchKind)> + '_ {
         self.facts.iter().flat_map(|fact| {
             FIELDS.into_iter().flat_map(move |field| {
                 KINDS.into_iter().filter_map(move |kind| {
-                    (fact.mask & fact_bit(field, kind) != 0).then_some((fact.term, field, kind))
+                    (fact.mask.get() & fact_bit(field, kind).get() != 0)
+                        .then_some((fact.term, field, kind))
                 })
             })
         })
