@@ -140,6 +140,9 @@ pub struct JsSearchIndexBuildOptions {
     pub mdx: Option<bool>,
     /// Conditional blocks are resolved before extracting searchable content.
     pub conditional_blocks: Option<JsConditionalBlockOptions>,
+    /// Page file extension of the generated site (for example `.html`).
+    /// When set, document URLs point at the emitted SSG page files.
+    pub page_extension: Option<String>,
 }
 
 /// Builds a search index directly from Markdown files under a source directory.
@@ -157,6 +160,7 @@ pub fn build_search_index_from_directory(
         publish_state: opts.publish_state.map(Into::into),
         mdx: opts.mdx,
         conditional_blocks: opts.conditional_blocks.map(Into::into),
+        page_extension: opts.page_extension,
     });
     ox_content_search::build_search_index_from_directory_with_options(
         &src_dir,

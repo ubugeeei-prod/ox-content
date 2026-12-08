@@ -125,6 +125,10 @@ export function resolveSearchOptions(
  * `publishState` is forwarded to the native indexer. `excludeDocumentIds`
  * then drops matching documents and rebuilds the BM25 index so omitted
  * pages (such as the opt-in 404 source) are not searchable.
+ *
+ * `pageExtension` is the SSG page extension (for example `.html`). When set,
+ * document URLs point at the generated page files, the same hrefs SSG
+ * navigation uses, so static hosts without extensionless fallbacks serve them.
  */
 export async function buildSearchIndex(
   srcDir: string,
@@ -135,6 +139,7 @@ export async function buildSearchIndex(
   mdx?: boolean,
   conditionalBlocks?: ResolvedConditionalBlockOptions,
   citations?: ResolvedCitationsOptions,
+  pageExtension?: string,
 ): Promise<string> {
   const napi = await getOxContent();
 
@@ -152,6 +157,7 @@ export async function buildSearchIndex(
     publishState: toNapiPublishState(publishState),
     mdx,
     conditionalBlocks: toJsConditionalBlockOptions(conditionalBlocks),
+    pageExtension,
   });
   if (excludeDocumentIds.length > 0) {
     indexJson = excludeSearchDocuments(napi, indexJson, excludeDocumentIds);

@@ -2248,6 +2248,7 @@ async function applyDocumentationVersions(
           mdx: context.options.mdx,
           conditionalBlocks: context.options.conditionalBlocks,
           citations: context.options.citations,
+          pageExtension: snapContext.ssgOptions.extension,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
