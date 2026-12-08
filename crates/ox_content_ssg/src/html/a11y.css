@@ -41,4 +41,33 @@
   .main {
     margin: 0;
   }
+  /* Paper cannot scroll, and browsers do not print backgrounds unless asked.
+     Left alone a long line was cut off at the margin and light-on-dark code
+     printed as light text on white. */
+  .content pre {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  .content pre code,
+  .content pre.ox-code-block code:has(> .line) > .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .content pre.ox-code-block code {
+    width: auto;
+    min-width: 0;
+  }
+  .content code.ox-highlight-inline {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .content pre.ox-code-block.has-focused .line,
+  .content pre.ox-code-block .ox-code-line--dimmed {
+    opacity: 1;
+    filter: none;
+  }
 }

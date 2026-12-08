@@ -1,0 +1,31 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«punctuation|{» readFile «punctuation|} »«keyword|from »«string|"node:fs/promises"»«punctuation|;»
+«keyword|import type »«punctuation|{ »«constant|Config »«punctuation|} »«keyword|from »«string|"./types"»«punctuation|;»
+
+«comment|/** Loads a config file. */»
+«keyword|export async function »«function|loadConfig»«punctuation|<»«constant|T »«keyword|extends »«constant|Config»«punctuation|>(»«parameter|path»«punctuation|: »«constant|string»«punctuation|, »«parameter|fallback»«punctuation|?: »«constant|T»«punctuation|): »«constant|Promise»«punctuation|<»«constant|T»«punctuation|> {»
+«keyword|  const» raw «keyword|= await »«function|readFile»«punctuation|(»«parameter|path»«punctuation|, »«string|"utf8"»«punctuation|).»«function|catch»«punctuation|(() »«keyword|=> »«constant|null»«punctuation|);»
+«keyword|  if »«punctuation|(»raw «keyword|=== »«constant|null »«keyword|||» raw«punctuation|.»«constant|length »«keyword|=== »«constant|0»«punctuation|) »«keyword|return »«parameter|fallback»«keyword|!»«punctuation|;»
+«comment|  // merge defaults»
+«keyword|  return »«punctuation|{ »«keyword|...»«parameter|fallback»«punctuation|, »«keyword|...»«punctuation|(»«constant|JSON»«punctuation|.»«function|parse»«punctuation|(»raw«punctuation|) »«keyword|as »«constant|Partial»«punctuation|<»«constant|T»«punctuation|>) };»
+«punctuation|}»
+
+«keyword|enum »«constant|Level »«punctuation|{ »«constant|Debug »«keyword|= »«constant|1»«punctuation|, »«constant|Info»«punctuation|, »«constant|Warn »«punctuation|}»
+«keyword|interface »«constant|User »«punctuation|{ »«keyword|readonly »«constant|id»«punctuation|: »«constant|number»«punctuation|; »«constant|name»«punctuation|?: »«constant|string »«punctuation|}»
+«keyword|type »«constant|Handler »«keyword|= »«punctuation|(»«parameter|event»«punctuation|: »«constant|CustomEvent»«punctuation|<»«constant|User»«punctuation|>) »«keyword|=> »«constant|void »«keyword|| »«constant|Promise»«punctuation|<»«constant|void»«punctuation|>;»
+
+«keyword|class »«constant|Store»«punctuation|<»«constant|K»«punctuation|, »«constant|V»«punctuation|> »«keyword|extends »«constant|Map»«punctuation|<»«constant|K»«punctuation|, »«constant|V»«punctuation|> »«keyword|implements »«constant|Iterable»«punctuation|<[»«constant|K»«punctuation|, »«constant|V»«punctuation|]> {»
+«keyword|  static »«constant|#count »«keyword|= »«constant|0»«punctuation|;»
+«keyword|  private »«constant|cache »«keyword|= new »«constant|WeakMap»«punctuation|<»«constant|object»«punctuation|, »«constant|V»«punctuation|>();»
+«function|  constructor»«punctuation|(»«keyword|private readonly »«parameter|ttl »«keyword|= »«constant|1_000»«punctuation|) { »«constant|super»«punctuation|(); }»
+«keyword|  get »«function|size»«punctuation|(): »«constant|number »«punctuation|{ »«keyword|return »«constant|super»«punctuation|.»«constant|size»«punctuation|; }»
+«constant|  @memo »«keyword|async *»«function|entries»«punctuation|(): »«constant|AsyncGenerator»«punctuation|<[»«constant|K»«punctuation|, »«constant|V»«punctuation|]> {»
+«keyword|    for »«punctuation|(»«keyword|const »«punctuation|[»key«punctuation|,» value«punctuation|] »«keyword|of »«constant|this»«punctuation|) »«keyword|yield »«punctuation|[»key«punctuation|,» value«punctuation|];»
+«keyword|    throw new »«constant|Error»«punctuation|(»«string|`expired after »«punctuation|${»«constant|this»«punctuation|.»«constant|ttl»«punctuation|}»«string|ms»«constant|\n»«string|`»«punctuation|);»
+«punctuation|  }»
+«punctuation|}»
+«keyword|const» re «keyword|= »«string|/»«constant|^»«punctuation|[»«string|a»«keyword|-»«string|z»«punctuation|]»«keyword|+»«constant|\d»«keyword|*»«constant|$»«string|/gi»«punctuation|,» big «keyword|= »«constant|10n»«punctuation|,» hex «keyword|= »«constant|0xff»«punctuation|,» t «keyword|= »«constant|true»«punctuation|,» u «keyword|= »«constant|undefined»«punctuation|;»
+«keyword|declare module »«string|"x" »«punctuation|{ »«keyword|export const» y«punctuation|: »«constant|unique symbol»«punctuation|; }»

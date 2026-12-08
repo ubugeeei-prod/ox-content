@@ -1,0 +1,24 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«function|load»«punctuation|(»«string|"@rules_cc//cc:defs.bzl"»«punctuation|, »«string|"cc_binary"»«punctuation|, »«string|"cc_library"»«punctuation|)»
+
+«constant|SRCS »«keyword|= »«function|glob»«punctuation|([»«string|"src/*.cc"»«punctuation|], »«parameter|exclude »«keyword|= »«punctuation|[»«string|"src/*_test.cc"»«punctuation|])»
+
+«keyword|def »«function|_impl»«punctuation|(»«parameter|ctx»«punctuation|, »«parameter|name »«keyword|= »«string|"x"»«punctuation|, »«keyword|**»«parameter|kwargs»«punctuation|):»
+«string|    """Docs."""»
+«keyword|    if not» ctx«punctuation|.»attr«punctuation|.»deps «keyword|and »«function|len»«punctuation|(»«constant|SRCS»«punctuation|) »«keyword|> »«constant|0»«punctuation|:»
+«function|        fail»«punctuation|(»«string|"no deps: %s" »«keyword|%» name«punctuation|)»
+«keyword|    for» dep «keyword|in» ctx«punctuation|.»attr«punctuation|.»deps«punctuation|:»
+«function|        print»«punctuation|(»dep«punctuation|.»label«punctuation|, »«constant|True»«punctuation|, »«constant|None»«punctuation|, »«constant|0x1F»«punctuation|, »«constant|1.5»«punctuation|)»
+«keyword|    return »«punctuation|[»«function|DefaultInfo»«punctuation|(»«parameter|files »«keyword|= »«function|depset»«punctuation|([»f «keyword|for» f «keyword|in» ctx«punctuation|.»files«punctuation|.»srcs «keyword|if» f«punctuation|.»extension «keyword|== »«string|"cc"»«punctuation|]))]»
+
+«function|cc_binary»«punctuation|(»
+«parameter|    name »«keyword|= »«string|"app"»«punctuation|,»
+«parameter|    srcs »«keyword|= »«constant|SRCS»«punctuation|,»
+«parameter|    deps »«keyword|= »«punctuation|[»«string|":core"»«punctuation|, »«string|"//lib:util"»«punctuation|],»
+«parameter|    visibility »«keyword|= »«punctuation|[»«string|"//visibility:public"»«punctuation|],»
+«punctuation|)»
+my_rule «keyword|= »«function|rule»«punctuation|(»«parameter|implementation »«keyword|=» _impl«punctuation|, »«parameter|attrs »«keyword|= »«punctuation|{»«string|"deps"»«punctuation|:» attr«punctuation|.»«function|label_list»«punctuation|()})»

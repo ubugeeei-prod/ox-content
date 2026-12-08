@@ -1,0 +1,13 @@
+{# comment #}
+{% extends "base.html" %}
+{% block content %}
+  <ul class="list">
+  {% for item in items if item.active %}
+    <li>{{ loop.index }}: {{ item.name | upper | default("n/a") }}</li>
+  {% else %}
+    <li>none</li>
+  {% endfor %}
+  </ul>
+  {% set total = items | length + 1 %}
+  {% if total > 3 and not hidden %}{{ macros.badge(total, kind="warn") }}{% endif %}
+{% endblock %}

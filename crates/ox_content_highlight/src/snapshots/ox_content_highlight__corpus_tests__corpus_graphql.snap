@@ -1,0 +1,18 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|# comment»
+«comment|"""Docs"""»
+«keyword|type »«constant|Query »«punctuation|{»
+«constant|  user»«punctuation|(»«parameter|id»«punctuation|: »«constant|ID»«punctuation|!», «parameter|first»«punctuation|: »«constant|Int »«keyword|= »«constant|10»«punctuation|): »«constant|User @deprecated»«punctuation|(»«parameter|reason»«punctuation|: »«string|"old"»«punctuation|)»
+«constant|  items»«punctuation|: [»«constant|Item»«punctuation|!]!»
+«punctuation|}»
+«keyword|interface »«constant|Node »«punctuation|{ »«constant|id»«punctuation|: »«constant|ID»«punctuation|! }»
+«keyword|enum »«constant|Role »«punctuation|{ »«constant|ADMIN USER »«punctuation|}»
+«keyword|input »«constant|Filter »«punctuation|{ »«parameter|active»«punctuation|: »«constant|Boolean »«keyword|= »«constant|true», «parameter|score»«punctuation|: »«constant|Float »«keyword|= »«constant|1.5 »«punctuation|}»
+«keyword|query »«function|GetUser»«punctuation|(»«parameter|$id»«punctuation|: »«constant|ID»«punctuation|!) {»
+«constant|  user»«punctuation|(»«parameter|id»«punctuation|: »«parameter|$id»«punctuation|) { ...»«function|UserFields »«constant|alias»«punctuation|: »«constant|name »«punctuation|}»
+«punctuation|}»
+«keyword|fragment »«function|UserFields »«keyword|on »«constant|User »«punctuation|{ »«constant|id name »«punctuation|}»
+«keyword|mutation »«punctuation|{ »«constant|update»«punctuation|(»«parameter|input»«punctuation|: { »«constant|name»«punctuation|: »«string|"x" »«punctuation|}) { »«constant|ok »«punctuation|} }»

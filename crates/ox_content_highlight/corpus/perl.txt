@@ -1,0 +1,27 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+package Demo::User;
+
+my %config = (name => "demo", retries => 3);
+my @items = (1, 2.5, 0x1f);
+our $VERSION = '1.0';
+
+# comment
+sub greet {
+    my ($self, $name, %opts) = @_;
+    return "Hello, $name!\n" unless defined $opts{loud};
+    foreach my $item (@items) {
+        next if $item =~ /^\d+$/;
+        print uc($name), " $item\n";
+    }
+    while (my ($k, $v) = each %config) { last if $k eq 'name'; }
+    my $ref = { list => [1, 2], code => sub { $_[0] * 2 } };
+    die "boom" if !@items or not $ref->{list}[0];
+    return scalar(@items) // 0;
+}
+1;
+__END__
+=pod
+docs
+=cut

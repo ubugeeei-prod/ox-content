@@ -1,0 +1,15 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|;; comment»
+«punctuation|(»«keyword|define »«punctuation|(»«function|fact» n«punctuation|)»
+«punctuation|  (»«keyword|if »«punctuation|(»«function|<=» n «constant|1»«punctuation|)»
+«constant|      1»
+«punctuation|      (»«function|*» n «punctuation|(»«function|fact »«punctuation|(»«function|-» n «constant|1»«punctuation|)))))»
+«punctuation|(»«keyword|define-syntax» swap!
+«punctuation|  (»«keyword|syntax-rules »«punctuation|() ((»«function|_» a b«punctuation|) (»«keyword|let »«punctuation|((»«function|tmp» a«punctuation|)) (»«keyword|set!» a b«punctuation|) (»«keyword|set!» b tmp«punctuation|)))))»
+«punctuation|(»«keyword|let» loop «punctuation|((»«function|i »«constant|0»«punctuation|) (»«function|acc »«constant|'()»«punctuation|))»
+«punctuation|  (»«keyword|cond »«punctuation|((»«function|>» i «constant|3»«punctuation|) (»«function|reverse» acc«punctuation|))»
+«punctuation|        (»«keyword|else »«punctuation|(»«function|loop »«punctuation|(»«function|+» i «constant|1»«punctuation|) (»«function|cons »«punctuation|(»«function|*» i «constant|1.5»«punctuation|)» acc«punctuation|)))))»
+«punctuation|(»«function|display »«string|"hello»«constant|\n»«string|"»«punctuation|) »«constant|#t #f #\a 'sym» `«punctuation|(»«function|a »«punctuation|,»b ,@c«punctuation|) (»«keyword|lambda »«punctuation|(»«function|x »«punctuation|.» rest«punctuation|)» x«punctuation|)»

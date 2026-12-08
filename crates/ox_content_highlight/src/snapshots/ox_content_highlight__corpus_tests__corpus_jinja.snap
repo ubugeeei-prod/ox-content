@@ -1,0 +1,17 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|{# comment #}»
+«keyword|{% extends »«string|"base.html" »«keyword|%}»
+«keyword|{% block» content «keyword|%}»
+  <ul class="list">
+«keyword|  {% for» item «keyword|in» items «keyword|if» item«punctuation|.»«constant|active »«keyword|%}»
+    <li>«keyword|{{» loop«punctuation|.»«constant|index »«keyword|}}»: «keyword|{{» item«punctuation|.»«constant|name »«keyword||» upper «keyword|| »«function|default»«punctuation|(»«string|"n/a"»«punctuation|) »«keyword|}}»</li>
+«keyword|  {% else %}»
+    <li>none</li>
+«keyword|  {% endfor %}»
+  </ul>
+«keyword|  {% set» total «keyword|=» items «keyword||» length «keyword|+ »«constant|1 »«keyword|%}»
+«keyword|  {% if» total «punctuation|> »«constant|3 »«keyword|and not» hidden «keyword|%}{{» macros«punctuation|.»«function|badge»«punctuation|(»«parameter|total»«punctuation|, »«parameter|kind»«keyword|=»«string|"warn"»«punctuation|) »«keyword|}}{% endif %}»
+«keyword|{% endblock %}»

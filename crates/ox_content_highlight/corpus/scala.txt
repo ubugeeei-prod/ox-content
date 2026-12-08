@@ -1,0 +1,24 @@
+package com.example.demo
+
+import scala.concurrent.{ExecutionContext, Future}
+import scala.util.*
+
+/** Scaladoc. */
+@main def run(args: String*): Unit =
+  val xs = List(1, 2.5, 0x1F)
+  for x <- xs if x > 1 do println(s"x=$x ${xs.size}\n")
+
+sealed trait Shape
+final case class Circle(radius: Double) extends Shape
+case object Empty extends Shape
+enum Color { case Red, Green }
+
+class Store[K, +V](private val limit: Int = 10)(using ec: ExecutionContext) extends Base with Serializable:
+  private var items = Map.empty[K, V]
+  def get(key: K): Option[V] = items.get(key) match
+    case Some(v) if v != null => Some(v)
+    case _ => None
+  def load(): Future[Int] = Future { try 1 catch { case e: Exception => throw e } finally () }
+  lazy val doubled: Int => Int = _ * 2 // comment
+  while (true) { return }
+object Store { implicit val x: Int = 1; type Id = String }

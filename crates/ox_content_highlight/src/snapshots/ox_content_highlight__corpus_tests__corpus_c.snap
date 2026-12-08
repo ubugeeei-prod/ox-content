@@ -1,0 +1,26 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|#include »«string|<stdio.h>»
+«keyword|#include »«string|"local.h"»
+«keyword|#define »«function|MAX»«punctuation|(»a«punctuation|,» b«punctuation|)» ((a) > (b) ? (a) : (b))
+«keyword|#ifdef »«constant|DEBUG»
+«keyword|#endif»
+
+«keyword|typedef struct »«constant|node »«punctuation|{ »«constant|int value»«punctuation|; »«keyword|struct »«constant|node »«keyword|*»«constant|next»«punctuation|; } »«constant|node_t»«punctuation|;»
+«keyword|enum »«constant|color »«punctuation|{ »«constant|RED»«punctuation|, »«constant|GREEN »«keyword|= »«constant|2 »«punctuation|};»
+«keyword|static const »«constant|char »«keyword|*»names«punctuation|[] »«keyword|= »«punctuation|{ »«string|"a"»«punctuation|, »«string|"b" »«punctuation|};»
+
+«comment|/* block comment */»
+«constant|int »«function|main»«punctuation|(»«constant|int »«parameter|argc»«punctuation|, »«constant|char »«keyword|**»«parameter|argv»«punctuation|) {»
+«keyword|    unsigned long» total «keyword|= »«constant|0UL»«punctuation|;»
+«keyword|    for »«punctuation|(»«constant|int» i «keyword|= »«constant|0»«punctuation|;» i «keyword|<» argc«punctuation|; »«keyword|++»i«punctuation|) {»
+«keyword|        if »«punctuation|(»argv«punctuation|[»i«punctuation|] »«keyword|== »«constant|NULL»«punctuation|) »«keyword|continue»«punctuation|;»
+        total «keyword|+= sizeof»«punctuation|(»node_t«punctuation|) »«keyword|* »«function|MAX»«punctuation|(»i«punctuation|, »«constant|1»«punctuation|);»
+«punctuation|    }»
+«keyword|    switch »«punctuation|(»total«punctuation|) { »«keyword|case »«constant|0»«punctuation|: »«keyword|break»«punctuation|; »«keyword|default»«punctuation|: »«keyword|goto done»«punctuation|; }»
+«keyword|done»«punctuation|:»
+«function|    printf»«punctuation|(»«string|"%lu %c %f\n"»«punctuation|,» total«punctuation|, »«constant|'\n'»«punctuation|, »«constant|1.5e3f»«punctuation|);»
+«keyword|    return »«constant|0»«punctuation|;»
+«punctuation|}»

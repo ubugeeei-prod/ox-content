@@ -1,0 +1,17 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// comment»
+«keyword|package »«punctuation|{»
+«keyword|  name »«string|"demo"»
+«keyword|  version »«string|"1.0.0"»
+«keyword|  private »«constant|#true»
+«keyword|  count »«constant|42 ratio»«keyword|=»«constant|1»«punctuation|.»«constant|5 nothing»«keyword|=»«constant|#null»
+«punctuation|  (»«constant|type»«punctuation|)»«keyword|tagged »«string|"value"»
+«comment|  /- »«keyword|skipped »«string|"node"»
+«punctuation|}»
+«keyword|layout »«constant|split-direction»«keyword|=»«string|"vertical" »«punctuation|{»
+«keyword|  pane »«constant|size»«keyword|=»«constant|1 borderless»«keyword|=»«constant|#true »«punctuation|{ »«keyword|plugin »«constant|location»«keyword|=»«string|"zellij:tab-bar"»«punctuation|; }»
+«comment|  /* block */»
+«punctuation|}»
