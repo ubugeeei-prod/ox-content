@@ -1,0 +1,271 @@
+{
+  "kind": "tokenization",
+  "revisions": {
+    "base": "9ad4a869f48d63abba908cbc576cdf1f69f5bef2",
+    "measured": "3a8e8938bfb286a829aa8de6da4275f4b6ceb979",
+    "pr_head": "9e79558af27b0de6ca6e99a6c74083e6dc89beaa",
+    "base_ref": "9ad4a869f48d63abba908cbc576cdf1f69f5bef2"
+  },
+  "environment": "base=9ad4a869f48d63abba908cbc576cdf1f69f5bef2\nmeasured=3a8e8938bfb286a829aa8de6da4275f4b6ceb979\npr_head=9e79558af27b0de6ca6e99a6c74083e6dc89beaa\nbase_ref=9ad4a869f48d63abba908cbc576cdf1f69f5bef2\nrustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 7763 64-Core Processor\nCPU family:                              25\nModel:                                   1\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                4890.86\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               64 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                1 MiB (2 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+  "corpus": {
+    "generatedAt": "2026-12-08T20:06:35.888Z",
+    "entries": [
+      {
+        "name": "vue-docs",
+        "repo": "https://github.com/vuejs/docs.git",
+        "rev": "main",
+        "sha": "f66b5825d64a722ea6abc6eaae9974aa09c0c109",
+        "license": "MIT",
+        "markdownFiles": 97,
+        "markdownBytes": 921059
+      },
+      {
+        "name": "vite-docs",
+        "repo": "https://github.com/vitejs/vite.git",
+        "rev": "main",
+        "sha": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+        "license": "MIT",
+        "markdownFiles": 33,
+        "markdownBytes": 527668
+      },
+      {
+        "name": "rust-book",
+        "repo": "https://github.com/rust-lang/book.git",
+        "rev": "main",
+        "sha": "c976903459e37407cfa6964530ea3469957b3549",
+        "license": "MIT OR Apache-2.0",
+        "markdownFiles": 375,
+        "markdownBytes": 1349843
+      },
+      {
+        "name": "typescript-handbook",
+        "repo": "https://github.com/microsoft/TypeScript-Website.git",
+        "rev": "v2",
+        "sha": "4d5141c3fdf9c241ee2f1a8cf9042c7334778924",
+        "license": "MIT",
+        "markdownFiles": 133,
+        "markdownBytes": 1929503
+      }
+    ]
+  },
+  "outputSha256": [
+    "b8a25c74f1d13a8392df59455af72870f772c8eb1eb020e70247c6de58d6cd59  .perf/head-output/ascii-docs-index.json",
+    "9a5fe8328bcd5f02912d545f1c68ee816f0280c9f0ce1e9b11a2078994dc7f91  .perf/head-output/ascii-docs-tokens.json",
+    "01b26ef19be137b9ec503837a0136d56ac3e4edbf665b07a038fdfe886d2469e  .perf/head-output/identifiers-index.json",
+    "ec11dcc124ba612b0525a7ee843887825b304a09a76ba1a0bca5b9e014c42b33  .perf/head-output/identifiers-tokens.json",
+    "de7f8c13b6631f1065d31b7c883ad73b49a2b4fca4a99ac3e19f46e9c988e2bf  .perf/head-output/mixed-tail-index.json",
+    "268df50c8693ee90bdca35d5815f6a9548d501b594e8b047dddef908b9ddc3c0  .perf/head-output/mixed-tail-tokens.json",
+    "6dcf9c1b104a30f09183302a5eac228de36293a019d5dd0897ec1bdfe4a63336  .perf/head-output/unicode-index.json",
+    "bb720215cc074388dee3f3cd362b7ccc98be64dca8091e172bad93866fb5399c  .perf/head-output/unicode-tokens.json"
+  ],
+  "rows": [
+    {
+      "fixture": "ascii-docs",
+      "mode": "index-tokens",
+      "bytes": 201326,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4309112.943, 4124428.459, 4142223.351, 4135781.865, 4130451.649, 4124303.162, 4122348.676
+        ],
+        "head": [
+          1754611.721, 1725811.69, 1731307.276, 1723052.92, 1720427.216, 1741246.851, 1727277.207
+        ]
+      },
+      "baseNs": 4130451.649,
+      "headNs": 1727277.207,
+      "speedup": 2.391307910658952,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "ascii-docs",
+      "mode": "query-tokens",
+      "bytes": 201326,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4267180.694, 4010950.868, 4061834.757, 4015013.237, 4002132.895, 4078509.135, 4061548.595
+        ],
+        "head": [
+          1589949.526, 1572840.073, 1571337.323, 1569809.573, 1564383.833, 1566806.677, 1557044.381
+        ]
+      },
+      "baseNs": 4061548.595,
+      "headNs": 1569809.573,
+      "speedup": 2.587287442283931,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "ascii-docs",
+      "mode": "build-index",
+      "bytes": 201326,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          7357558.81, 7360672.238, 7336969.143, 7349943.286, 7332483.857, 7350144.619, 7345557.571
+        ],
+        "head": [
+          4597191.515, 4616924.697, 4640224.0, 4630118.485, 4674072.212, 4611185.0, 4592232.939
+        ]
+      },
+      "baseNs": 7349943.286,
+      "headNs": 4616924.697,
+      "speedup": 1.5919565009964036,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "identifiers",
+      "mode": "index-tokens",
+      "bytes": 49999,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [713385.28, 730420.18, 732475.629, 727915.536, 719173.943, 715136.776, 722822.423],
+        "head": [152146.894, 152988.449, 152582.493, 154165.72, 152981.488, 153693.431, 154250.697]
+      },
+      "baseNs": 722822.423,
+      "headNs": 152988.449,
+      "speedup": 4.724686260464017,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "identifiers",
+      "mode": "query-tokens",
+      "bytes": 49999,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          704677.254, 711336.005, 704729.817, 714091.351, 698775.963, 716211.495, 698311.595
+        ],
+        "head": [139173.971, 138995.083, 138237.057, 143717.756, 139100.879, 138240.121, 138362.302]
+      },
+      "baseNs": 704729.817,
+      "headNs": 138995.083,
+      "speedup": 5.070178036441764,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "identifiers",
+      "mode": "build-index",
+      "bytes": 49999,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          1109515.831, 1115226.089, 1106468.044, 1110363.551, 1113739.052, 1121408.366, 1113059.311
+        ],
+        "head": [523086.62, 516997.828, 516076.948, 511148.497, 518899.231, 517470.738, 508573.976]
+      },
+      "baseNs": 1113059.311,
+      "headNs": 516997.828,
+      "speedup": 2.152928408434242,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "unicode",
+      "mode": "index-tokens",
+      "bytes": 98304,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          1509705.96, 1523409.606, 1538710.306, 1523631.576, 1536947.939, 1559384.021, 1538674.755
+        ],
+        "head": [
+          1510951.89, 1559795.062, 1529196.697, 1518032.04, 1510429.25, 1542654.898, 1519164.131
+        ]
+      },
+      "baseNs": 1536947.939,
+      "headNs": 1519164.131,
+      "speedup": 1.011706311146442,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "unicode",
+      "mode": "query-tokens",
+      "bytes": 98304,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          1508348.73, 1512015.97, 1535553.908, 1527607.273, 1514108.91, 1590882.895, 1546952.68
+        ],
+        "head": [
+          1511803.08, 1538909.622, 1535038.969, 1512322.58, 1514829.85, 1536339.357, 1513523.69
+        ]
+      },
+      "baseNs": 1527607.273,
+      "headNs": 1514829.85,
+      "speedup": 1.0084348898986906,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "unicode",
+      "mode": "build-index",
+      "bytes": 98304,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          2176034.333, 2158192.543, 2185516.275, 2144885.071, 2168626.2, 2187353.333, 2176982.942
+        ],
+        "head": [
+          2133817.127, 2130424.31, 2136193.704, 2136014.662, 2266936.925, 2124781.169, 2146020.586
+        ]
+      },
+      "baseNs": 2176034.333,
+      "headNs": 2136014.662,
+      "speedup": 1.0187356724239565,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "mixed-tail",
+      "mode": "index-tokens",
+      "bytes": 201335,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4242535.0, 4191082.083, 4229212.5, 4200568.778, 4235086.194, 4231977.333, 4220116.833
+        ],
+        "head": [
+          4204529.944, 4257105.528, 4232820.833, 4235939.167, 4287297.8, 4187582.333, 4207078.889
+        ]
+      },
+      "baseNs": 4229212.5,
+      "headNs": 4232820.833,
+      "speedup": 0.9991475346719454,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "mixed-tail",
+      "mode": "query-tokens",
+      "bytes": 201335,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4172975.806, 4149242.297, 4123739.676, 4153670.622, 4078169.027, 4157935.568, 4151510.297
+        ],
+        "head": [
+          4193366.639, 4187077.111, 4158276.784, 4156982.486, 4130789.027, 4154914.243, 4172011.306
+        ]
+      },
+      "baseNs": 4151510.297,
+      "headNs": 4158276.784,
+      "speedup": 0.9983727665685853,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "mixed-tail",
+      "mode": "build-index",
+      "bytes": 201335,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          7390903.429, 7389480.286, 7332136.238, 7362766.714, 7357137.619, 7344469.762, 7406358.905
+        ],
+        "head": [
+          4616926.818, 4625846.485, 4630482.515, 4632255.485, 4664304.333, 4624921.515, 4614171.424
+        ]
+      },
+      "baseNs": 7362766.714,
+      "headNs": 4625846.485,
+      "speedup": 1.591658248468658,
+      "outputsIdentical": true
+    }
+  ]
+}
