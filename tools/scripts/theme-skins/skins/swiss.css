@@ -34,11 +34,12 @@
   border-right: var(--octc-sw-hair) solid var(--octc-sw-rule);
   --octc-skin-sidebar-bg: var(--octc-color-bg);
   background: var(--octc-color-bg);
-  padding-top: 1.75rem;
+  /* Rails start at the top of the viewport (details.css): clear the header. */
+  padding-top: calc(var(--octc-header-height) + 1.75rem);
 }
 .toc {
   border-left: var(--octc-sw-hair) solid var(--octc-sw-rule);
-  padding-top: 2.25rem;
+  padding-top: calc(var(--octc-header-height) + 2.25rem);
 }
 
 .nav-title,

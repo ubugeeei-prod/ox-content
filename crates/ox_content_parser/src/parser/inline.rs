@@ -29,6 +29,7 @@ mod wiki_link;
 pub(in crate::parser) use self::bracket_match::BracketMatches;
 pub(in crate::parser) use self::brackets::{BracketKind, InlineRun, LinkText, OpenBracket};
 pub(in crate::parser) use self::code_runs::CodeRunMemo;
+use self::gfm_autolink::BareUrls;
 use self::marker_scan::InlineMarkerScan;
 use self::script_span::same_marker_neighbor;
 use super::line_scan::{is_line_ending_byte, line_terminator_end};
@@ -53,10 +54,9 @@ impl<'a> Parser<'a> {
         content: &'a str,
         offset: usize,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
-        let mut children = self.parse_inline_with(content, offset, self.options.autolinks)?;
-        let scan =
-            self.options.autolinks.then(|| gfm_autolink::may_contain_autolink(content)).flatten();
-        if let Some(scan) = scan {
+        let gate = BareUrls::for_block(self.options.autolinks, content);
+        let mut children = self.parse_inline_gated(content, offset, gate)?;
+        if let Some(scan) = gate.scan(content) {
             self.apply_gfm_autolinks(&mut children, scan);
         }
         if self.options.smart_punctuation {
@@ -88,6 +88,16 @@ impl<'a> Parser<'a> {
         content: &'a str,
         offset: usize,
         bare_urls: bool,
+    ) -> ParseResult<Vec<'a, Node<'a>>> {
+        let gate = if bare_urls { BareUrls::Unscanned } else { BareUrls::Off };
+        self.parse_inline_gated(content, offset, gate)
+    }
+
+    fn parse_inline_gated(
+        &self,
+        content: &'a str,
+        offset: usize,
+        bare_urls: BareUrls,
     ) -> ParseResult<Vec<'a, Node<'a>>> {
         profile_span!("parser::parse_inline");
         if self.top_level_only {
@@ -132,7 +142,7 @@ impl<'a> Parser<'a> {
         content: &'a str,
         offset: usize,
         (mut markers, first_special): (InlineMarkerScan, usize),
-        bare_urls: bool,
+        bare_urls: BareUrls,
     ) -> ParseResult<u32> {
         let bytes = content.as_bytes();
         let mut pos = 0;
@@ -196,7 +206,7 @@ impl<'a> Parser<'a> {
             let special = pos;
             let pushed = run.children.len();
             // Link text is not autolinked, so a URL there splits as before.
-            let autolinked = run.open.is_empty() && bare_urls;
+            let autolinked = run.open.is_empty() && bare_urls.is_on();
             if bytes[pos] == b'[' {
                 self.parse_link(run, content, offset, &mut pos)?;
             } else {
@@ -220,9 +230,8 @@ impl<'a> Parser<'a> {
             }
         }
 
-        if bare_urls
-            && !run.delimiters.is_empty()
-            && let Some(scan) = gfm_autolink::may_contain_autolink(content)
+        if !run.delimiters.is_empty()
+            && let Some(scan) = bare_urls.scan(content)
         {
             gfm_autolink::protect_delimiters(&run.children, &mut run.delimiters, scan);
         }
