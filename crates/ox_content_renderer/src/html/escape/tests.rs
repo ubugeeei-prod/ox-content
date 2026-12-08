@@ -229,3 +229,50 @@ fn vector_pass_grows_the_buffer_for_dense_replacements() {
         }
     }
 }
+
+#[test]
+fn every_length_and_needle_position_matches_reference() {
+    // Lengths through two vectors and a tail: the word path below sixteen
+    // (its overlapping 4- and 8-byte reads included), then the vector path
+    // with every possible shifted tail. Needles at every offset, single and
+    // in runs, appended to output that is already there.
+    for len in 0..=40usize {
+        for at in 0..len {
+            for needle in *b"&<\"' " {
+                let mut bytes = vec![b'x'; len];
+                bytes[at] = needle;
+                let s = String::from_utf8(bytes).expect("ASCII");
+                check(&s);
+                let tail_run: String = s[..at].to_owned() + &"<".repeat(len - at);
+                check(&tail_run);
+                let mut out = String::from("kept:");
+                write_escaped_into(&mut out, &s);
+                assert_eq!(out, "kept:".to_owned() + &reference(&s, &ESCAPE_FLAG, &ESCAPE_TABLE));
+            }
+        }
+    }
+}
+
+#[test]
+fn scanning_escaper_matches_reference() {
+    // The scanning escaper only runs on targets without a vector unit, so
+    // check it directly.
+    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    let alphabet: Vec<u8> = (0x20u8..0x7f).chain(*b"&<>\"' ").collect();
+    for len in 0..120 {
+        let mut s = String::with_capacity(len);
+        for _ in 0..len {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            s.push(alphabet[(state % alphabet.len() as u64) as usize] as char);
+        }
+        s.push('é');
+        let mut text = String::new();
+        scan_into(&mut text, &s, escape_mask, &ESCAPE_FLAG, &ESCAPE_TABLE);
+        assert_eq!(text, reference(&s, &ESCAPE_FLAG, &ESCAPE_TABLE), "{s:?}");
+        let mut url = String::new();
+        scan_into(&mut url, &s, url_escape_mask, &URL_ESCAPE_FLAG, &URL_ESCAPE_TABLE);
+        assert_eq!(url, reference(&s, &URL_ESCAPE_FLAG, &URL_ESCAPE_TABLE), "{s:?}");
+    }
+}

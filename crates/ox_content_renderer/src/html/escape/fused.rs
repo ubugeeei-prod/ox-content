@@ -13,14 +13,22 @@
 //! spare capacity there. The loop keeps `spare >= remaining input + 16`:
 //! a clean step consumes as many input bytes as it writes, and a flagged one
 //! grows the output by at most five, after which the bound is re-checked.
+//!
+//! The last few bytes, fewer than sixteen, take the same steps: the final
+//! sixteen input bytes are loaded once and shifted down so the unprocessed
+//! ones start at lane zero, with zeros — never flagged — shifted in above
+//! them. That keeps the end of every string on the vector path instead of a
+//! word-at-a-time scan and a separate copy per run, which used to cost as
+//! much as the vector loop on the short text nodes most documents are made
+//! of.
 
 use super::nibble::NibbleTables;
 
 /// A replacement string padded to one eight-byte store.
 #[derive(Clone, Copy)]
 pub(super) struct Padded {
-    bytes: [u8; 8],
-    len: u8,
+    pub(super) bytes: [u8; 8],
+    pub(super) len: u8,
 }
 
 /// Builds the padded form of a replacement table at compile time.
@@ -41,26 +49,38 @@ pub(super) const fn padded(table: &[&str; 256]) -> [Padded; 256] {
     out
 }
 
-/// Escapes a prefix of `s` into `out` and returns its length, always a char
-/// boundary. Fewer than sixteen bytes remain unprocessed; the caller
-/// finishes them with the scanning escaper.
+/// Shuffle indices that move lane `k + j` to lane `j`: read sixteen of them
+/// starting at `k`. An index with its top bit set selects zero on both
+/// `vqtbl1q_u8` and `pshufb`.
+static SHIFT_DOWN: [u8; 32] = {
+    let mut t = [0x80; 32];
+    let mut i = 0;
+    while i < 16 {
+        t[i] = i as u8;
+        i += 1;
+    }
+    t
+};
+
+/// Escapes all of `s`, which is at least sixteen bytes long, into `out`.
+/// Returns `false`, writing nothing, when the target has no vector unit to
+/// do it with.
 #[inline]
-pub(super) fn escape_prefix(
+pub(super) fn escape_vector(
     out: &mut String,
     s: &str,
     padded: &[Padded; 256],
     tables: &NibbleTables,
-) -> usize {
-    if s.len() < 16 {
-        return 0;
-    }
+) -> bool {
+    debug_assert!(s.len() >= 16);
     #[cfg(target_arch = "aarch64")]
     {
         // SAFETY: NEON is part of the aarch64 baseline.
         #[allow(unsafe_code)]
         unsafe {
-            escape_prefix_vector(out, s, padded, tables)
+            escape_vector_unchecked(out, s, padded, tables);
         }
+        true
     }
     #[cfg(target_arch = "x86_64")]
     {
@@ -68,41 +88,44 @@ pub(super) fn escape_prefix(
             // SAFETY: guarded by the detection above.
             #[allow(unsafe_code)]
             unsafe {
-                escape_prefix_vector(out, s, padded, tables)
+                escape_vector_unchecked(out, s, padded, tables);
             }
+            true
         } else {
-            0
+            false
         }
     }
     #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
     {
-        let _ = (out, padded, &tables.low, &tables.high);
-        0
+        let _ = (out, s, padded, &tables.low, &tables.high, &SHIFT_DOWN);
+        false
     }
 }
 
 /// # Safety
 ///
-/// On x86-64 the caller must have verified SSSE3 support.
+/// `s` must be at least sixteen bytes long. On x86-64 the caller must have
+/// verified SSSE3 support.
 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
 #[cfg_attr(target_arch = "x86_64", target_feature(enable = "ssse3"))]
 #[allow(unsafe_code)]
-unsafe fn escape_prefix_vector(
+unsafe fn escape_vector_unchecked(
     out: &mut String,
     s: &str,
     padded: &[Padded; 256],
     tables: &NibbleTables,
-) -> usize {
+) {
     let bytes = s.as_bytes();
     let len = bytes.len();
     let src = bytes.as_ptr();
-    // SAFETY: loads read `[i, i + 16)` with `i + 16 <= len`. Stores land at
+    // SAFETY: loads read `[i, i + 16)` with `i + 16 <= len`, or the final
+    // sixteen bytes, which `len >= 16` puts in bounds. Stores land at
     // `out.len()` (tracked in `at`) and below `at + 16`, which the spare
     // capacity bound described in the module docs keeps inside the buffer;
     // an eight-byte replacement store sits below that same bound. Only whole
-    // input bytes are counted into the length, and the final length is moved
-    // back to a char boundary of `s`, so `out` stays UTF-8: every byte
-    // between replacements is copied verbatim and every replacement is ASCII.
+    // input bytes are counted into the length, and the loop ends exactly at
+    // `len`, so `out` stays UTF-8: every byte between replacements is copied
+    // verbatim and every replacement is ASCII.
     unsafe {
         let vec = out.as_mut_vec();
         vec.reserve(len + 16);
@@ -111,12 +134,18 @@ unsafe fn escape_prefix_vector(
         let mut capacity = vec.capacity();
         let classifier = Classifier::new(tables);
         let mut i = 0;
-        while i + 16 <= len {
-            let (v, mask) = classifier.load(src.add(i));
+        while i < len {
+            let rest = len - i;
+            let (v, mask) = if rest >= 16 {
+                classifier.load(src.add(i))
+            } else {
+                classifier.load_tail(src.add(len - 16), SHIFT_DOWN.as_ptr().add(16 - rest))
+            };
             Classifier::store(dst.add(at), v);
             if mask == 0 {
-                at += 16;
-                i += 16;
+                let step = rest.min(16);
+                at += step;
+                i += step;
                 continue;
             }
             let lane = Classifier::first_lane(mask);
@@ -132,15 +161,7 @@ unsafe fn escape_prefix_vector(
                 capacity = vec.capacity();
             }
         }
-        // A step can end inside a multi-byte character. Those bytes were
-        // copied verbatim (no escaped byte is >= 0x80), so stepping back
-        // drops the same count from both sides.
-        while !s.is_char_boundary(i) {
-            i -= 1;
-            at -= 1;
-        }
         vec.set_len(at);
-        i
     }
 }
 
@@ -164,10 +185,28 @@ impl Classifier {
     /// of the flagged lanes.
     #[inline]
     unsafe fn load(&self, p: *const u8) -> (std::arch::aarch64::uint8x16_t, u64) {
-        use std::arch::aarch64::*;
         // SAFETY: the caller guarantees 16 readable bytes at `p`.
+        unsafe { self.classify(std::arch::aarch64::vld1q_u8(p)) }
+    }
+
+    /// [`Self::load`] of sixteen bytes at `p`, shuffled by the sixteen
+    /// indices at `shift`.
+    #[inline]
+    unsafe fn load_tail(
+        &self,
+        p: *const u8,
+        shift: *const u8,
+    ) -> (std::arch::aarch64::uint8x16_t, u64) {
+        use std::arch::aarch64::*;
+        // SAFETY: the caller guarantees 16 readable bytes at both pointers.
+        unsafe { self.classify(vqtbl1q_u8(vld1q_u8(p), vld1q_u8(shift))) }
+    }
+
+    #[inline]
+    fn classify(&self, v: std::arch::aarch64::uint8x16_t) -> (std::arch::aarch64::uint8x16_t, u64) {
+        use std::arch::aarch64::*;
+        // SAFETY: NEON is part of the aarch64 baseline.
         unsafe {
-            let v = vld1q_u8(p);
             let lo = vqtbl1q_u8(self.low, vandq_u8(v, vdupq_n_u8(0x0F)));
             let hi = vqtbl1q_u8(self.high, vshrq_n_u8(v, 4));
             let m = vtstq_u8(lo, hi);
@@ -214,17 +253,38 @@ impl Classifier {
     #[inline]
     #[target_feature(enable = "ssse3")]
     unsafe fn load(&self, p: *const u8) -> (std::arch::x86_64::__m128i, u64) {
-        use std::arch::x86_64::*;
         // SAFETY: the caller guarantees 16 readable bytes at `p`.
+        unsafe { self.classify(std::arch::x86_64::_mm_loadu_si128(p.cast())) }
+    }
+
+    /// [`Self::load`] of sixteen bytes at `p`, shuffled by the sixteen
+    /// indices at `shift`.
+    #[inline]
+    #[target_feature(enable = "ssse3")]
+    unsafe fn load_tail(
+        &self,
+        p: *const u8,
+        shift: *const u8,
+    ) -> (std::arch::x86_64::__m128i, u64) {
+        use std::arch::x86_64::*;
+        // SAFETY: the caller guarantees 16 readable bytes at both pointers.
         unsafe {
-            let v = _mm_loadu_si128(p.cast());
-            let nibble = _mm_set1_epi8(0x0F);
-            let lo = _mm_shuffle_epi8(self.low, _mm_and_si128(v, nibble));
-            let hi = _mm_shuffle_epi8(self.high, _mm_and_si128(_mm_srli_epi16(v, 4), nibble));
-            let clean =
-                _mm_movemask_epi8(_mm_cmpeq_epi8(_mm_and_si128(lo, hi), _mm_setzero_si128()));
-            (v, u64::from((!clean & 0xFFFF).cast_unsigned()))
+            self.classify(_mm_shuffle_epi8(
+                _mm_loadu_si128(p.cast()),
+                _mm_loadu_si128(shift.cast()),
+            ))
         }
+    }
+
+    #[inline]
+    #[target_feature(enable = "ssse3")]
+    fn classify(&self, v: std::arch::x86_64::__m128i) -> (std::arch::x86_64::__m128i, u64) {
+        use std::arch::x86_64::*;
+        let nibble = _mm_set1_epi8(0x0F);
+        let lo = _mm_shuffle_epi8(self.low, _mm_and_si128(v, nibble));
+        let hi = _mm_shuffle_epi8(self.high, _mm_and_si128(_mm_srli_epi16(v, 4), nibble));
+        let clean = _mm_movemask_epi8(_mm_cmpeq_epi8(_mm_and_si128(lo, hi), _mm_setzero_si128()));
+        (v, u64::from((!clean & 0xFFFF).cast_unsigned()))
     }
 
     #[inline]
