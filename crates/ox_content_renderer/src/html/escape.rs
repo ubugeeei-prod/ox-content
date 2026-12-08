@@ -54,9 +54,10 @@ static URL_ESCAPE_PADDED: [Padded; 256] = fused::padded(&URL_ESCAPE_TABLE);
 
 mod fused;
 mod nibble;
+mod short;
 
 use fused::Padded;
-use nibble::{ESCAPE_NIBBLES, NibbleTables, URL_ESCAPE_NIBBLES, first_flagged_simd};
+use nibble::{ESCAPE_NIBBLES, NibbleTables, URL_ESCAPE_NIBBLES};
 
 const ONES: u64 = 0x0101_0101_0101_0101;
 const HIGH: u64 = 0x8080_8080_8080_8080;
@@ -131,11 +132,7 @@ fn first_flagged(
     from: usize,
     mask_of: impl Fn(u64) -> u64,
     flags: &[u8; 256],
-    tables: &NibbleTables,
 ) -> usize {
-    if let Some(found) = first_flagged_simd(bytes, from, tables) {
-        return found;
-    }
     let len = bytes.len();
     let mut i = from;
 
@@ -222,11 +219,12 @@ fn push_run(out: &mut String, src: &str) {
     }
 }
 
-/// Shared scan/copy loop for both escapers.
+/// Shared entry for both escapers.
 ///
-/// `mask_of` proves a whole 8-byte word clean in one test; when a word is
-/// dirty its mask names the exact byte, so no byte is ever examined twice.
-/// `flags`/`table` drive the sub-word tail and the replacement itself.
+/// Strings shorter than one vector take the word path and longer ones the
+/// vector path; both write each step's bytes whole and advance past the
+/// clean ones. Targets without a vector unit scan for each flagged byte
+/// instead and copy the runs between.
 #[inline]
 fn escape_into(
     out: &mut String,
@@ -237,14 +235,33 @@ fn escape_into(
     padded: &[Padded; 256],
     tables: &NibbleTables,
 ) {
+    if s.len() < 16 {
+        short::escape_short(out, s, mask_of, padded);
+    } else if !fused::escape_vector(out, s, padded, tables) {
+        scan_into(out, s, mask_of, flags, table);
+    }
+}
+
+/// The scanning escaper: `mask_of` proves a whole 8-byte word clean in one
+/// test; when a word is dirty its mask names the exact byte, so no byte is
+/// ever examined twice. `flags`/`table` drive the sub-word tail and the
+/// replacement itself.
+fn scan_into(
+    out: &mut String,
+    s: &str,
+    mask_of: impl Fn(u64) -> u64,
+    flags: &[u8; 256],
+    table: &[&'static str; 256],
+) {
+    // `reserve(s.len())` covers the no-escape case exactly and reduces
+    // growth even when replacements make the final output longer.
+    out.reserve(s.len());
     // The invariant: bytes in `s[start..i]` have not been copied yet, and
     // everything before `start` has already been emitted in escaped form.
-    // The vector pass handles all but the last few bytes of longer strings.
     let bytes = s.as_bytes();
-    let mut start = fused::escape_prefix(out, s, padded, tables);
-
+    let mut start = 0;
     loop {
-        let i = first_flagged(bytes, start, &mask_of, flags, tables);
+        let i = first_flagged(bytes, start, &mask_of, flags);
         if i >= bytes.len() {
             break;
         }
@@ -263,9 +280,6 @@ fn escape_into(
 #[inline]
 pub(super) fn write_escaped_into(out: &mut String, s: &str) {
     crate::profile_span_detail!("renderer::escape_text");
-    // `reserve(s.len())` covers the no-escape case exactly and reduces growth
-    // even when replacements make the final output longer.
-    out.reserve(s.len());
     escape_into(out, s, escape_mask, &ESCAPE_FLAG, &ESCAPE_TABLE, &ESCAPE_PADDED, &ESCAPE_NIBBLES);
 }
 
