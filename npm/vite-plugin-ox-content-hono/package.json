@@ -1,6 +1,6 @@
 {
   "name": "@ox-content/vite-plugin-hono",
-  "version": "3.12.2",
+  "version": "3.13.1",
   "description": "Hono JSX integration for Ox Content: Markdown components, SSR and islands",
   "keywords": [
     "hono",

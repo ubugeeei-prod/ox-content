@@ -4,7 +4,7 @@ Fluid — Organic blob gradients that drift and morph behind the content — for
 
 **Form only.** Geometry, texture, typography and motion, written entirely
 against `--octc-*` custom properties. It names no colors, so it pairs with any
-`@ox-content/theme-color-*` scheme. About 9.8 kB of CSS and generated JavaScript, zero
+`@ox-content/theme-color-*` scheme. About 10.4 kB of CSS and generated JavaScript, zero
 runtime dependencies.
 
 ```bash
