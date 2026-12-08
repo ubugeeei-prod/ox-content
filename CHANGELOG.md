@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.13.2] - 2026-12-08
+
+### Performance
+
+- bound fuzzy edit work and avoid ASCII allocations (#1660) _(affects: crates: ox_content_parser, ox_content_search; ci, tooling)_
+- jump between ] with memchr when gating the definition pre-pass (#1656) _(affects: crates: ox_content_parser)_
+- answer candidate-free blocks before the exact autolink gate scan (#1655) _(affects: crates: ox_content_parser)_
+- trim ASCII edges byte-wise before falling back to str trims (#1652) _(affects: crates: ox_content_parser)_
+
 ## [3.13.1] - 2026-12-08
 
 ### Bug Fixes
