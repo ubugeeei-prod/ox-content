@@ -1,7 +1,10 @@
 use ox_content_ast::{Node, Span};
 
 use super::Parser;
+use memchr::memrchr2;
+
 use super::line_scan::{line_end, line_terminator_end, next_line_start};
+use super::pair_scan::find_triple;
 use crate::error::{ParseError, ParseResult};
 #[allow(unused_imports)]
 use crate::{profile_span, profile_span_detail};
@@ -26,6 +29,16 @@ impl<'a> Parser<'a> {
         let mut line_start = body_start;
 
         while line_start < bytes.len() {
+            // A closing fence holds at least three fence bytes in a row, so
+            // every line before the next such run is body: jump to the line
+            // that holds it instead of testing each one.
+            let Some(run) = find_triple(&bytes[line_start..], fence_byte) else {
+                break;
+            };
+            let run = line_start + run;
+            line_start = memrchr2(b'\n', b'\r', &bytes[line_start..run])
+                .map_or(line_start, |offset| line_start + offset + 1);
+
             // Skip up to 3 leading spaces.
             let mut cursor = line_start;
             let max_indent_end = (line_start + 3).min(bytes.len());
