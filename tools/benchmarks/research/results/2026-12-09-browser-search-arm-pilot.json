@@ -1,0 +1,222 @@
+{
+  "base": "b83d8ccf4a1d9158ba5bb2a904fcfb54ba71434f",
+  "head": "1af11aa44c771a3e65c69305622529a2c67d1112",
+  "measuredAt": "2026-12-08T19:00:51.548Z",
+  "prHead": null,
+  "environment": {
+    "node": "v26.14.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2 Max"
+  },
+  "scope": "Loaded browser runtimes; complete query includes tokenization, scoring, sorting and snippets. Index construction/loading are excluded.",
+  "rows": [
+    {
+      "variant": "rust",
+      "fixture": "identifiers",
+      "mode": "distance",
+      "terms": 10000,
+      "documents": 100,
+      "queries": 2,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          92617875, 88353020.50000001, 88655312.50000003, 88606583.49999994, 88548167.00000015,
+          88862041.99999997, 88791791.50000004
+        ],
+        "head": [
+          4563381.303030303, 4525555.147058823, 4533423.999999994, 4526495.088235292,
+          4522877.441176473, 4597327.000000006, 4555195.6969696935
+        ]
+      },
+      "baseNs": 88655312.50000003,
+      "headNs": 4533423.999999994,
+      "speedup": 19.555927815267253,
+      "outputsIdentical": true,
+      "outputSha256": "86e7406d36fee5f874119e6d84d74a4d5071c9fc37d958f83533632024195809"
+    },
+    {
+      "variant": "rust",
+      "fixture": "identifiers",
+      "mode": "search",
+      "terms": 10000,
+      "documents": 100,
+      "queries": 2,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          92060979.50000003, 91956478.99999994, 92151104.50000021, 94897771.00000037,
+          95891833.5000003, 95360728.99999999, 96187208.5
+        ],
+        "head": [
+          7602681.25, 7582556.249999993, 7560897.900000009, 7549612.499999967, 7615741.649999973,
+          7584710.399999994, 7591808.300000003
+        ]
+      },
+      "baseNs": 94897771.00000037,
+      "headNs": 7584710.399999994,
+      "speedup": 12.511719761904219,
+      "outputsIdentical": true,
+      "outputSha256": "86e7406d36fee5f874119e6d84d74a4d5071c9fc37d958f83533632024195809"
+    },
+    {
+      "variant": "rust",
+      "fixture": "documentation",
+      "mode": "distance",
+      "terms": 15178,
+      "documents": 224,
+      "queries": 4,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          15443908.300000021, 15430287.50000003, 15362958.299999991, 15339016.699999955,
+          15298954.200000027, 15341350.000000056, 15312645.799999882
+        ],
+        "head": [
+          4406547.628571414, 4430490.205882373, 4422642.147058816, 4410180.971428573,
+          4404226.200000007, 4406041.657142877, 4430359.088235278
+        ]
+      },
+      "baseNs": 15341350.000000056,
+      "headNs": 4410180.971428573,
+      "speedup": 3.4786214215219813,
+      "outputsIdentical": true,
+      "outputSha256": "3e7dba1c7b85de174e6551e9de44439f2c26a2679c9ecd2b9c46ef7f523dc3eb"
+    },
+    {
+      "variant": "rust",
+      "fixture": "documentation",
+      "mode": "search",
+      "terms": 15178,
+      "documents": 224,
+      "queries": 4,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          26281312.50000024, 26481333.33333317, 26282222.333333265, 26394722.166666728,
+          27599507.00000021, 26084805.6666667, 25998888.83333309
+        ],
+        "head": [
+          14334397.727272846, 14300924.181818116, 14323583.363636233, 14276927.999999978,
+          14283935.545454534, 14218340.909090824, 14278022.72727273
+        ]
+      },
+      "baseNs": 26282222.333333265,
+      "headNs": 14283935.545454534,
+      "speedup": 1.8399846631691679,
+      "outputsIdentical": true,
+      "outputSha256": "3e7dba1c7b85de174e6551e9de44439f2c26a2679c9ecd2b9c46ef7f523dc3eb"
+    },
+    {
+      "variant": "vite",
+      "fixture": "identifiers",
+      "mode": "distance",
+      "terms": 10000,
+      "documents": 100,
+      "queries": 2,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          88924916.5000001, 88491333.5000001, 88828457.99999996, 88159582.99999966,
+          88721479.00000073, 89528437.5000001, 88261125
+        ],
+        "head": [
+          4727239.593749971, 4708238.281250033, 4739257.8125, 4711807.281250003, 4713929.687500013,
+          4696231.781249992, 4685393.939393952
+        ]
+      },
+      "baseNs": 88721479.00000073,
+      "headNs": 4711807.281250003,
+      "speedup": 18.82960692239171,
+      "outputsIdentical": true,
+      "outputSha256": "91967e8a0378e568e77e0a8aee5662dd4c08215417fc5612edc4b5425ac889cf"
+    },
+    {
+      "variant": "vite",
+      "fixture": "identifiers",
+      "mode": "search",
+      "terms": 10000,
+      "documents": 100,
+      "queries": 2,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          95618145.99999979, 92419249.99999993, 93066666.49999988, 92028541.50000076,
+          92704478.99999908, 92027562.49999948, 92525083.50000063
+        ],
+        "head": [
+          7887585.399999989, 7798335.399999997, 7775004.15000004, 7723697.949999951,
+          7779335.449999963, 7771993.750000002, 7719214.6000001235
+        ]
+      },
+      "baseNs": 92525083.50000063,
+      "headNs": 7775004.15000004,
+      "speedup": 11.90032593101576,
+      "outputsIdentical": true,
+      "outputSha256": "91967e8a0378e568e77e0a8aee5662dd4c08215417fc5612edc4b5425ac889cf"
+    },
+    {
+      "variant": "vite",
+      "fixture": "documentation",
+      "mode": "distance",
+      "terms": 15178,
+      "documents": 224,
+      "queries": 4,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          15427679.100000024, 15453074.99999981, 15370404.100000087, 15337174.999999842,
+          15438324.999999896, 15417945.900000269, 15407825.00000023
+        ],
+        "head": [
+          4370032.142857131, 4419529.411764683, 4457957.088235322, 4406540.457142858,
+          4384653.571428602, 4390130.94285713, 4440101.735294186
+        ]
+      },
+      "baseNs": 15417945.900000269,
+      "headNs": 4406540.457142858,
+      "speedup": 3.4988776456161395,
+      "outputsIdentical": true,
+      "outputSha256": "e36378e0e2f58bc196cf27790322dbc225da7ff1d2e3af71976a776b180ba508"
+    },
+    {
+      "variant": "vite",
+      "fixture": "documentation",
+      "mode": "search",
+      "terms": 15178,
+      "documents": 224,
+      "queries": 4,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          26305270.83333315, 26168159.833333146, 26197458.33333279, 26091993, 26221513.83333342,
+          26222229.16666639, 26211749.999999788
+        ],
+        "head": [
+          14538276.545454705, 14459704.54545452, 14556609.818181723, 14519564.363636494,
+          14506083.363636373, 14576291.72727287, 14449090.909090789
+        ]
+      },
+      "baseNs": 26211749.999999788,
+      "headNs": 14519564.363636494,
+      "speedup": 1.8052711048029633,
+      "outputsIdentical": true,
+      "outputSha256": "e36378e0e2f58bc196cf27790322dbc225da7ff1d2e3af71976a776b180ba508"
+    }
+  ],
+  "dirty": {
+    "base": false,
+    "head": true
+  },
+  "runtimeSourceSha256": {
+    "base": {
+      "crates/ox_content_search/src/search-runtime.js": "dbdd1e6f1b53fe6c37ddfd32e2303279b4d0a372cfafdac70dacef2ab67185a1",
+      "npm/vite-plugin-ox-content/src/search/local-runtime.ts": "6cb5768f838e1d148fd976a3b51edc5b3137b19cffc2c2f0aebee7169e710599"
+    },
+    "head": {
+      "crates/ox_content_search/src/search-runtime.js": "1c3851433a7cdca3610baaca75dd7b5d0e21a7cf116cbed855efef09df506a5e",
+      "npm/vite-plugin-ox-content/src/search/local-runtime.ts": "9b5120d5ffeed3c95c980a8a484a29238917c17997a257d34e58e2ca4b27e9cc"
+    }
+  },
+  "note": "Local pilot on the uncommitted candidate; Actions measurements identify a clean exact revision. Baseline release PR tree equals v3.13.2."
+}
