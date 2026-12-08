@@ -97,7 +97,17 @@ impl<'a> Parser<'a> {
 
     pub(super) fn parse_list_item_line(&self, line_start: usize) -> Option<ParsedListItem<'a>> {
         let remaining = &self.source[line_start..];
-        let line = remaining.lines().next().unwrap_or("");
+        // `str::lines` semantics (split at `\n`, and drop a `\r` only in
+        // front of it), with the vector `memchr` in place of the
+        // word-at-a-time one `lines` uses: list items run this for every
+        // item line.
+        let line = match memchr::memchr(b'\n', remaining.as_bytes()) {
+            Some(end) => {
+                let line = &remaining[..end];
+                line.strip_suffix('\r').unwrap_or(line)
+            }
+            None => remaining,
+        };
         self.parse_list_item_line_from_line(line_start, line)
     }
 

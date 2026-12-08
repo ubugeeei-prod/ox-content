@@ -1,12 +1,12 @@
 //! Block-level HTML visitor helpers.
 //!
-//! The trait implementation delegates here for paragraphs, headings, lists, tables,
-//! raw HTML, block quotes, and fenced code. Separating block rendering from the trait
-//! glue keeps each file small while preserving the visitor behavior exactly.
+//! The trait implementation delegates here for paragraphs, headings, lists,
+//! raw HTML, block quotes, and fenced code; tables live in `table.rs`.
+//! Separating block rendering from the trait glue keeps each file small
+//! while preserving the visitor behavior exactly.
 
 use ox_content_ast::{
-    BlockQuote, CodeBlock, Heading, Html, List, ListItem, MathBlock, Paragraph, Table, TableCell,
-    TableRow, ThematicBreak,
+    BlockQuote, CodeBlock, Heading, Html, List, ListItem, MathBlock, Paragraph, ThematicBreak,
 };
 
 use super::super::code_annotations::{normalize_code_block_language, plain_code_block_language};
@@ -17,6 +17,7 @@ const PLAIN_FENCE_MARKUP_LEN: usize =
     "<pre><code class=\"language-".len() + "\">".len() + "</code></pre>\n".len();
 
 impl HtmlRenderer {
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_paragraph(&mut self, paragraph: &Paragraph<'_>) {
         crate::profile_span!("renderer::visit_paragraph");
         // Skip the `[[toc]]` byte scan entirely when the document has no
@@ -39,6 +40,7 @@ impl HtmlRenderer {
         self.output.push_str("</p>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_heading(&mut self, heading: &Heading<'_>) {
         crate::profile_span!("renderer::visit_heading");
         // Avoid the heading.depth -> &str match per call: heading depth is
@@ -76,6 +78,7 @@ impl HtmlRenderer {
         self.output.push_str(">\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_thematic_break(
         &mut self,
         thematic_break: &ThematicBreak,
@@ -90,6 +93,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_block_quote(&mut self, block_quote: &BlockQuote<'_>) {
         crate::profile_span!("renderer::visit_block_quote");
         if self.render_callout_block_quote(block_quote) {
@@ -105,6 +109,7 @@ impl HtmlRenderer {
         self.write("</blockquote>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_list(&mut self, list: &List<'_>) {
         crate::profile_span!("renderer::visit_list");
         if list.ordered {
@@ -140,6 +145,7 @@ impl HtmlRenderer {
         }
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_list_item(&mut self, list_item: &ListItem<'_>) {
         self.render_list_item_with_tightness(list_item, false);
     }
@@ -182,6 +188,7 @@ impl HtmlRenderer {
         self.write("</li>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_code_block(&mut self, code_block: &CodeBlock<'_>) {
         crate::profile_span!("renderer::visit_code_block");
         if !self.options.code_annotations {
@@ -266,6 +273,7 @@ impl HtmlRenderer {
         self.write("</code></pre>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_math_block(&mut self, math: &MathBlock<'_>) {
         crate::profile_span!("renderer::visit_math_block");
         self.write("<div class=\"ox-math ox-math-block\"");
@@ -277,6 +285,7 @@ impl HtmlRenderer {
         self.write("</mtext></math></div>\n");
     }
 
+    #[inline(never)]
     pub(in crate::html::renderer) fn render_html(&mut self, html: &Html<'_>) {
         crate::profile_span!("renderer::visit_html_block");
         self.write_html_value(html.value);
@@ -284,64 +293,6 @@ impl HtmlRenderer {
         // end with their newline; don't double it.
         if !self.output.ends_with('\n') {
             self.write("\n");
-        }
-    }
-
-    pub(in crate::html::renderer) fn render_table(&mut self, table: &Table<'_>) {
-        crate::profile_span!("renderer::visit_table");
-        self.write("<table");
-        self.write_source_span_attr(table.span);
-        self.write(">\n");
-        for (i, row) in table.children.iter().enumerate() {
-            if i == 0 {
-                self.write("<thead>\n");
-            } else if i == 1 {
-                self.write("<tbody>\n");
-            }
-            self.visit_table_row_with_header(row, i == 0, &table.align);
-            if i == 0 {
-                self.write("</thead>\n");
-            }
-        }
-        if table.children.len() > 1 {
-            self.write("</tbody>\n");
-        }
-        self.write("</table>\n");
-    }
-    pub(in crate::html::renderer) fn visit_table_row_with_header(
-        &mut self,
-        row: &TableRow<'_>,
-        is_header: bool,
-        align: &ox_content_allocator::Vec<'_, ox_content_ast::AlignKind>,
-    ) {
-        crate::profile_span_detail!("renderer::table_row");
-        self.write("<tr");
-        self.write_source_span_attr(row.span);
-        self.write(">\n");
-        let tag = if is_header { "th" } else { "td" };
-        for (idx, cell) in row.children.iter().enumerate() {
-            self.write("<");
-            self.write(tag);
-            match align.get(idx).copied().unwrap_or(ox_content_ast::AlignKind::None) {
-                ox_content_ast::AlignKind::Left => self.write(" align=\"left\""),
-                ox_content_ast::AlignKind::Center => self.write(" align=\"center\""),
-                ox_content_ast::AlignKind::Right => self.write(" align=\"right\""),
-                ox_content_ast::AlignKind::None => {}
-            }
-            self.write_source_span_attr(cell.span);
-            self.write(">");
-            self.visit_table_cell(cell);
-            self.write("</");
-            self.write(tag);
-            self.write(">\n");
-        }
-        self.write("</tr>\n");
-    }
-
-    pub(in crate::html::renderer) fn visit_table_cell(&mut self, cell: &TableCell<'_>) {
-        crate::profile_span_detail!("renderer::table_cell");
-        for child in &cell.children {
-            self.visit_inline_node(child);
         }
     }
 }

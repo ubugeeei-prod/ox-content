@@ -28,7 +28,9 @@
   --octc-skin-sidebar-bg: transparent;
   background: transparent;
   border-right: 1px solid color-mix(in srgb, var(--octc-color-border) 45%, transparent);
-  padding-top: 2.5rem;
+  /* The rail starts at the top of the viewport (details.css), so the header's
+   * height is part of the offset. */
+  padding-top: calc(var(--octc-header-height) + 2.5rem);
 }
 .nav-title,
 .toc-title {

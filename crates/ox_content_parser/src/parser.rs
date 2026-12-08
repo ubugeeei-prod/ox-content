@@ -28,6 +28,7 @@ mod math;
 mod mdx_esm;
 mod mdx_jsx;
 mod options;
+mod pair_scan;
 mod prepass;
 mod reference;
 mod spans;

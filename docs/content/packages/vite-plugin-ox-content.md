@@ -530,6 +530,7 @@ oxContent({
 
 1. **Build Time**: The plugin scans all Markdown files and builds a search index using the Rust-based search engine
 2. **Index Storage**: The index is written to `search-index.json` in the output directory
+   - With SSG enabled, result URLs point at the generated page files (`guide/index.md` → `/guide/index.html`), so plain static hosts serve them without an extension fallback
 3. **Client-Side Search**: The search index is loaded on-demand and searched entirely client-side
 
 #### Features

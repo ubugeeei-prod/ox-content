@@ -632,6 +632,14 @@ function notifySsgFileAddedOrRemoved(
   });
 }
 
+/**
+ * Search result URLs follow the SSG page files when SSG emits them; otherwise
+ * (custom hosts, SSG off) they stay extensionless document routes.
+ */
+function searchPageExtension(resolvedOptions: ResolvedOptions): string | undefined {
+  return resolvedOptions.ssg.enabled ? resolvedOptions.ssg.extension : undefined;
+}
+
 function searchPublishState(
   resolvedOptions: ResolvedOptions,
   command: "build" | "serve",
@@ -695,6 +703,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
           resolvedOptions.mdx,
           resolvedOptions.conditionalBlocks,
           resolvedOptions.citations,
+          searchPageExtension(resolvedOptions),
         );
         console.log("[ox-content] Search index built");
       } catch (err) {
@@ -742,6 +751,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
               resolvedOptions.mdx,
               resolvedOptions.conditionalBlocks,
               resolvedOptions.citations,
+              searchPageExtension(resolvedOptions),
             );
             stale = false;
           }
