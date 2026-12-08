@@ -61,43 +61,7 @@ impl MatchKind {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct MatchReason<'a> {
-    term: &'a str,
-    field: Field,
-    kind: MatchKind,
-}
-
-// Keep borrowed scoring facts for candidates. Owned strings and field labels
-// are only materialized after ranking has selected the returned documents.
-#[derive(Debug, Default)]
-pub(super) struct SearchCandidate<'a> {
-    pub(super) score: f64,
-    reasons: Vec<MatchReason<'a>>,
-}
-
-impl<'a> SearchCandidate<'a> {
-    pub(super) fn add_term_match(&mut self, term: &'a str, field: Field, kind: MatchKind) {
-        let reason = MatchReason { term, field, kind };
-        if !self.reasons.contains(&reason) {
-            self.reasons.push(reason);
-        }
-    }
-
-    pub(super) fn add_phrase_match(&mut self, phrase: &'a str, field: Field) {
-        self.add_term_match(phrase, field, MatchKind::Phrase);
-    }
-
-    pub(super) fn matches(&self) -> Vec<String> {
-        let mut matches = Vec::new();
-        for reason in &self.reasons {
-            if !matches.iter().any(|term| term == reason.term) {
-                matches.push(reason.term.to_owned());
-            }
-        }
-        matches
-    }
-}
+pub(super) use super::facts::SearchCandidate;
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct SearchConstraints<'a> {
@@ -176,15 +140,10 @@ pub(super) fn result_ranking(
     query: &SearchQuery,
 ) -> SearchResultRanking {
     let mut matched_fields = Vec::new();
-    let mut reasons = Vec::with_capacity(candidate.reasons.len());
-    for reason in candidate.reasons {
-        push_unique_field(&mut matched_fields, reason.field);
-        reasons.push(format!(
-            "{} {} match: {}",
-            field_label(reason.field),
-            reason.kind.label(),
-            reason.term
-        ));
+    let mut reasons = Vec::with_capacity(candidate.fact_count());
+    for (term, field, kind) in candidate.facts() {
+        push_unique_field(&mut matched_fields, field);
+        reasons.push(format!("{} {} match: {}", field_label(field), kind.label(), term));
     }
     let mut fields =
         matched_fields.into_iter().map(field_label).map(String::from).collect::<Vec<_>>();

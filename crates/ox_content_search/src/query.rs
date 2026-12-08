@@ -1,5 +1,7 @@
 //! Search query engine with BM25 scoring.
 
+mod facts;
+
 use rustc_hash::FxHashMap;
 
 use serde::{Deserialize, Serialize};
@@ -115,11 +117,12 @@ impl SearchIndex {
         }
         let constraints = SearchConstraints::from_query(&parsed_query);
 
-        // Calculate scores for each document
-        let mut doc_scores: FxHashMap<usize, SearchCandidate> = FxHashMap::default();
-
         let term_tokens = term_tokens(&parsed_query);
         let phrase_tokens = phrase_tokens(&parsed_query);
+
+        // Calculate scores for each document. Borrowed facts drop before tokens.
+        let mut doc_scores: FxHashMap<usize, SearchCandidate<'_>> = FxHashMap::default();
+
         let has_scoring_query = !term_tokens.is_empty()
             || !phrase_tokens.is_empty()
             || !parsed_query.prefixes.is_empty();
