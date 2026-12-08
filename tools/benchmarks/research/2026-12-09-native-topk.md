@@ -59,3 +59,41 @@ scoped/small cases regressed slightly. This revision is held for re-evaluation
 after removing eager explanation allocations, which dominated the query cost.
 [Full x86 screening samples](results/2026-12-09-ranking-x86-screening.json)
 are preserved rather than selecting only favorable cases.
+
+## Selection after reducing candidate width
+
+The new experiment uses the late-materialization candidate as its baseline,
+so it measures selection's incremental contribution rather than attributing
+allocation savings to sorting. Selection targets `limit - 1`, with an explicit
+zero-limit branch. [Rust's current source](https://doc.rust-lang.org/src/core/slice/sort/select.rs.html)
+special-cases index zero as a minimum scan, which also covers a single winner.
+
+[Daniel Lemire's heap/QuickSelect comparison](https://lemire.me/blog/2017/06/14/quickselect-versus-binary-heap-for-top-k-queries/)
+shows why the best method depends on k and cache footprint.
+[Cao et al., WSC 2025](https://www.informs-sim.org/wsc25papers/con229.pdf)
+likewise finds different heap/selection crossovers across sample sizes and
+quantiles. Their scalar-array timings are not claimed as search speedups here.
+Rust's in-place introselect remains the candidate because the scoring map has
+already collected all candidates; a bounded heap at this stage would not
+remove that map or its memory use. All complete-query controls are remeasured.
+
+### Incremental local measurement
+
+Apple M2 Max, Rust 1.98.1, seven alternating rounds and the same complete-query
+driver. Baseline `7bff2ab1` contains late materialization; candidate `5c39e16d`
+adds selection. Both production revisions are committed.
+
+| Documents | Query / limit |      Base | Candidate | Change |
+| --------- | ------------- | --------: | --------: | -----: |
+| 1,000     | exact-k10     |  91.12 us |  74.58 us | -18.1% |
+| 1,000     | multi-k10     | 104.61 us |  87.77 us | -16.1% |
+| 50,000    | exact-k1      |  4.570 ms |  2.649 ms | -42.0% |
+| 50,000    | exact-k10     |  4.583 ms |  2.848 ms | -37.9% |
+| 50,000    | multi-k10     |  5.147 ms |  3.410 ms | -33.7% |
+| 50,000    | scoped-k10    | 11.140 ms | 10.762 ms |  -3.4% |
+
+All 36 complete outputs are identical. Tiny narrow controls ranged from +0.1%
+to +0.9%; the largest +0.9% is about 23 nanoseconds. Full-return limits retain
+the old sorting path. [All samples and source fingerprints](results/2026-12-09-ranking-lean-arm-pilot.json)
+are preserved. These values measure the incremental selection change directly;
+no multiplication of independently measured speedups is used.
