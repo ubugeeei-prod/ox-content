@@ -1,6 +1,7 @@
 """Summarize alternating parser-perf driver runs; retain every raw sample."""
 
 import csv
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -13,7 +14,9 @@ for variant in ("base", "head"):
         with path.open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
                 key = (row["fixture"], row["mode"], int(row["bytes"]))
-                grouped.setdefault(key, []).append(float(row["ns"]))
+                value = float(row["ns"])
+                assert math.isfinite(value) and value > 0, f"Invalid timing in {path}: {value}"
+                grouped.setdefault(key, []).append(value)
     samples[variant] = grouped
 assert samples["base"] and samples["base"].keys() == samples["head"].keys()
 assert not (root / "output-diff.txt").read_text(), "Workload output changed"

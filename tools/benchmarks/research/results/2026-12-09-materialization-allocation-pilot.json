@@ -1,0 +1,72 @@
+{
+  "scope": "Instrumented allocation requests and requested-byte traffic, not RSS or retained memory. Latency was measured in a separate uninstrumented binary.",
+  "candidateWorkingTree": true,
+  "sourceHashes": {
+    "base": {
+      "crates/ox_content_search/src/query.rs": "84a4296667efb1a8ffb126e10e387b050059b8aa30ecf4213f2c4230eb0084cd",
+      "crates/ox_content_search/src/query/rich.rs": "8d1d5c9eb564b1268d3eba5e8cb04519cf5b2fb99bb12f8e4ef50db71fb32408"
+    },
+    "head": {
+      "crates/ox_content_search/src/query.rs": "e823f2d4bcc704e54b1d64f5c0acdb4b10701eafbdaa57bb24aa4bf4fa62b039",
+      "crates/ox_content_search/src/query/rich.rs": "c483ceff30904d8d2c329d937467617e2a98db2adb4ac8636b11b2753a6faea2"
+    }
+  },
+  "driverSha256": "dd7ecaf473d878623107cfc136306937f7ee7b061427967811ee4186020762ca",
+  "rows": [
+    {
+      "query": "configuration",
+      "documents": 10000,
+      "returned": 10,
+      "beforeRequests": 70221,
+      "afterRequests": 10271,
+      "beforeRequestedBytes": 9378518,
+      "afterRequestedBytes": 4024774,
+      "fullResultsIdentical": true,
+      "resultSha256": "423c861eb542e8fcb17a78106b97cb0842beb7753853cce03fe3d1a03ef3cd81"
+    },
+    {
+      "query": "configuration pipeline",
+      "documents": 10000,
+      "returned": 10,
+      "beforeRequests": 110245,
+      "afterRequests": 10325,
+      "beforeRequestedBytes": 10019265,
+      "afterRequestedBytes": 4026081,
+      "fullResultsIdentical": true,
+      "resultSha256": "add303d2855b2d4c05fe3c0f40372ec2f054d0491617a7050c74e1d2a66ea475"
+    },
+    {
+      "query": "\"configuration pipeline\"",
+      "documents": 10000,
+      "returned": 10,
+      "beforeRequests": 180253,
+      "afterRequests": 40373,
+      "beforeRequestedBytes": 11709623,
+      "afterRequestedBytes": 4817639,
+      "fullResultsIdentical": true,
+      "resultSha256": "bfaa3c3ce1b10d07626f58fcccf305a90d1a297261dd707fba42faf06cd5ef61"
+    },
+    {
+      "query": "@guide configuration",
+      "documents": 10000,
+      "returned": 10,
+      "beforeRequests": 67730,
+      "afterRequests": 52790,
+      "beforeRequestedBytes": 4120397,
+      "afterRequestedBytes": 2784409,
+      "fullResultsIdentical": true,
+      "resultSha256": "fc4dcf6f026b0226b5d162e1dac33936a50514ef9cb286376f56e3ec1194bb5c"
+    },
+    {
+      "query": "configuratoin",
+      "documents": 10000,
+      "returned": 10,
+      "beforeRequests": 70221,
+      "afterRequests": 10271,
+      "beforeRequestedBytes": 9378518,
+      "afterRequestedBytes": 4024774,
+      "fullResultsIdentical": true,
+      "resultSha256": "a520b548de6f9fa1648a1a7e36d534d4f7dc9225302a61009db3aee4d8321a58"
+    }
+  ]
+}
