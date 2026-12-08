@@ -65,13 +65,47 @@ fn default_theme_focus_and_reduced_motion_are_tokenized() {
 }
 
 #[test]
+fn code_lines_reach_the_frame_and_keep_their_column() {
+    assert!(
+        SSG_CSS.contains("width: max-content;\n  min-width: 100%;"),
+        "a line's background must reach the far edge of a block scrolled sideways"
+    );
+    assert!(
+        SSG_CSS.contains("--octc-code-line-marker: 3px;")
+            && SSG_CSS
+                .contains("calc(var(--octc-code-line-indent) - var(--octc-code-line-marker));")
+            && !SSG_CSS.contains("border-left: 3px solid var(--octc-color-code-line"),
+        "a marker edge must not push a marked line's text out of its column"
+    );
+    assert!(
+        SSG_CSS.contains(".content pre.ox-code-block .line:last-child:empty {\n  display: none;"),
+        "the empty element after a trailing newline must not draw a phantom numbered line"
+    );
+    assert!(
+        SSG_CSS.contains("direction: ltr;")
+            && SSG_CSS.contains("tab-size: var(--octc-code-tab-size, 4);"),
+        "code is laid out left to right on any page, with a readable tab width"
+    );
+    assert!(
+        SSG_CSS.contains("@media (forced-colors: active)"),
+        "marked lines must stay marked when forced colors drop their backgrounds"
+    );
+}
+
+#[test]
 fn code_table_and_mobile_nav_share_spacing_tokens() {
     assert!(
-        SSG_CSS.contains("padding: var(--octc-code-pad-block) var(--octc-code-pad-inline);")
-            && SSG_CSS
-                .contains("padding: var(--octc-code-title-pad-block) var(--octc-code-pad-inline);")
-            && SSG_CSS.contains("left: var(--octc-code-pad-inline);"),
-        "code frames, titles, and line gutters must stay on one pad contract"
+        SSG_CSS.contains(
+            "padding: var(--octc-code-pad-block) var(--octc-code-pad-inline-end) var(--octc-code-pad-block)\n    var(--octc-code-pad-inline);"
+        ) && SSG_CSS.contains(
+            "padding: var(--octc-code-title-pad-block) var(--octc-code-pad-inline-end)\n    var(--octc-code-title-pad-block) var(--octc-code-pad-inline);"
+        ) && SSG_CSS.contains(
+            "padding-inline: var(--octc-code-pad-inline) var(--octc-code-pad-inline-end);"
+        ) && SSG_CSS.contains(
+            "margin: 0 calc(-1 * var(--octc-code-pad-inline-end)) 0 calc(-1 * var(--octc-code-pad-inline));"
+        ) && SSG_CSS
+            .contains("left: calc(var(--octc-code-pad-inline) - var(--octc-code-line-marker));"),
+        "code frames, titles, lines, and line gutters must stay on one pad contract"
     );
     assert!(
         SSG_CSS.contains("--octc-code-pad-block: 1.1rem;")

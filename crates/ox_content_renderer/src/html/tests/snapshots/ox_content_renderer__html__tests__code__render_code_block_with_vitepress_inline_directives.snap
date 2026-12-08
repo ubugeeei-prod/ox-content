@@ -8,4 +8,4 @@ expression: html
 <span class="line ox-code-line ox-code-line--add diff add ox-code-line--dimmed" data-line="4">console.log(&#39;new value&#39;)</span>
 <span class="line ox-code-line ox-code-line--warning highlighted warning ox-code-line--dimmed" data-line="5">console.warn(&#39;careful&#39;)</span>
 <span class="line ox-code-line ox-code-line--error highlighted error ox-code-line--dimmed" data-line="6">throw new Error(&#39;boom&#39;)</span>
-<span class="line ox-code-line ox-code-line--dimmed" data-line="7"></span></code></pre>
+<span class="line ox-code-line"></span></code></pre>
