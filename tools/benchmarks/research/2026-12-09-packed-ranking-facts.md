@@ -1,85 +1,58 @@
-# Specialize single-term ranking facts
+# Specialize ASCII exact-term queries
 
-This change independently applies allocation avoidance from
-[1BRC experiments](https://curiouscoding.nl/posts/1brc/) and inexpensive metadata
-filtering before string comparisons, as illustrated by
-[Abseil's compact metadata](https://abseil.io/about/design/swisstables).
+This change independently applies allocation avoidance and compact hot state
+from [1BRC experiments](https://curiouscoding.nl/posts/1brc/). It also follows
+the bounded Boolean-state principle discussed in
+[Codeforces' small techniques](https://codeforces.com/blog/entry/100910?locale=en&mobile=false).
 No implementation is copied. Public APIs, persisted indexes, scoring expressions
 and floating-point accumulation order remain unchanged. No dependency or unsafe
 production code is added.
 
 ## Selected representation
 
-Choose the fact-storage type once per query. A non-fuzzy query with one exact
-term, or a prefix resolving to one vocabulary term, uses a private inline
-`Option<&str>` and a `u16` containing the four-field by four-kind Boolean set.
-It avoids allocating facts for every matching document. Multi-term, phrase,
-fuzzy and multiple-prefix-term queries use the previous borrowed-tuple vector.
-Both types instantiate the same scoring and result-construction procedure.
+The fast path applies only when fuzzy and prefix expansion are disabled and
+the query is a nonempty ASCII identifier of at most 256 bytes. The byte check
+excludes query syntax and Unicode; the length cap bounds eligibility scanning
+for arbitrarily large inputs. These are internal dispatch conditions, not new
+API restrictions. Every other query uses the prior monomorphic general engine,
+including its original tuple candidate, scoring helpers, formatter and top-k
+function. No generic fact-store trait or architecture-specific equality remains.
 
-Prefix resolution peeks at two matching vocabulary terms, then replays those
-two entries and directly traverses the remaining iterator. It preserves term
-order without rescanning, allocating a term plan, or chaining an extra branch
-through every remaining vocabulary entry. Legacy tuple deduplication keeps the original derived equality outside Apple
-ARM. The measured Apple ARM path compares field/kind metadata before strings.
-Small empty-state constructors are explicitly inlined; the fact store is still
-chosen once per query. This is measured on each architecture, not assumed portable.
+A compact per-document candidate contains only a score and four field bits.
+The query term is shared by the whole operation. Score calculation and posting
+traversal retain the exact original order. Only selected winners reconstruct
+the established explanation candidate and use the existing metadata/snippet/
+reason formatters. The compact ranking helper uses the same comparator and
+selection crossover; the general ranking function is unchanged.
 
-The single-term precondition is checked by dispatch, including phrase and
-explicit-prefix exclusions. A debug assertion also checks the private invariant.
-The vector fallback retains unbounded query size. Only returned documents
-materialize owned matches, field labels and reason strings.
+This narrower design follows repeated x86 regressions from trying to change
+the general candidate. Those favorable and unfavorable measurements are kept
+below rather than treating single-term gains as sufficient evidence.
 
-## Validation and local screening
+## Validation
 
-56 unit tests and the public result-parity integration test pass. An independent
-legacy-tuple oracle covers every field/kind bit, empty and Unicode terms,
-duplicates and first-seen order; the inline store is checked against that oracle
-for every single-term combination. Public limit/threshold tests cover the same
-search entry point with prefix, fuzzy, phrase and refinement queries.
-
-Apple M2 Max, Rust 1.98.1, seven alternating rounds, 100 ms per sample, independent
-build targets and identical copied drivers. Baseline production is `5e8c97fd`,
-which already contains the previous five optimizations. Index construction is
-outside query timing. All 81 timed result receipts and 21 additional untimed
-prefix/fuzzy/overlap/repeated-token receipts match byte for byte.
-
-| Generated index | Complete query / limit |      Base | Candidate | Time change |
-| --------------- | ---------------------- | --------: | --------: | ----------: |
-| rank-1000       | exact-k10              |  0.075 ms |  0.043 ms |      -42.7% |
-| rank-50000      | exact-k10              |  2.846 ms |  1.285 ms |      -54.8% |
-| rank-50000      | multi-k10              |  3.397 ms |  3.431 ms |       +1.0% |
-| rank-50000      | scoped-k10             |  1.617 ms |  1.199 ms |      -25.9% |
-| rank-50000      | phrase-k10             | 13.178 ms | 13.282 ms |       +0.8% |
-| rank-50000      | prefix-k10             |  3.074 ms |  1.496 ms |      -51.3% |
-| rank-50000      | wide-prefix-k10        |  3.677 ms |  3.737 ms |       +1.6% |
-| rank-50000      | vocabulary-prefix-k10  |  6.792 ms |  6.812 ms |       +0.3% |
-| rank-50000      | fuzzy-k10              |  5.752 ms |  5.602 ms |       -2.6% |
-
-The wide-vocabulary k100 control changed +5.3% locally; k10 was +0.3%.
-The full receipt retains all 81 timed cases, including smaller controls. These
-are loaded native queries, not NAPI decoding, browser navigation or site builds.
-[All samples, source patch, compiler and fingerprints](results/2026-12-09-single-term-arm-pilot.json)
-identify the latest working-tree pilot. Clean x86 measurements gate adoption.
-Separate speedups are not multiplied.
+56 unit tests and the public result-parity integration test pass locally.
+The new differential test compares complete serialized results with the prior
+general engine across all prefix/fuzzy combinations, ten limits and six
+thresholds, including NaN and infinities. It covers ASCII identifiers, query
+syntax, scopes, locale/version refinements, phrases, Unicode and the length
+boundary. A separate sweep checks every ASCII byte at a token boundary.
+The paired complete-query driver also verifies 81 timed and 21 additional
+output receipts; Actions repeats tests, Clippy and seven alternating rounds.
 
 ## Separate allocation-request profile
 
-The counting executable profiles 10,000 documents, excluding index construction,
-warmup and output serialization. It verifies complete results separately from
-latency. These are allocation requests and requested-byte traffic, not RSS or
-retained memory. Timing never uses the instrumented allocator.
+The 10,000-document profile excludes indexing, warmup and serialization. Exact
+query requests fall **10,270 to 280 (-97.3%)**, and requested-byte traffic falls
+**3,624,774 to 1,617,286 (-55.4%)** against the already optimized five-change
+baseline. The extra ten requests reconstruct explanation candidates for ten
+winners. Multi-term, phrase, scoped, prefix and fuzzy control requests and bytes
+are identical. Complete output values match on all eight profiling cases.
+These are allocation requests and traffic, not RSS or retained memory. Latency
+uses an executable without counting instrumentation.
 
-| Query mode               | Base requests | Candidate requests | Base requested bytes | Candidate requested bytes |
-| ------------------------ | ------------: | -----------------: | -------------------: | ------------------------: |
-| exact                    |        10,270 |                270 |            3,624,774 |                 2,664,054 |
-| two terms                |        10,324 |             10,324 |            3,626,081 |                 3,626,081 |
-| phrase                   |        40,372 |             40,372 |            4,417,639 |                 4,417,639 |
-| scoped exact             |         2,789 |                289 |              915,519 |                   674,799 |
-| fuzzy typo               |        10,270 |             10,270 |            3,624,774 |                 3,624,774 |
-| single-match prefix      |        10,279 |                279 |            3,625,368 |                 2,664,648 |
-| vocabulary-wide prefix   |        10,269 |             10,269 |            3,624,718 |                 3,624,718 |
-| exact with fuzzy enabled |        10,270 |             10,270 |            3,624,774 |                 3,624,774 |
+The final ARM and x86 latency receipts are collected on this implementation
+before adoption and preserved in the release report after source freeze.
 
 ## Rejected representations retained as evidence
 
@@ -91,14 +64,18 @@ retained memory. Timing never uses the instrumented allocator.
 | Geometrically grown boxed slots                 | Both x86 drivers still showed two-term +7.9%.                                                          | [Ranking](results/2026-12-09-geometric-facts-ranking-x86-screening.json), [materialization](results/2026-12-09-geometric-facts-materialization-x86-screening.json), [local pilot](results/2026-12-09-boxed-slots-arm-pilot.json) |
 | First typed dispatcher                          | Local phrase +8.2% and vocabulary-wide prefix +9.4%; refined metadata comparisons and iterator replay. | [Source patch, all samples and counters](results/2026-12-09-typed-facts-v1-screening.json)                                                                                                                                       |
 
-The second typed candidate was also held after
+The second typed candidate was rejected after
 [x86 run 48170022544](https://github.com/ubugeeei-prod/ox-content/actions/runs/48170022544):
 exact improved 74.6%, but two-term queries regressed 9.6% in materialization and
 19.3% in ranking. Its [x86 samples](results/2026-12-09-typed-facts-v2-materialization-x86-rejected.json)
 and [ARM pilot](results/2026-12-09-typed-facts-v2-arm-screening.json) remain available.
-The latest candidate restores original equality on x86 and inlines empty-state
-construction; its separate x86 confirmation is required before adoption.
 
-These earlier versions are not selected for adoption. Keeping the tuple-vector path for
-queries with multiple contributing terms avoids forcing every query into the
-single-term layout.
+Restoring original equality and inlining constructors was also insufficient.
+[Committed typed revision 96ed58b0](https://github.com/ubugeeei-prod/ox-content/actions/runs/48175921045)
+improved x86 exact about 5x but regressed two-term queries **23.9% in ranking
+and 29.2% in materialization**. Its [ARM receipt](results/2026-12-09-typed-facts-v4-arm-rejected.json),
+[x86 ranking](results/2026-12-09-typed-facts-v4-ranking-x86-rejected.json) and
+[x86 materialization](results/2026-12-09-typed-facts-v4-materialization-x86-rejected.json)
+are retained. The intervening forced-inline attempt stopped at Clippy before
+native timing; ordinary inline hints fixed lint but did not fix the regression.
+The selected design therefore restores the complete general engine.
