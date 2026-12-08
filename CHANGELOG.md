@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.13.0] - 2026-12-08
+
+### Features
+
+- let manuscript's small caps be turned off with a token (#1640) _(affects: npm: @ox-content/theme-manuscript; docs, tooling)_
+
+### Performance
+
+- answer the autolink gate inside the text escaper (#1646) _(affects: crates: ox_content_renderer)_
+
 ## [3.12.2] - 2026-12-08
 
 ### Bug Fixes
