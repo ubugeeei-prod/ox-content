@@ -30,3 +30,7 @@ insta = { workspace = true }
 [[bench]]
 name = "fuzzy_search"
 harness = false
+
+[[bench]]
+name = "search_ranking"
+harness = false
