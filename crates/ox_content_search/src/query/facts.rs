@@ -26,7 +26,7 @@ struct MatchReason<'a> {
 pub(super) struct LegacyFacts<'a>(Vec<MatchReason<'a>>);
 
 impl<'a> FactStore<'a> for LegacyFacts<'a> {
-    #[inline(always)]
+    #[inline]
     fn new() -> Self {
         Self(Vec::new())
     }
@@ -69,7 +69,7 @@ pub(super) struct SingleTermFacts<'a> {
 }
 
 impl<'a> FactStore<'a> for SingleTermFacts<'a> {
-    #[inline(always)]
+    #[inline]
     fn new() -> Self {
         Self { term: None, mask: 0 }
     }
@@ -119,7 +119,7 @@ pub(super) struct SearchCandidate<'a, F = LegacyFacts<'a>> {
     borrow: PhantomData<&'a str>,
 }
 impl<'a, F: FactStore<'a>> SearchCandidate<'a, F> {
-    #[inline(always)]
+    #[inline]
     pub(super) fn new() -> Self {
         Self { score: 0.0, facts: F::new(), borrow: PhantomData }
     }
