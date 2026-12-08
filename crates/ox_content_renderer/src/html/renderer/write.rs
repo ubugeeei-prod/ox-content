@@ -11,7 +11,8 @@ use ox_content_ast::{Heading, Node, Span};
 
 use super::super::autolink::find_autolink_match;
 use super::super::escape::{
-    write_attribute_escaped_into, write_escaped_into, write_url_escaped_into,
+    write_attribute_escaped_into, write_escaped_into, write_escaped_unless_scheme,
+    write_url_escaped_into,
 };
 use super::super::heading::{
     HEADING_PERMALINK_CLASS, collect_heading_text_into, heading_has_permalink_marker,
@@ -73,9 +74,24 @@ impl HtmlRenderer {
         // compare proves "nothing can match here" for almost every prose
         // node — skipping the candidate walk with its per-first-byte
         // boundary checks.
-        if !index.may_match(bytes) {
-            write_escaped_into(&mut self.output, s);
-            return;
+        match index.scheme_gate(bytes) {
+            // Too short for any pattern.
+            Some(false) => {
+                write_escaped_into(&mut self.output, s);
+                return;
+            }
+            // Default patterns: escape in one pass that stops only at `://`.
+            Some(true) => {
+                if write_escaped_unless_scheme(&mut self.output, s) {
+                    return;
+                }
+            }
+            None => {
+                if !index.may_match(bytes) {
+                    write_escaped_into(&mut self.output, s);
+                    return;
+                }
+            }
         }
         // Borrow the relevant fields disjointly so the URL scan (which only
         // reads `options`/`autolink_index`) and the output writes can coexist.

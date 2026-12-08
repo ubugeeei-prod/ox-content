@@ -14,22 +14,24 @@
 //! Zero is never flagged and cannot borrow into a higher lane, so the
 //! word test's lowest set bit still names the first flagged byte.
 
-use super::fused::Padded;
+use super::fused::{Padded, starts_scheme};
 
 /// Escapes `s` into `out` with the word test `mask_of`, whose lowest set
-/// bit marks the first flagged byte of a little-endian word.
+/// bit marks the first flagged byte of a little-endian word. With `SCHEME`
+/// it stops at the first `://` the way [`super::fused::escape_vector`]
+/// does.
 #[allow(unsafe_code)]
 #[inline]
-pub(super) fn escape_short(
+pub(super) fn escape_short<const SCHEME: bool>(
     out: &mut String,
     s: &str,
     mask_of: impl Fn(u64) -> u64,
     padded: &[Padded; 256],
-) {
+) -> bool {
     let bytes = s.as_bytes();
     let len = bytes.len();
     if len == 0 {
-        return;
+        return true;
     }
     // SAFETY: every store writes eight bytes at `at`, and the loop keeps
     // `capacity - at >= len - i + 8`: a clean step consumes as many input
@@ -41,7 +43,8 @@ pub(super) fn escape_short(
     unsafe {
         let vec = out.as_mut_vec();
         vec.reserve(len + 8);
-        let mut at = vec.len();
+        let start = vec.len();
+        let mut at = start;
         let mut dst = vec.as_mut_ptr();
         let mut capacity = vec.capacity();
         let mut i = 0;
@@ -56,6 +59,10 @@ pub(super) fn escape_short(
                 continue;
             }
             let lane = (mask.trailing_zeros() / 8) as usize;
+            if SCHEME && starts_scheme(bytes, i + lane) {
+                vec.set_len(start);
+                return false;
+            }
             at += lane;
             let replacement = &padded[bytes[i + lane] as usize];
             std::ptr::write_unaligned(dst.add(at).cast::<[u8; 8]>(), replacement.bytes);
@@ -70,6 +77,7 @@ pub(super) fn escape_short(
         }
         vec.set_len(at);
     }
+    true
 }
 
 /// The bytes of `bytes[i..]`, at most eight, as a little-endian word with

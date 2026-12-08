@@ -9,7 +9,7 @@
 // Replacement strings for the bytes that must be escaped. `ESCAPE_FLAG[b]`
 // answers "does byte `b` need replacing" for the scalar tail; the hot loop
 // uses the SWAR word tests below instead of per-byte lookups.
-static ESCAPE_TABLE: [&str; 256] = {
+const ESCAPE_REPLACEMENTS: [&str; 256] = {
     let mut table: [&str; 256] = [""; 256];
     table[b'&' as usize] = "&amp;";
     table[b'<' as usize] = "&lt;";
@@ -18,6 +18,7 @@ static ESCAPE_TABLE: [&str; 256] = {
     table[b'\'' as usize] = "&#39;";
     table
 };
+static ESCAPE_TABLE: [&str; 256] = ESCAPE_REPLACEMENTS;
 
 static ESCAPE_FLAG: [u8; 256] = {
     let mut t = [0u8; 256];
@@ -51,13 +52,22 @@ static URL_ESCAPE_FLAG: [u8; 256] = {
 
 static ESCAPE_PADDED: [Padded; 256] = fused::padded(&ESCAPE_TABLE);
 static URL_ESCAPE_PADDED: [Padded; 256] = fused::padded(&URL_ESCAPE_TABLE);
+/// [`ESCAPE_PADDED`] with `:` mapped to itself, for the scheme-stopping
+/// escaper: a `:` that does not begin `://` is copied through unchanged.
+static ESCAPE_SCHEME_PADDED: [Padded; 256] = fused::padded(&{
+    let mut table = ESCAPE_REPLACEMENTS;
+    table[b':' as usize] = ":";
+    table
+});
 
 mod fused;
 mod nibble;
+mod scheme;
 mod short;
 
 use fused::Padded;
 use nibble::{ESCAPE_NIBBLES, NibbleTables, URL_ESCAPE_NIBBLES};
+pub(super) use scheme::write_escaped_unless_scheme;
 
 const ONES: u64 = 0x0101_0101_0101_0101;
 const HIGH: u64 = 0x8080_8080_8080_8080;
@@ -236,8 +246,8 @@ fn escape_into(
     tables: &NibbleTables,
 ) {
     if s.len() < 16 {
-        short::escape_short(out, s, mask_of, padded);
-    } else if !fused::escape_vector(out, s, padded, tables) {
+        short::escape_short::<false>(out, s, mask_of, padded);
+    } else if fused::escape_vector::<false>(out, s, padded, tables).is_none() {
         scan_into(out, s, mask_of, flags, table);
     }
 }

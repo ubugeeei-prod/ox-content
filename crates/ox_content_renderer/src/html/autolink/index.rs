@@ -182,6 +182,17 @@ impl FirstByteIndex {
     /// One `memchr` for the gate byte, then a compare against the bytes that
     /// must follow it. With no gate byte configured this is vacuously true,
     /// and with no tail it degrades to exactly the old single-byte probe.
+    /// Whether text of this length can match at all, and if so whether
+    /// [`Self::may_match`] reduces to "contains `://`" — the default
+    /// patterns' gate, which the escaper can answer while it copies.
+    pub(in crate::html) fn scheme_gate(&self, haystack: &[u8]) -> Option<bool> {
+        if haystack.len() < self.min_pattern_len {
+            return Some(false);
+        }
+        (self.gate == Some(b':') && self.gate_tail_len == 2 && self.gate_tail == *b"//")
+            .then_some(true)
+    }
+
     pub(in crate::html) fn may_match(&self, haystack: &[u8]) -> bool {
         if haystack.len() < self.min_pattern_len {
             return false;

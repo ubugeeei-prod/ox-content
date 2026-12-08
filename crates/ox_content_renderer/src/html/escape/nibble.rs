@@ -29,6 +29,14 @@ pub(super) const ESCAPE_NIBBLES: NibbleTables = NibbleTables {
     high: [0, 0, 0x01, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
 
+/// [`ESCAPE_NIBBLES`] plus `:` (0x3A), which shares the `0x3_` row bit
+/// with `<` and `>` and adds only its own low nibble, so the set stays
+/// exact.
+pub(super) const ESCAPE_SCHEME_NIBBLES: NibbleTables = NibbleTables {
+    low: [0, 0, 0x01, 0, 0, 0, 0x01, 0x01, 0, 0, 0x02, 0, 0x02, 0, 0x02, 0],
+    high: ESCAPE_NIBBLES.high,
+};
+
 pub(super) const URL_ESCAPE_NIBBLES: NibbleTables = NibbleTables {
     low: [0x01, 0, 0x01, 0, 0, 0, 0x01, 0, 0, 0, 0, 0, 0x02, 0, 0x02, 0],
     high: [0, 0, 0x01, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
