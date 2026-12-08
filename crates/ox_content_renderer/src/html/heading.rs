@@ -92,19 +92,8 @@ pub(super) fn slugify_heading_into(text: &str, out: &mut String) {
     let mut i = 0;
 
     while i < bytes.len() {
-        let b = bytes[i];
-        if b < 0x80 {
-            if b.is_ascii_alphanumeric() {
-                // Lowercase ASCII letters with a branchless add.
-                let lower = if b.is_ascii_uppercase() { b + 32 } else { b };
-                out.push(lower as char);
-                last_was_separator = false;
-            } else if !last_was_separator {
-                out.push('-');
-                last_was_separator = true;
-            }
-            i += 1;
-        } else {
+        i = push_ascii_slug(out, bytes, i, &mut last_was_separator);
+        if i < bytes.len() {
             // Find the next ASCII boundary and process the multi-byte run
             // through the char iterator (handles Unicode case folding /
             // alphanumeric classification correctly).
@@ -134,6 +123,61 @@ pub(super) fn slugify_heading_into(text: &str, out: &mut String) {
     if out.len() == start_len {
         out.push_str("section");
     }
+}
+
+/// What an ASCII byte becomes in a slug: its lowercase form for letters
+/// and digits, zero for everything else (a separator).
+static SLUG_ASCII: [u8; 128] = {
+    let mut table = [0; 128];
+    let mut b = 0;
+    while b < 128 {
+        let byte = b as u8;
+        if byte.is_ascii_alphanumeric() {
+            table[b] = byte.to_ascii_lowercase();
+        }
+        b += 1;
+    }
+    table
+};
+
+/// Slugifies the ASCII run of `bytes` starting at `i` into `out` and
+/// returns where it ends.
+///
+/// Each byte is written to the spare capacity unconditionally — its
+/// lowercase form, or `-` — and the length advances past it unless it is a
+/// separator following another one. That is the same output as pushing
+/// conditionally, without a capacity check or an unpredictable branch per
+/// byte.
+#[allow(unsafe_code)]
+#[inline]
+fn push_ascii_slug(
+    out: &mut String,
+    bytes: &[u8],
+    mut i: usize,
+    last_was_separator: &mut bool,
+) -> usize {
+    let mut separator = *last_was_separator;
+    // SAFETY: every byte of the run writes at most one output byte, at
+    // `at`, and `at` grows by at most one per byte from `out.len()`, so the
+    // `reserve` below keeps every store in bounds. Only ASCII is stored,
+    // so `out` stays UTF-8.
+    unsafe {
+        let vec = out.as_mut_vec();
+        vec.reserve(bytes.len() - i);
+        let dst = vec.as_mut_ptr();
+        let mut at = vec.len();
+        while let Some(&byte) = bytes.get(i).filter(|&&byte| byte < 0x80) {
+            let mapped = SLUG_ASCII[usize::from(byte)];
+            let keep = mapped != 0;
+            *dst.add(at) = if keep { mapped } else { b'-' };
+            at += usize::from(keep || !separator);
+            separator = !keep;
+            i += 1;
+        }
+        vec.set_len(at);
+    }
+    *last_was_separator = separator;
+    i
 }
 
 pub(super) fn heading_has_permalink_marker(nodes: &[Node<'_>], id: &str) -> bool {
@@ -189,4 +233,53 @@ fn class_attr_contains(tag: &str, class_name: &str) -> bool {
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::slugify_heading_into;
+
+    /// The byte-at-a-time slugifier the table-driven run replaced.
+    fn reference(text: &str) -> String {
+        let mut out = String::new();
+        let mut last_was_separator = true;
+        for ch in text.chars() {
+            for lower in ch.to_lowercase() {
+                if lower.is_alphanumeric() {
+                    out.push(lower);
+                    last_was_separator = false;
+                } else if !last_was_separator {
+                    out.push('-');
+                    last_was_separator = true;
+                }
+            }
+        }
+        while out.ends_with('-') {
+            out.pop();
+        }
+        if out.is_empty() {
+            out.push_str("section");
+        }
+        out
+    }
+
+    #[test]
+    fn matches_reference_on_mixed_text() {
+        let alphabet: Vec<char> = "aZ09 -_.!?/`\tÉé日本語ßİ🎉".chars().collect();
+        let mut state = 0x2545_F491_4F6C_DD1Du64;
+        for len in 0..60 {
+            for _ in 0..40 {
+                let mut text = String::new();
+                for _ in 0..len {
+                    state ^= state << 13;
+                    state ^= state >> 7;
+                    state ^= state << 17;
+                    text.push(alphabet[(state % alphabet.len() as u64) as usize]);
+                }
+                let mut out = String::from("kept:");
+                slugify_heading_into(&text, &mut out);
+                assert_eq!(out, "kept:".to_owned() + &reference(&text), "{text:?}");
+            }
+        }
+    }
 }
