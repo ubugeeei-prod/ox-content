@@ -405,6 +405,8 @@ Ox Content 3 はネイティブ tree-sitter highlighter だけでコードをハ
 
 各 export はライト/ダークが対になった theme のままです。Shiki 側が片方の mode しか持たない場合は、pairing 列に Ox Content が使う安定した相棒を明記しています。syntax color は Ox Content の semantic role（`comment`、`punctuation`、`keyword`、`string`、`constant`、`function`、`parameter`、`link`）に写します。TextMate scope の完全な一致は意図的に対象外です。
 
+移行 export は、upstream theme の色が読める限りその値をそのまま保ちます。すべてのスキームは、各 syntax color をコード面に対して、さらに各行注釈を重ねた面に対しても WCAG AA（4.5:1）に保ちます。そのため、One Dark Pro の comment のグレーや Material Lighter の foreground のように upstream の値が届かない箇所では、色相を保ったまま、読める明度まで動かします。
+
 | Shiki theme ID               | Ox Content package                   | Export                | Pairing                                                | Notes                                                                                                             |
 | ---------------------------- | ------------------------------------ | --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `github-light`               | `@ox-content/theme-color-github`     | `githubClassic`       | GitHub Light + GitHub Dark                             | -                                                                                                                 |
