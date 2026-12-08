@@ -23,7 +23,7 @@ export function loadRuntime(root, variant, index = {}) {
         ].join("\n")
       : fs.readFileSync(path.join(root, "crates/ox_content_search/src/search-runtime.js"), "utf8");
   source = source.replace(
-    "__OX_CONTENT_FUZZY_RUNTIME__",
+    "// __OX_CONTENT_FUZZY_RUNTIME__",
     fs.existsSync(path.join(root, "crates/ox_content_search/src/fuzzy-runtime.js"))
       ? fs
           .readFileSync(path.join(root, "crates/ox_content_search/src/fuzzy-runtime.js"), "utf8")

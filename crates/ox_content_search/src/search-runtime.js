@@ -168,7 +168,7 @@ function getFieldBoost(field) {
   }
 }
 
-__OX_CONTENT_FUZZY_RUNTIME__
+// __OX_CONTENT_FUZZY_RUNTIME__
 
 async function loadIndex() {
   if (searchIndex) return searchIndex;
