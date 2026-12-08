@@ -56,18 +56,17 @@ fn main() {
     }
     let index = builder.build();
     let mut rows = Vec::new();
-    for query in [
-        "configuration",
-        "configuration pipeline",
-        "\"configuration pipeline\"",
-        "@guide configuration",
-        "configuratoin",
+    for (query, prefix, fuzzy) in [
+        ("configuration", false, false),
+        ("configuration pipeline", false, false),
+        ("\"configuration pipeline\"", false, false),
+        ("@guide configuration", false, false),
+        ("configuratoin", false, true),
+        ("configur", true, false),
+        ("rareword", true, false),
+        ("configuration", false, true),
     ] {
-        let options = SearchOptions {
-            prefix: false,
-            fuzzy: query == "configuratoin",
-            ..SearchOptions::default()
-        };
+        let options = SearchOptions { prefix, fuzzy, ..SearchOptions::default() };
         std::hint::black_box(index.search(query, &options));
         CALLS.store(0, Ordering::Relaxed);
         BYTES.store(0, Ordering::Relaxed);
@@ -76,6 +75,8 @@ fn main() {
         ENABLED.store(false, Ordering::Relaxed);
         rows.push(serde_json::json!({
             "query": query,
+            "prefix": prefix,
+            "fuzzy": fuzzy,
             "allocationRequests": CALLS.load(Ordering::Relaxed),
             "requestedBytes": BYTES.load(Ordering::Relaxed),
             "results": results,

@@ -134,9 +134,9 @@ pub(super) fn result_metadata(
     }
 }
 
-pub(super) fn result_ranking(
+pub(super) fn result_ranking<'a, F: super::facts::FactStore<'a>>(
     score: f64,
-    candidate: SearchCandidate<'_>,
+    candidate: SearchCandidate<'a, F>,
     query: &SearchQuery,
 ) -> SearchResultRanking {
     let mut matched_fields = Vec::new();

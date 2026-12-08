@@ -70,15 +70,19 @@ fn main() {
                 .unwrap();
             }
         }
-        for (name, query) in [
-            ("exact", "configuration"),
-            ("multi", "configuration pipeline"),
-            ("scoped", "@guide configuration"),
-            ("narrow", "rareword00001"),
-            ("phrase", "\"configuration pipeline\""),
+        for (name, query, prefix, fuzzy) in [
+            ("exact", "configuration", false, false),
+            ("multi", "configuration pipeline", false, false),
+            ("scoped", "@guide configuration", false, false),
+            ("narrow", "rareword00001", false, false),
+            ("phrase", "\"configuration pipeline\"", false, false),
+            ("prefix", "configur", true, false),
+            ("wide-prefix", "re", true, false),
+            ("vocabulary-prefix", "rareword", true, false),
+            ("fuzzy", "configuratoin", false, true),
         ] {
             for limit in [1, 10, 100] {
-                let options = SearchOptions { limit, prefix: false, ..SearchOptions::default() };
+                let options = SearchOptions { limit, prefix, fuzzy, ..SearchOptions::default() };
                 if let Some(output) = &output {
                     fs::write(
                         output.join(format!("rank-{count}-{name}-{limit}.json")),

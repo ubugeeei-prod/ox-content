@@ -1,13 +1,16 @@
 use super::rich::SearchCandidate;
 use std::cmp::Ordering;
 
-pub(super) fn select_top_k(candidates: &mut Vec<(usize, SearchCandidate<'_>)>, limit: usize) {
+pub(super) fn select_top_k<'a, F>(
+    candidates: &mut Vec<(usize, SearchCandidate<'a, F>)>,
+    limit: usize,
+) {
     if limit == 0 {
         candidates.clear();
         return;
     }
-    let compare = |(left_idx, left): &(usize, SearchCandidate<'_>),
-                   (right_idx, right): &(usize, SearchCandidate<'_>)| {
+    let compare = |(left_idx, left): &(usize, SearchCandidate<'a, F>),
+                   (right_idx, right): &(usize, SearchCandidate<'a, F>)| {
         right
             .score
             .partial_cmp(&left.score)
