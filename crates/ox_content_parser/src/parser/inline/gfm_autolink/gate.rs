@@ -84,9 +84,15 @@ impl BareUrls {
 /// `://` that is not a Markdown link destination.
 #[inline]
 fn has_email_or_www(bytes: &[u8], bare_scheme: &mut bool) -> bool {
-    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
-    if bytes.len() > vector::STEP {
-        return scan_vector(bytes, bare_scheme);
+    #[cfg(target_arch = "aarch64")]
+    if bytes.len() > vector::Neon::STEP {
+        // SAFETY: the length is checked above.
+        #[allow(unsafe_code)]
+        return unsafe { scan_vector::<vector::Neon>(bytes, bare_scheme) };
+    }
+    #[cfg(target_arch = "x86_64")]
+    if bytes.len() > vector::Sse2::STEP {
+        return vector::scan(bytes, bare_scheme);
     }
     check_starts(bytes, 0, bytes.len(), bare_scheme)
 }
@@ -113,14 +119,35 @@ fn check_at(bytes: &[u8], at: usize, bare_scheme: &mut bool) -> bool {
     }
 }
 
-/// [`check_at`] for each lane flagged in `mask`, a [`vector::pairs`] mask
+/// One vector width of the pair test.
+#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+#[allow(unsafe_code)]
+trait Pairs {
+    /// Needle starts one step covers. A step reads one byte past them, for
+    /// the second byte of a pair.
+    const STEP: usize;
+    /// Mask bits per lane, and the lowest bit of each lane.
+    const LANE_BITS: u32;
+    const LANE_LOW_BITS: u64;
+
+    /// Lanes where a needle may start — `@`, `ww` or `:/` begins there —
+    /// as [`Self::LANE_BITS`] bits per lane.
+    ///
+    /// # Safety
+    ///
+    /// `p` must have `STEP + 1` readable bytes, and the CPU must support
+    /// the instructions the implementation uses.
+    unsafe fn pairs(p: *const u8) -> u64;
+}
+
+/// [`check_at`] for each lane flagged in `mask`, a [`Pairs::pairs`] mask
 /// of the step at `base`.
 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
 #[inline]
-fn check_lanes(bytes: &[u8], base: usize, mask: u64, bare_scheme: &mut bool) -> bool {
-    let mut lanes = mask & vector::LANE_LOW_BITS;
+fn check_lanes<P: Pairs>(bytes: &[u8], base: usize, mask: u64, bare_scheme: &mut bool) -> bool {
+    let mut lanes = mask & P::LANE_LOW_BITS;
     while lanes != 0 {
-        let at = base + (lanes.trailing_zeros() / vector::LANE_BITS) as usize;
+        let at = base + (lanes.trailing_zeros() / P::LANE_BITS) as usize;
         if check_at(bytes, at, bare_scheme) {
             return true;
         }
@@ -129,49 +156,54 @@ fn check_lanes(bytes: &[u8], base: usize, mask: u64, bare_scheme: &mut bool) -> 
     false
 }
 
-/// The vector form of [`check_starts`] over all of `bytes`, which is
-/// longer than one step.
+/// The vector form of [`check_starts`] over all of `bytes`.
+///
+/// # Safety
+///
+/// `bytes` must be longer than one step, and the CPU must support `P`.
 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
-#[allow(unsafe_code)]
-fn scan_vector(bytes: &[u8], bare: &mut bool) -> bool {
-    use vector::{STEP, pairs};
+#[allow(unsafe_code, clippy::inline_always)]
+#[inline(always)]
+unsafe fn scan_vector<P: Pairs>(bytes: &[u8], bare: &mut bool) -> bool {
+    let step = P::STEP;
     let len = bytes.len();
     let p = bytes.as_ptr();
     let mut i = 0;
-    // SAFETY: `pairs` at `i` reads `[i, i + STEP + 1)`; every call below
-    // keeps that inside `len`, and `len > STEP` makes `len - STEP - 1` valid.
+    // SAFETY: `pairs` at `i` reads `[i, i + step + 1)`; every call below
+    // keeps that inside `len`, and `len > step` makes `len - step - 1` valid.
     unsafe {
-        while i + 4 * STEP < len {
-            let m = [0, 1, 2, 3].map(|k| pairs(p.add(i + k * STEP)));
+        while i + 4 * step < len {
+            let m = [0, 1, 2, 3].map(|k| P::pairs(p.add(i + k * step)));
             if m[0] | m[1] | m[2] | m[3] != 0
-                && (0..4).any(|k| check_lanes(bytes, i + k * STEP, m[k], bare))
+                && (0..4).any(|k| check_lanes::<P>(bytes, i + k * step, m[k], bare))
             {
                 return true;
             }
-            i += 4 * STEP;
+            i += 4 * step;
         }
-        if i + 2 * STEP < len {
-            let (low, high) = (pairs(p.add(i)), pairs(p.add(i + STEP)));
+        if i + 2 * step < len {
+            let (low, high) = (P::pairs(p.add(i)), P::pairs(p.add(i + step)));
             if low | high != 0
-                && (check_lanes(bytes, i, low, bare) || check_lanes(bytes, i + STEP, high, bare))
+                && (check_lanes::<P>(bytes, i, low, bare)
+                    || check_lanes::<P>(bytes, i + step, high, bare))
             {
                 return true;
             }
-            i += 2 * STEP;
+            i += 2 * step;
         }
-        if i + STEP < len {
-            if check_lanes(bytes, i, pairs(p.add(i)), bare) {
+        if i + step < len {
+            if check_lanes::<P>(bytes, i, P::pairs(p.add(i)), bare) {
                 return true;
             }
-            i += STEP;
+            i += step;
         }
         // The last step overlaps ground already covered; its lanes below `i`
         // are dropped. It covers every start but the final byte, which can
         // only be an `@`.
-        let base = len - STEP - 1;
+        let base = len - step - 1;
         if i < len - 1 {
-            let fresh = u64::MAX << ((i - base) as u32 * vector::LANE_BITS);
-            if check_lanes(bytes, base, pairs(p.add(base)) & fresh, bare) {
+            let fresh = u64::MAX << ((i - base) as u32 * P::LANE_BITS);
+            if check_lanes::<P>(bytes, base, P::pairs(p.add(base)) & fresh, bare) {
                 return true;
             }
         }
@@ -184,29 +216,27 @@ fn scan_vector(bytes: &[u8], bare: &mut bool) -> bool {
 mod vector {
     use std::arch::aarch64::*;
 
-    /// Needle starts one step covers. A step reads one byte past them, for
-    /// the second byte of a pair.
-    pub(super) const STEP: usize = 16;
-    /// Mask bits per lane, and the lowest bit of each lane.
-    pub(super) const LANE_BITS: u32 = 4;
-    pub(super) const LANE_LOW_BITS: u64 = 0x1111_1111_1111_1111;
+    use super::Pairs;
 
-    /// Lanes where a needle may start — `@`, `ww` or `:/` begins there —
-    /// as [`LANE_BITS`] bits per lane.
-    ///
-    /// # Safety
-    ///
-    /// `p` must have `STEP + 1` readable bytes.
-    #[inline]
-    pub(super) unsafe fn pairs(p: *const u8) -> u64 {
-        // SAFETY: guaranteed by the caller.
-        unsafe {
-            let a = vld1q_u8(p);
-            let b = vld1q_u8(p.add(1));
-            let ww = vandq_u8(vceqq_u8(a, vdupq_n_u8(b'w')), vceqq_u8(b, vdupq_n_u8(b'w')));
-            let colon = vandq_u8(vceqq_u8(a, vdupq_n_u8(b':')), vceqq_u8(b, vdupq_n_u8(b'/')));
-            let hit = vorrq_u8(vceqq_u8(a, vdupq_n_u8(b'@')), vorrq_u8(ww, colon));
-            vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(hit), 4)), 0)
+    pub(super) struct Neon;
+
+    impl Pairs for Neon {
+        const STEP: usize = 16;
+        const LANE_BITS: u32 = 4;
+        const LANE_LOW_BITS: u64 = 0x1111_1111_1111_1111;
+
+        #[inline]
+        unsafe fn pairs(p: *const u8) -> u64 {
+            // SAFETY: guaranteed by the caller; NEON is part of the aarch64
+            // baseline.
+            unsafe {
+                let a = vld1q_u8(p);
+                let b = vld1q_u8(p.add(1));
+                let ww = vandq_u8(vceqq_u8(a, vdupq_n_u8(b'w')), vceqq_u8(b, vdupq_n_u8(b'w')));
+                let colon = vandq_u8(vceqq_u8(a, vdupq_n_u8(b':')), vceqq_u8(b, vdupq_n_u8(b'/')));
+                let hit = vorrq_u8(vceqq_u8(a, vdupq_n_u8(b'@')), vorrq_u8(ww, colon));
+                vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(hit), 4)), 0)
+            }
         }
     }
 }
@@ -216,32 +246,74 @@ mod vector {
 mod vector {
     use std::arch::x86_64::*;
 
-    /// Needle starts one step covers. A step reads one byte past them, for
-    /// the second byte of a pair.
-    pub(super) const STEP: usize = 16;
-    /// Mask bits per lane, and the lowest bit of each lane.
-    pub(super) const LANE_BITS: u32 = 1;
-    pub(super) const LANE_LOW_BITS: u64 = 0xFFFF;
+    use super::{Pairs, scan_vector};
 
-    /// Lanes where a needle may start — `@`, `ww` or `:/` begins there —
-    /// as [`LANE_BITS`] bits per lane.
-    ///
+    pub(super) struct Sse2;
+    pub(super) struct Avx2;
+
+    /// [`super::scan_vector`] at the widest step the CPU supports.
+    pub(super) fn scan(bytes: &[u8], bare: &mut bool) -> bool {
+        if bytes.len() > Avx2::STEP && std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the length and AVX2 support are checked above.
+            unsafe { scan_avx2(bytes, bare) }
+        } else {
+            // SAFETY: the caller checked the length; SSE2 is part of the
+            // x86-64 baseline.
+            unsafe { scan_vector::<Sse2>(bytes, bare) }
+        }
+    }
+
     /// # Safety
     ///
-    /// `p` must have `STEP + 1` readable bytes.
-    #[inline]
-    pub(super) unsafe fn pairs(p: *const u8) -> u64 {
-        // SAFETY: guaranteed by the caller; SSE2 is part of the x86-64
-        // baseline.
-        unsafe {
-            let eq = |v: __m128i, b: u8| _mm_cmpeq_epi8(v, _mm_set1_epi8(b.cast_signed()));
-            let a = _mm_loadu_si128(p.cast());
-            let b = _mm_loadu_si128(p.add(1).cast());
-            let ww = _mm_and_si128(eq(a, b'w'), eq(b, b'w'));
-            let colon = _mm_and_si128(eq(a, b':'), eq(b, b'/'));
-            let hit = _mm_or_si128(eq(a, b'@'), _mm_or_si128(ww, colon));
-            u64::from(_mm_movemask_epi8(hit).cast_unsigned())
+    /// The CPU must support AVX2 and `bytes` must be longer than 32 bytes.
+    #[target_feature(enable = "avx2")]
+    unsafe fn scan_avx2(bytes: &[u8], bare: &mut bool) -> bool {
+        // SAFETY: forwarded from the caller.
+        unsafe { scan_vector::<Avx2>(bytes, bare) }
+    }
+
+    impl Pairs for Sse2 {
+        const STEP: usize = 16;
+        const LANE_BITS: u32 = 1;
+        const LANE_LOW_BITS: u64 = 0xFFFF;
+
+        #[inline]
+        unsafe fn pairs(p: *const u8) -> u64 {
+            // SAFETY: guaranteed by the caller.
+            unsafe {
+                let eq = |v: __m128i, b: u8| _mm_cmpeq_epi8(v, _mm_set1_epi8(b.cast_signed()));
+                let a = _mm_loadu_si128(p.cast());
+                let b = _mm_loadu_si128(p.add(1).cast());
+                let ww = _mm_and_si128(eq(a, b'w'), eq(b, b'w'));
+                let colon = _mm_and_si128(eq(a, b':'), eq(b, b'/'));
+                let hit = _mm_or_si128(eq(a, b'@'), _mm_or_si128(ww, colon));
+                u64::from(_mm_movemask_epi8(hit).cast_unsigned())
+            }
         }
+    }
+
+    impl Pairs for Avx2 {
+        const STEP: usize = 32;
+        const LANE_BITS: u32 = 1;
+        const LANE_LOW_BITS: u64 = 0xFFFF_FFFF;
+
+        #[inline]
+        unsafe fn pairs(p: *const u8) -> u64 {
+            // SAFETY: guaranteed by the caller, including AVX2 support.
+            unsafe { pairs_avx2(p) }
+        }
+    }
+
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    unsafe fn pairs_avx2(p: *const u8) -> u64 {
+        let eq = |v: __m256i, b: u8| _mm256_cmpeq_epi8(v, _mm256_set1_epi8(b.cast_signed()));
+        // SAFETY: the caller guarantees 33 readable bytes at `p`.
+        let (a, b) = unsafe { (_mm256_loadu_si256(p.cast()), _mm256_loadu_si256(p.add(1).cast())) };
+        let ww = _mm256_and_si256(eq(a, b'w'), eq(b, b'w'));
+        let colon = _mm256_and_si256(eq(a, b':'), eq(b, b'/'));
+        let hit = _mm256_or_si256(eq(a, b'@'), _mm256_or_si256(ww, colon));
+        u64::from(_mm256_movemask_epi8(hit).cast_unsigned())
     }
 }
 
