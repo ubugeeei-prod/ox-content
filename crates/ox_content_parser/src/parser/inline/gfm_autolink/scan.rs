@@ -1,14 +1,13 @@
 //! Needle searches for the GFM autolink post-pass.
 //!
-//! Everything here is a pure scan over one string: the block-level
-//! pre-flight that decides whether the post-pass runs at all, and the
-//! pieces a candidate is validated with once its needle has been found.
+//! Everything here is a pure scan over one string: the pieces a candidate
+//! is validated with once its needle has been found. The block-level
+//! pre-flight that decides whether the post-pass runs at all is `gate.rs`.
 
 use std::sync::LazyLock;
 
 use memchr::{memchr, memmem};
 
-use super::AutolinkScan;
 use super::trim::trim_trailing_punctuation;
 
 /// Searchers for the multi-byte autolink needles, built once for the process.
@@ -30,47 +29,9 @@ pub(super) static SCHEME_FINDER: LazyLock<memmem::Finder<'static>> =
 /// is not mistaken for a `ttp`-suffixed shorter name.
 const SCHEMES: [&str; 3] = ["https", "http", "ftp"];
 
-/// Cheap pre-flight over a block's raw inline content: can the autolink
-/// pass possibly rewrite anything here, and if so does it need the `www.`
-/// search at all?
-///
-/// Every candidate needs `://` (scheme), `@` (email), or `www.` — and none
-/// of those bytes are inline-special, so if they appear in the parsed text
-/// nodes they appear verbatim in `content` too. `&` used to keep the pass
-/// on for entity-decoded needles, but that made every Rust-doc paragraph
-/// containing `` `&str` `` pay the coalesce + rewrite walk. GFM spec
-/// examples always include a verbatim `www.` / `://` / `@` alongside `&`
-/// in a URL.
-///
-/// `://` inside a markdown destination (`](https://…)`) cannot become a
-/// GFM autolink — the inline parser already turned it into a Link — so it
-/// does not keep the pass on.
-pub(in crate::parser::inline) fn may_contain_autolink(content: &str) -> Option<AutolinkScan> {
-    let bytes = content.as_bytes();
-    if memchr::memchr(b'@', bytes).is_some() {
-        return Some(AutolinkScan { may_have_www: true });
-    }
-    if WWW_FINDER.find(bytes).is_some() {
-        return Some(AutolinkScan { may_have_www: true });
-    }
-    has_bare_scheme(bytes).then_some(AutolinkScan { may_have_www: false })
-}
-
-/// True when `://` appears as a bare URL, not only as `](http://…)` /
-/// `](https://…)` / `](ftp://…)`.
-fn has_bare_scheme(bytes: &[u8]) -> bool {
-    let mut from = 0;
-    while let Some(offset) = SCHEME_FINDER.find(&bytes[from..]) {
-        let at = from + offset;
-        if !scheme_is_markdown_destination(bytes, at) {
-            return true;
-        }
-        from = at + 3;
-    }
-    false
-}
-
-fn scheme_is_markdown_destination(bytes: &[u8], colon_slash_slash: usize) -> bool {
+/// Whether the `://` at `colon_slash_slash` ends a `](scheme` prefix, i.e.
+/// sits in a Markdown link destination rather than bare text.
+pub(super) fn scheme_is_markdown_destination(bytes: &[u8], colon_slash_slash: usize) -> bool {
     for name in SCHEMES {
         let Some(start) = colon_slash_slash.checked_sub(name.len()) else {
             continue;

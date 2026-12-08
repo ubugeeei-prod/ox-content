@@ -74,7 +74,11 @@ pub(super) fn escape_short(
 
 /// The bytes of `bytes[i..]`, at most eight, as a little-endian word with
 /// zeros above them. Never reads outside `bytes`.
-#[inline]
+///
+/// Forced inline: left to itself LLVM kept this as a call, and the call
+/// was a third of the time spent escaping short strings.
+#[allow(clippy::inline_always)]
+#[inline(always)]
 fn load_word(bytes: &[u8], i: usize) -> u64 {
     let len = bytes.len();
     let rest = len - i;
