@@ -1,13 +1,9 @@
 //! The cheap gate in front of the definition pre-pass.
 
-use std::sync::LazyLock;
+use memchr::memrchr2;
 
-use memchr::{memmem, memrchr2};
-
+use super::super::pair_scan::find_pair;
 use super::super::reference::strip_quote_markers;
-
-/// Reused finder for the rare token every reference or footnote definition contains.
-static DEF_CLOSER: LazyLock<memmem::Finder<'static>> = LazyLock::new(|| memmem::Finder::new("]:"));
 
 /// Whether the source contains the minimum shape of a definition opener.
 ///
@@ -33,8 +29,10 @@ pub(super) fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
     // One past the previous `]:`, and where the line holding it starts.
     let mut floor = 0;
     let mut floor_line_start = 0;
-    let mut closers = DEF_CLOSER.find_iter(bytes);
-    let Some(mut closer) = closers.next() else {
+    // The first `]:` at or after `from`, the token every reference or
+    // footnote definition contains.
+    let next_closer = |from: usize| find_pair(&bytes[from..], b']', b':').map(|at| from + at);
+    let Some(mut closer) = next_closer(0) else {
         return false;
     };
     loop {
@@ -70,7 +68,7 @@ pub(super) fn has_definition_candidate(source: &str, footnotes: bool) -> bool {
                 return true;
             }
         }
-        let Some(next) = closers.next() else {
+        let Some(next) = next_closer(closer + 2) else {
             return false;
         };
         floor = closer + 1;
