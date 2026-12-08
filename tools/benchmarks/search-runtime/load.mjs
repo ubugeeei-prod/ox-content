@@ -16,9 +16,20 @@ export function loadRuntime(root, variant, index = {}) {
       ? [
           rawTemplate(path.join(base, "local-runtime-query.ts")),
           rawTemplate(path.join(base, "local-runtime-rich.ts")),
+          ...(fs.existsSync(path.join(base, "local-runtime-fuzzy.ts"))
+            ? [rawTemplate(path.join(base, "local-runtime-fuzzy.ts"))]
+            : []),
           rawTemplate(path.join(base, "local-runtime.ts")),
         ].join("\n")
       : fs.readFileSync(path.join(root, "crates/ox_content_search/src/search-runtime.js"), "utf8");
+  source = source.replace(
+    "__OX_CONTENT_FUZZY_RUNTIME__",
+    fs.existsSync(path.join(root, "crates/ox_content_search/src/fuzzy-runtime.js"))
+      ? fs
+          .readFileSync(path.join(root, "crates/ox_content_search/src/fuzzy-runtime.js"), "utf8")
+          .trimEnd()
+      : "",
+  );
   source = source
     .replaceAll("__OX_CONTENT_SEARCH_OPTIONS__", '{"limit":10,"prefix":false,"fuzzy":true}')
     .replaceAll("__OX_CONTENT_SEARCH_INDEX_PATH__", '"/index.json"')

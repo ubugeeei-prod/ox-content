@@ -172,13 +172,17 @@ const report = {
       Object.fromEntries(
         [
           "crates/ox_content_search/src/search-runtime.js",
+          "crates/ox_content_search/src/fuzzy-runtime.js",
           "npm/vite-plugin-ox-content/src/search/local-runtime.ts",
+          "npm/vite-plugin-ox-content/src/search/local-runtime-fuzzy.ts",
         ].map((file) => [
           file,
-          crypto
-            .createHash("sha256")
-            .update(fs.readFileSync(path.join(root, file)))
-            .digest("hex"),
+          fs.existsSync(path.join(root, file))
+            ? crypto
+                .createHash("sha256")
+                .update(fs.readFileSync(path.join(root, file)))
+                .digest("hex")
+            : null,
         ]),
       ),
     ]),
