@@ -13,13 +13,14 @@ use ox_content_ast::{Link, Node, Span, Text};
 
 mod candidate;
 mod domain;
+mod gate;
 mod guard;
 mod scan;
 mod trim;
 
 use self::candidate::CandidateScan;
+pub(super) use self::gate::BareUrls;
 pub(super) use self::guard::protect_delimiters;
-pub(super) use self::scan::may_contain_autolink;
 
 use crate::parser::Parser;
 #[allow(unused_imports)]
@@ -37,8 +38,8 @@ pub(super) struct Candidate {
 /// `www.` is the only needle with no `:` and no `@` in it, which makes it
 /// the only reason a node has to pay for a substring search when the cheap
 /// `memchr2` comes back empty. Whether a block can hold one is a property
-/// of its raw source, so [`may_contain_autolink`] answers it once for the
-/// whole block instead of once per text node.
+/// of its raw source, so the block pre-flight in `gate.rs` answers it once
+/// for the whole block instead of once per text node.
 #[derive(Clone, Copy)]
 pub(in crate::parser::inline) struct AutolinkScan {
     pub(super) may_have_www: bool,
