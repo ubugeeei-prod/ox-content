@@ -58,3 +58,7 @@ harness = false
 [[bench]]
 name = "table_pipes"
 harness = false
+
+[[bench]]
+name = "inline_markers"
+harness = false

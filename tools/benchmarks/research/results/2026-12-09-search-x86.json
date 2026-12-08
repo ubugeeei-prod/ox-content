@@ -1,0 +1,138 @@
+{
+  "baseline": "e64511df317855fdce3d078cc39f04fd8a2edfe6",
+  "measured_head": "00b20543810ff6d065bb8f3cc59f920bdf1a6887",
+  "actions_run": "https://github.com/ubugeeei-prod/ox-content/actions/runs/48104336362",
+  "adopted": true,
+  "environment": "base=e64511df317855fdce3d078cc39f04fd8a2edfe6\nhead=00b20543810ff6d065bb8f3cc59f920bdf1a6887\nrustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              INTEL(R) XEON(R) PLATINUM 8573C\nCPU family:                              6\nModel:                                   207\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                2\nCPU(s) scaling MHz:                      131%\nCPU max MHz:                             2300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                4600.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves vnmi avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid fsrm arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                260 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\nVulnerability Vmscape:                   Not affected\n",
+  "outputs_identical": true,
+  "measurements": [
+    {
+      "fixture": "identifiers",
+      "mode": "distance",
+      "bytes": 230000,
+      "base_ns": [
+        16591838.667, 16494061.667, 16422472.889, 16559455.889, 16485973.0, 16477958.111,
+        16490184.556
+      ],
+      "head_ns": [
+        1092821.803, 1093430.044, 1098489.221, 1110952.844, 1085871.688, 1100320.08, 1092168.628
+      ],
+      "base_median_ns": 16490184.556,
+      "head_median_ns": 1093430.044,
+      "time_change_percent": -93.36920675273976
+    },
+    {
+      "fixture": "identifiers",
+      "mode": "search",
+      "bytes": 230000,
+      "base_ns": [
+        17713566.625, 17824333.75, 17798885.375, 18066466.75, 17812162.875, 17798961.75,
+        17753711.875
+      ],
+      "head_ns": [
+        2236194.403, 2247154.742, 2263641.606, 2266322.606, 2249849.716, 2242162.379, 2244504.106
+      ],
+      "base_median_ns": 17798961.75,
+      "head_median_ns": 2247154.742,
+      "time_change_percent": -87.37479874633699
+    },
+    {
+      "fixture": "documentation",
+      "mode": "distance",
+      "bytes": 439387,
+      "base_ns": [
+        16281316.778, 16748046.667, 16351099.111, 16334125.0, 16413698.111, 16521338.111,
+        16267888.222
+      ],
+      "head_ns": [
+        10109301.267, 10158186.286, 10182510.571, 10354557.5, 10173793.786, 10120545.733,
+        10108151.667
+      ],
+      "base_median_ns": 16351099.111,
+      "head_median_ns": 10158186.286,
+      "time_change_percent": -37.874596581912925
+    },
+    {
+      "fixture": "documentation",
+      "mode": "search",
+      "bytes": 439387,
+      "base_ns": [
+        12224149.833, 12051761.417, 11971882.917, 12034408.167, 11970386.333, 12014667.917,
+        11911314.0
+      ],
+      "head_ns": [5902753.04, 5918318.64, 5927602.92, 5982632.44, 5979758.4, 5919477.6, 5936084.04],
+      "base_median_ns": 12014667.917,
+      "head_median_ns": 5927602.92,
+      "time_change_percent": -50.663614167705674
+    },
+    {
+      "fixture": "unicode",
+      "mode": "distance",
+      "bytes": 80,
+      "base_ns": [2772.3, 2763.478, 2713.217, 2726.719, 2745.262, 2717.539, 2719.46],
+      "head_ns": [2070.835, 2061.163, 2069.641, 2056.977, 2074.977, 2067.739, 2075.632],
+      "base_median_ns": 2726.719,
+      "head_median_ns": 2069.641,
+      "time_change_percent": -24.097752647045766
+    },
+    {
+      "fixture": "unicode",
+      "mode": "search",
+      "bytes": 80,
+      "base_ns": [14382.561, 14268.056, 14195.872, 14198.557, 14209.445, 14146.201, 14149.709],
+      "head_ns": [13670.227, 13663.957, 13659.303, 13659.368, 13598.68, 13685.648, 13755.231],
+      "base_median_ns": 14198.557,
+      "head_median_ns": 13663.957,
+      "time_change_percent": -3.765171348046148
+    }
+  ],
+  "corpora": {
+    "generatedAt": "2026-12-08T16:19:04.925Z",
+    "entries": [
+      {
+        "name": "vue-docs",
+        "repo": "https://github.com/vuejs/docs.git",
+        "rev": "main",
+        "sha": "f66b5825d64a722ea6abc6eaae9974aa09c0c109",
+        "license": "MIT",
+        "markdownFiles": 97,
+        "markdownBytes": 921059
+      },
+      {
+        "name": "vite-docs",
+        "repo": "https://github.com/vitejs/vite.git",
+        "rev": "main",
+        "sha": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+        "license": "MIT",
+        "markdownFiles": 33,
+        "markdownBytes": 527668
+      },
+      {
+        "name": "rust-book",
+        "repo": "https://github.com/rust-lang/book.git",
+        "rev": "main",
+        "sha": "c976903459e37407cfa6964530ea3469957b3549",
+        "license": "MIT OR Apache-2.0",
+        "markdownFiles": 375,
+        "markdownBytes": 1349843
+      },
+      {
+        "name": "typescript-handbook",
+        "repo": "https://github.com/microsoft/TypeScript-Website.git",
+        "rev": "v2",
+        "sha": "4d5141c3fdf9c241ee2f1a8cf9042c7334778924",
+        "license": "MIT",
+        "markdownFiles": 133,
+        "markdownBytes": 1929503
+      }
+    ]
+  },
+  "output_sha256": [
+    "37578b519d9786609e85cd14caa1be01b9160a629ef7fe5493351f894b7e3608  .perf/head-output/documentation.results",
+    "6870efad3429bba7a77cf6af245884f65cbb3c548db971ac3cf352c85bb5cdc9  .perf/head-output/documentation.weights",
+    "2a86bfc6fa54189b65708a9b91b3b7178ca18b0a6375cecaf97944e75965ccc6  .perf/head-output/identifiers.results",
+    "1b1f15522dc4e7581a886ccfacde54b4ae330bd5104ff3869c8d751f53b736fe  .perf/head-output/identifiers.weights",
+    "46d3f790ef2be8413c78b18edbb2d9d6f6bd293e52cd1fc6fbd48d517daba3a1  .perf/head-output/unicode.results",
+    "42de84a05b8984a79f8c5de09c7c949423203da08027071fc9fc82e8d426a6fe  .perf/head-output/unicode.weights"
+  ]
+}
