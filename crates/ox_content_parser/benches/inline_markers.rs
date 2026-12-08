@@ -117,9 +117,10 @@ fn main() {
     for fixture in fixtures(&root) {
         if let Some(output) = &output {
             let allocator = Allocator::new();
-            let document = Parser::with_options(&allocator, &fixture.source, fixture.options.clone())
-                .parse()
-                .expect("fixture parses");
+            let document =
+                Parser::with_options(&allocator, &fixture.source, fixture.options.clone())
+                    .parse()
+                    .expect("fixture parses");
             let html = HtmlRenderer::new().render(&document);
             fs::write(output.join(format!("{}.html", fixture.name)), html).expect("HTML output");
             let mut ast = String::new();

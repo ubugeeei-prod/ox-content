@@ -1,6 +1,9 @@
 name: Parser performance experiment
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
     inputs:
       base:
@@ -17,6 +20,7 @@ permissions:
 jobs:
   paired:
     name: Paired parser measurements
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'parser-perf')
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
@@ -25,11 +29,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Checkout base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.base }}
+          ref: ${{ inputs.base || github.event.pull_request.base.sha }}
           path: .perf/base
           persist-credentials: false
 
@@ -45,8 +50,8 @@ jobs:
 
       - name: Record environment and prepare identical driver
         env:
-          BASE_SHA: ${{ inputs.base }}
-          HEAD_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ inputs.base || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p .perf/results
           { printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$HEAD_SHA"; rustc -Vv; lscpu; } > .perf/results/environment.txt
@@ -65,7 +70,7 @@ jobs:
 
       - name: Compare outputs and alternate measurements
         env:
-          ROUNDS: ${{ inputs.rounds }}
+          ROUNDS: ${{ inputs.rounds || '7' }}
           OX_CONTENT_PERF_FIXTURES: ${{ github.workspace }}
           OX_CONTENT_PERF_MILLIS: "150"
         run: |
@@ -96,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: parser-perf-${{ github.sha }}
+          name: parser-perf-${{ github.event.pull_request.head.sha || github.sha }}
           path: .perf/results
           if-no-files-found: error
           retention-days: 14
