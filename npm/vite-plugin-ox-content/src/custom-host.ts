@@ -19,6 +19,16 @@ export type {
 } from "./custom-host-markdown";
 
 export type {
+  OxContentCustomHostPagesOptions,
+  OxContentFilePageGetStaticPaths,
+  OxContentFilePageModule,
+  OxContentFilePageRender,
+  OxContentFilePageRenderContext,
+  OxContentFileRouteEntry,
+  OxContentFileRouteParams,
+} from "./custom-host-pages-types";
+
+export type {
   MaybePromise,
   OxContentCustomHostAssetsContext,
   OxContentCustomHostBaseContext,

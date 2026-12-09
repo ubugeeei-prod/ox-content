@@ -110,6 +110,13 @@ export const publicDeclarationEntries = [
       "OxContentCustomHostStylesheetsInput",
       "OxContentCustomHostStylesheetsResult",
       "OxContentCustomHostThemeTokensOptions",
+      "OxContentCustomHostPagesOptions",
+      "OxContentFilePageGetStaticPaths",
+      "OxContentFilePageModule",
+      "OxContentFilePageRender",
+      "OxContentFilePageRenderContext",
+      "OxContentFileRouteEntry",
+      "OxContentFileRouteParams",
     ],
     runtimeLinks: [
       "@types/node",

@@ -1060,6 +1060,16 @@ export type {
 } from "./theme-bootstrap";
 export { createOxContentCustomHostPlugin, customHostOxContentOptions } from "./custom-host";
 export type {
+  OxContentCustomHostPagesOptions,
+  OxContentFilePageGetStaticPaths,
+  OxContentFilePageModule,
+  OxContentFilePageRender,
+  OxContentFilePageRenderContext,
+  OxContentFileRouteEntry,
+  OxContentFileRouteParams,
+} from "./custom-host-pages-types";
+
+export type {
   OxContentCustomHostAssetsContext,
   OxContentCustomHostBaseContext,
   OxContentCustomHostBuildOptions,

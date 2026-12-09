@@ -7,17 +7,17 @@ import type {
   RenderDocumentAssetsResult,
 } from "./document-assets";
 import type { OxContentCustomHostMarkdownRenderer } from "./custom-host-markdown";
+import type { OxContentCustomHostPagesOptions } from "./custom-host-pages-types";
 import type { RenderThemeTokenCssOptions, ThemeTokenSource } from "./theme-tokens";
 import type { FeedItemInput, OxContentOptions, ResolvedOptions } from "./types";
 
 export type MaybePromise<T> = T | Promise<T>;
 
 export interface OxContentCustomHostOptions {
-  /**
-   * Host module loaded through Vite SSR. The module may default-export the host
-   * object, export `host`, or be the host object itself.
-   */
-  host: string | OxContentCustomHostModule;
+  /** Host module loaded through Vite SSR: a default export, a `host` export, or the module. */
+  host?: string | OxContentCustomHostModule;
+  /** File-based page routes, such as `src/pages`, merged ahead of `host.routes`. */
+  pages?: string | OxContentCustomHostPagesOptions;
   /** Ox Content options shared with output writers and asset helpers. */
   oxContent?: OxContentOptions;
   /** Build lifecycle controls. */

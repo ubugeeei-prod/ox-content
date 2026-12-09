@@ -7,12 +7,12 @@ import {
 import { createCustomHostDevAssetsContext } from "./custom-host-dev-assets";
 import type { DevRoutesState } from "./custom-host-dev-state";
 import { hasRouteHostImportMetaGlob } from "./custom-host-route-glob";
+import { loadCustomHost, pagesRouteDependencies } from "./custom-host-pages";
 import type { CustomHostSsrStylesheetController } from "./custom-host-ssr-stylesheets";
 import {
   createBaseContext,
   createContextMemo,
   createRoutesContext,
-  loadHost,
   loadRoutes,
   normalizeHostModuleId,
 } from "./custom-host-loader";
@@ -79,6 +79,7 @@ export function configureDevServer(
   const globalDependencies = normalizeCustomHostDependencies(root, input.dev?.dependencies);
   const configuredRouteDependencies = normalizeCustomHostDependencies(root, [
     ...(input.dev?.routeDependencies ?? []),
+    ...pagesRouteDependencies(input),
     ...ssrStylesheets.dependencies(),
   ]);
   let routeCatalogueDependencies = [...configuredRouteDependencies];
@@ -164,7 +165,7 @@ export function configureDevServer(
 
   const loadCachedHost = async () => {
     if (!hostPromise) {
-      const current = loadHost(input.host, loadModule, root).catch((error) => {
+      const current = loadCustomHost(input, loadModule, root).catch((error) => {
         if (hostPromise === current) {
           hostPromise = undefined;
         }
