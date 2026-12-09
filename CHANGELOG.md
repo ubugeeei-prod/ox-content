@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.15.0] - 2026-12-09
+
+### Features
+
+- add file-based page routing (#1672) _(affects: npm: @ox-content/vite-plugin; docs, tooling)_
+
+### Performance
+
+- look for CR in fenced code bodies with the vector memchr _(affects: crates: ox_content_parser)_
+
 ## [3.14.1] - 2026-12-08
 
 ### Performance
