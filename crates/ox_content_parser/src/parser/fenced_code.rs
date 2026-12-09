@@ -131,7 +131,7 @@ impl<'a> Parser<'a> {
             self.position = fence_line_end;
             span = Span::new(start as u32, self.position as u32);
             let body = &self.source[body_start..body_end];
-            if body.as_bytes().contains(&b'\r') {
+            if memchr::memchr(b'\r', body.as_bytes()).is_some() {
                 self.normalize_code_block_line_endings(body)
             } else {
                 body
