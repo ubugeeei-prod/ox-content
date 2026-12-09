@@ -1,6 +1,6 @@
 id = "ox-content"
 name = "Ox Content"
-version = "3.14.1"
+version = "3.15.0"
 schema_version = 1
 authors = ["ubugeeei"]
 description = "Ox Content authoring support for Zed"
