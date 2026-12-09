@@ -145,6 +145,16 @@
   white-space: inherit;
   overflow-wrap: inherit;
 }
+/* An annotated block lays each line out as a block of its own, sized to the
+ * longest one, so it needs telling separately or it alone would scroll. */
+.content pre.ox-code-block code {
+  width: auto;
+  min-width: 0;
+}
+.content pre.ox-code-block code:has(> .line) > .line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .content blockquote {
   border: 0;
   background: transparent;
@@ -234,4 +244,51 @@
 }
 .mobile-footer {
   display: none;
+}
+
+/* On a phone the base theme turns the sidebar into a hidden sheet the footer
+ * opens. Here it is printed inline instead, so it has to stay printed: as a
+ * hidden sheet it still held its place in the flow and left a blank band above
+ * the article. The footer comes back for search and the theme toggle — the
+ * header actions are hidden at this width, so without it neither exists — but
+ * without the menu button, since the index is already on the page. The guard
+ * layer styles the sheet with two-class specificity, hence the extra `:root`. */
+@media (max-width: 768px) {
+  :root:root:root .sidebar {
+    position: static;
+    inset: auto;
+    width: auto;
+    max-height: none;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    overflow: visible;
+    contain: none;
+    z-index: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.8rem 0 0;
+  }
+  /* The entry page prints no index on a wide screen either. */
+  .entry-page .sidebar--entry {
+    display: none;
+  }
+  .mobile-footer {
+    display: flex;
+  }
+  .mobile-footer-btn[data-mobile-menu] {
+    display: none;
+  }
+  .main,
+  .main--with-toc {
+    padding-bottom: calc(
+      var(--octc-mobile-footer-height) + env(safe-area-inset-bottom, 0px) + 1.5rem
+    );
+  }
+  /* The narrower strip leaves list numbers no room to hang in the margin. */
+  .content ol,
+  .content ul {
+    padding-inline-start: 2.25em;
+  }
 }

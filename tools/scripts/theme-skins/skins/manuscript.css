@@ -205,3 +205,12 @@
     padding-left: 0;
   }
 }
+
+/* A justified column needs a long line to spread its spacing over. At phone
+ * width a line holds five or six words, and justifying them opened gaps wider
+ * than the words themselves. The column keeps its hyphenation but sets ragged. */
+@media (max-width: 640px) {
+  .content {
+    text-align: start;
+  }
+}

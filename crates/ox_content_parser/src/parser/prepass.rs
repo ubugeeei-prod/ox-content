@@ -14,6 +14,7 @@
 //! and the footnote scan still visits every line of a multi-line reference
 //! definition chunk the reference side skips over.
 
+use crate::parser::fast_trim::FastTrim;
 use std::rc::Rc;
 
 use memchr::memrchr2;
@@ -62,7 +63,8 @@ impl<'a> Parser<'a> {
         if !has_definition_candidate(self.source, self.options.footnotes) {
             return (None, None);
         }
-        let collect_footnotes = self.options.footnotes && self.source.contains("[^");
+        let collect_footnotes =
+            self.options.footnotes && memchr::memmem::find(self.source.as_bytes(), b"[^").is_some();
 
         let mut definitions = ReferenceMap::default();
         let mut labels = FootnoteLabels::default();
@@ -123,7 +125,7 @@ impl<'a> Parser<'a> {
             }
 
             let stripped = strip_quote_markers(line);
-            let trimmed = stripped.trim_start_matches([' ', '\t']);
+            let trimmed = stripped.trim_blank_start();
 
             if let Some((fence_byte, fence_len)) = def_fence {
                 if is_fence_close(trimmed, fence_byte, fence_len) {
@@ -222,7 +224,7 @@ fn footnote_scan_line(
     foot_fence: &mut Option<(u8, usize)>,
     labels: &mut FootnoteLabels,
 ) {
-    let raw_trimmed = line.trim_start_matches([' ', '\t']);
+    let raw_trimmed = line.trim_blank_start();
     if let Some((fence_byte, fence_len)) = *foot_fence {
         if is_fence_close(raw_trimmed, fence_byte, fence_len) {
             *foot_fence = None;

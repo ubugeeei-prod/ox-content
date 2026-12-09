@@ -1,0 +1,34 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|#!/usr/bin/env python3»
+«string|"""Module docstring."""»
+«keyword|from __future__ import» annotations
+«keyword|import» os«punctuation|.»path «keyword|as» osp
+«keyword|from» dataclasses «keyword|import» dataclass«punctuation|,» field
+
+«function|@dataclass»«punctuation|(»«parameter|frozen»«keyword|=»«constant|True»«punctuation|)»
+«keyword|class »«function|User»«punctuation|:»
+    name«punctuation|: »«constant|str»
+    tags«punctuation|:» list«punctuation|[»«constant|str»«punctuation|] »«keyword|= »«function|field»«punctuation|(»«parameter|default_factory»«keyword|=»list«punctuation|)»
+
+«keyword|    def »«function|greet»«punctuation|(»«constant|self»«punctuation|, »«parameter|other»«punctuation|: »«string|"User | None" »«keyword|= »«constant|None»«punctuation|, »«keyword|*»«parameter|args»«punctuation|, »«keyword|**»«parameter|kwargs»«punctuation|) »«keyword|-> »«constant|str»«punctuation|:»
+«string|        """Docstring."""»
+«keyword|        if» other «keyword|is »«constant|None »«keyword|and not» args«punctuation|:»
+«keyword|            return »«string|f"Hello, »«punctuation|{»«constant|self»«punctuation|.»«constant|name»«string|!r»«punctuation|}»«string|:»«punctuation|{»«function|len»«punctuation|(»«constant|self»«punctuation|.»«constant|tags»«punctuation|):»«string|>3»«punctuation|}»«constant|\n»«string|"»
+«keyword|        raise »«function|ValueError»«punctuation|(»«string|"unexpected"»«punctuation|) »«keyword|from »«constant|None»
+
+«keyword|async def »«function|main»«punctuation|() »«keyword|-> »«constant|None»«punctuation|:»
+«keyword|    async with »«function|open»«punctuation|(»__file__«punctuation|) »«keyword|as» fh«punctuation|,» lock«punctuation|:»
+        data «keyword|= »«punctuation|[»x «keyword|** »«constant|2 »«keyword|for» x «keyword|in »«function|range»«punctuation|(»«constant|10»«punctuation|) »«keyword|if» x «keyword|% »«constant|2 »«keyword|== »«constant|0»«punctuation|]»
+«keyword|    try»«punctuation|:»
+        value «keyword|= lambda »«parameter|x»«punctuation|, »«parameter|y»«keyword|=»«constant|1»«punctuation|:» x «keyword|+» y
+«function|        print»«punctuation|(»«function|value»«punctuation|(»«constant|1»«punctuation|), »«constant|0x1F»«punctuation|, »«constant|1_000.5e3j»«punctuation|, »«constant|True»«punctuation|, »«constant|None»«punctuation|, »«string|b"bytes"»«punctuation|, »«string|r"\d+"»«punctuation|)»
+«keyword|    except »«punctuation|(»«function|OSError»«punctuation|, »«function|KeyError»«punctuation|) »«keyword|as» exc«punctuation|:»
+«keyword|        pass»
+«keyword|    finally»«punctuation|:»
+«keyword|        global» counter«punctuation|;» counter «keyword|+= »«constant|1»
+«keyword|    match» data«punctuation|:»
+«keyword|        case »«punctuation|[»first«punctuation|, »«keyword|*»rest«punctuation|]: »«keyword|yield» first
+«keyword|        case» _«punctuation|: »«keyword|del» data

@@ -57,14 +57,17 @@ expression: "super::snapshot_text(&html)"
   --octc-color-code-bg: #101a31;
   --octc-color-code-bg-top: #18264a;
   --octc-color-code-text: #edf3ff;
-  --octc-color-code-line-highlight: rgba(56, 189, 248, 0.16);
-  --octc-color-code-line-warning: rgba(245, 158, 11, 0.18);
+  /* The washes are kept light enough that every fallback syntax color still
+     reads at WCAG AA on a line that carries one, including where a skin
+     paints the block from the lighter `code-bg-top`. */
+  --octc-color-code-line-highlight: rgba(56, 189, 248, 0.12);
+  --octc-color-code-line-warning: rgba(245, 158, 11, 0.14);
   --octc-color-code-line-warning-border: #f59e0b;
-  --octc-color-code-line-error: rgba(239, 68, 68, 0.18);
+  --octc-color-code-line-error: rgba(239, 68, 68, 0.14);
   --octc-color-code-line-error-border: #ef4444;
-  --octc-color-code-line-add: rgba(34, 197, 94, 0.16);
+  --octc-color-code-line-add: rgba(34, 197, 94, 0.12);
   --octc-color-code-line-add-border: #22c55e;
-  --octc-color-code-line-remove: rgba(248, 113, 113, 0.14);
+  --octc-color-code-line-remove: rgba(248, 113, 113, 0.12);
   --octc-color-code-line-remove-border: #ef4444;
   --octc-color-code-line-focus: rgba(79, 111, 174, 0.16);
   --octc-color-code-line-dim: 0.45;
@@ -575,6 +578,13 @@ a:hover {
   border-radius: 4px;
   font-family: var(--octc-font-mono);
 }
+/* Arrow, Enter and Esc hints describe a keyboard a phone does not have, and at
+   phone width the three of them wrap into a cramped second line. */
+@media (hover: none) and (pointer: coarse) {
+  .search-footer {
+    display: none;
+  }
+}
 .theme-toggle {
   background: none;
   border: none;
@@ -807,6 +817,7 @@ a:hover {
   .content pre.ox-code-block.has-focused .line,
   .content pre.ox-code-block .ox-code-line--dimmed {
     filter: none;
+    transition: none;
   }
 }
 .main {
@@ -1230,14 +1241,26 @@ a:hover {
   overflow-wrap: break-word;
 }
 .content pre {
+  /* The inline-end padding is its own token because the copy button reserves
+     room there. Every rule that bleeds to the frame's edge — a line's
+     background, the title bar — reads these same two, so none of them can
+     stop short when one side grows. */
+  --octc-code-pad-inline-end: var(--octc-code-pad-inline);
   background: var(--octc-color-code-bg) !important;
   color: var(--octc-color-code-text);
-  padding: var(--octc-code-pad-block) var(--octc-code-pad-inline);
+  padding: var(--octc-code-pad-block) var(--octc-code-pad-inline-end) var(--octc-code-pad-block)
+    var(--octc-code-pad-inline);
   border-radius: 4px;
   border: 1px solid var(--octc-color-code-frame-border);
   overflow-x: auto;
   margin: 1.25rem 0;
   line-height: 1.5;
+  /* Code reads left to right whatever the page around it does. */
+  direction: ltr;
+  text-align: left;
+  /* A tab is eight columns by default, which on a phone is most of a line. */
+  -moz-tab-size: var(--octc-code-tab-size, 4);
+  tab-size: var(--octc-code-tab-size, 4);
 }
 .content pre code {
   background: transparent;
@@ -1247,8 +1270,47 @@ a:hover {
   font-size: 0.8125rem;
   word-break: normal;
 }
+/* Highlighted inline code carries token colors chosen against the code
+   surface, so it sits on that surface rather than on the page's. */
+.content code.ox-highlight-inline {
+  background: var(--octc-color-code-bg);
+  border-color: var(--octc-color-code-frame-border);
+  color: var(--octc-syntax-foreground, var(--octc-color-code-text));
+}
+/* A link inside highlighted code keeps the color the highlighter gave its
+   token. The page's link color is chosen against the page, and code sits on
+   its own surface: a near-black link on a dark block is a link nobody can
+   find. The underline is what says it is one. */
+.content pre a,
+.content code.ox-highlight-inline a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.18em;
+}
+.content pre a:hover,
+.content code.ox-highlight-inline a:hover {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+/* A block with line markup hands its inline padding to the `code` inside it.
+   The `pre` is what scrolls, and a bar that has to stay put while it does —
+   the title — can then sit at the scroller's own edge instead of being pulled
+   out into its padding, which is where sticky positioning stops agreeing with
+   itself across browsers. */
+.content pre.ox-code-block {
+  padding-inline: 0;
+}
 .content pre.ox-code-block code {
   display: block;
+  box-sizing: border-box;
+  /* As wide as its longest line and never narrower than the frame. A line is
+     a block, and a block is only as wide as its container: without this a
+     highlighted or diffed line's background stopped at the visible edge and
+     the rest of the line scrolled into view bare. */
+  width: max-content;
+  min-width: 100%;
+  padding-inline: var(--octc-code-pad-inline) var(--octc-code-pad-inline-end);
 }
 /* Each `.line` is a block, so the newline the highlighter writes between two of
    them renders as a second break inside a `pre` and every code line comes out
@@ -1271,6 +1333,10 @@ a:hover {
   white-space: inherit;
   overflow-wrap: anywhere;
 }
+.content pre.ox-code-block--wrap code {
+  width: auto;
+  min-width: 0;
+}
 .content pre.ox-code-block--wrap code:has(> .line) > .line {
   white-space: pre-wrap;
 }
@@ -1281,9 +1347,14 @@ a:hover {
 .content pre.ox-code-block[data-code-title]::before {
   content: attr(data-code-title);
   display: block;
-  margin: calc(-1 * var(--octc-code-pad-block)) calc(-1 * var(--octc-code-pad-inline))
-    var(--octc-code-title-gap);
-  padding: var(--octc-code-title-pad-block) var(--octc-code-pad-inline);
+  /* The title names the whole block, so it stays put while the code scrolls
+     sideways, and a path too long for the frame wraps instead of running
+     under its edge. */
+  position: sticky;
+  left: 0;
+  margin: calc(-1 * var(--octc-code-pad-block)) 0 var(--octc-code-title-gap);
+  padding: var(--octc-code-title-pad-block) var(--octc-code-pad-inline-end)
+    var(--octc-code-title-pad-block) var(--octc-code-pad-inline);
   border-bottom: 1px solid var(--octc-color-code-title-border);
   background: var(--octc-color-code-title-bg);
   color: var(--octc-color-code-title-text);
@@ -1291,20 +1362,36 @@ a:hover {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .content pre.ox-code-block .line {
+  /* Where a line's text starts, and how much of that a marker edge takes.
+     The edge is a border, and a border is part of the box: the padding gives
+     back exactly what it takes, so a marked line's text stays in the column
+     its neighbours are in. */
+  --octc-code-line-indent: var(--octc-code-pad-inline);
+  --octc-code-line-marker: 0px;
   display: block;
-  margin: 0 calc(-1 * var(--octc-code-pad-inline));
-  padding: 0 var(--octc-code-pad-inline);
+  margin: 0 calc(-1 * var(--octc-code-pad-inline-end)) 0 calc(-1 * var(--octc-code-pad-inline));
+  padding: 0 var(--octc-code-pad-inline-end) 0
+    calc(var(--octc-code-line-indent) - var(--octc-code-line-marker));
+  border-left: var(--octc-code-line-marker) solid transparent;
   position: relative;
 }
+/* Source that ends in a newline produces one last, empty line. It has no
+   height, but in line-number mode its number is positioned and so was drawn
+   anyway, as a phantom line past the end of the code. */
+.content pre.ox-code-block .line:last-child:empty {
+  display: none;
+}
 .content pre.ox-code-block.line-numbers-mode .line {
-  padding-left: 3rem;
+  --octc-code-line-indent: 3rem;
 }
 .content pre.ox-code-block.line-numbers-mode .line::before {
   content: attr(data-line-number);
   position: absolute;
-  left: var(--octc-code-pad-inline);
+  left: calc(var(--octc-code-pad-inline) - var(--octc-code-line-marker));
   width: 1.65rem;
   text-align: right;
   color: var(--octc-color-code-line-number);
@@ -1322,11 +1409,21 @@ a:hover {
 .content pre.ox-code-block.has-focused .line {
   opacity: var(--octc-color-code-line-dim);
   filter: blur(0.6px);
+  transition:
+    opacity var(--octc-motion-base) var(--octc-motion-ease),
+    filter var(--octc-motion-base) var(--octc-motion-ease);
 }
 .content pre.ox-code-block.has-focused .line.focused {
   opacity: 1;
   filter: none;
   background: var(--octc-color-code-line-focus);
+}
+/* Focus dims the rest of a block to point at a few lines; it is not meant to
+   hide them. Pointing at the block, or moving keyboard focus into it, brings
+   every line back. */
+.content pre.ox-code-block.has-focused:is(:hover, :focus, :focus-within) .line {
+  opacity: 1;
+  filter: none;
 }
 .content pre.ox-code-block .ox-code-line--dimmed {
   opacity: var(--octc-color-code-line-dim);
@@ -1336,23 +1433,58 @@ a:hover {
   background: var(--octc-color-code-line-highlight);
 }
 .content pre.ox-code-block .ox-code-line--warning {
+  --octc-code-line-marker: 3px;
   background: var(--octc-color-code-line-warning);
-  border-left: 3px solid var(--octc-color-code-line-warning-border);
+  border-left-color: var(--octc-color-code-line-warning-border);
 }
 .content pre.ox-code-block .ox-code-line--error {
+  --octc-code-line-marker: 3px;
   background: var(--octc-color-code-line-error);
-  border-left: 3px solid var(--octc-color-code-line-error-border);
+  border-left-color: var(--octc-color-code-line-error-border);
 }
 .content pre.ox-code-block .ox-code-line--add {
+  --octc-code-line-marker: 3px;
   background: var(--octc-color-code-line-add);
-  border-left: 3px solid var(--octc-color-code-line-add-border);
+  border-left-color: var(--octc-color-code-line-add-border);
 }
 .content pre.ox-code-block .ox-code-line--remove {
+  --octc-code-line-marker: 3px;
   background: var(--octc-color-code-line-remove);
-  border-left: 3px solid var(--octc-color-code-line-remove-border);
+  border-left-color: var(--octc-color-code-line-remove-border);
 }
 .content pre.ox-code-block .ox-code-line--focus {
   background: var(--octc-color-code-line-focus);
+}
+/* Forced colors drop backgrounds, which is most of how a marked line is
+   marked. An outline survives, and its style tells the kinds apart where its
+   color cannot. */
+@media (forced-colors: active) {
+  .content
+    pre.ox-code-block
+    :is(
+      .ox-code-line--highlight,
+      .ox-code-line--focus,
+      .ox-code-line--warning,
+      .ox-code-line--error,
+      .ox-code-line--add,
+      .ox-code-line--remove,
+      .line.focused
+    ) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .content pre.ox-code-block .ox-code-line--remove {
+    outline-style: dashed;
+  }
+  .content pre.ox-code-block :is(.ox-code-line--warning, .ox-code-line--error) {
+    outline-style: double;
+    outline-width: 3px;
+  }
+  .content pre.ox-code-block.has-focused .line,
+  .content pre.ox-code-block .ox-code-line--dimmed {
+    opacity: 1;
+    filter: none;
+  }
 }
 .content table {
   display: block;
@@ -2327,7 +2459,7 @@ a:hover {
     font-size: 0.82rem !important;
   }
   .content pre.ox-code-block.line-numbers-mode .line {
-    padding-left: 2.85rem;
+    --octc-code-line-indent: 2.85rem;
   }
   .content pre.ox-code-block.line-numbers-mode .line::before {
     width: 1.65rem;
@@ -2416,6 +2548,11 @@ a:hover {
   }
   .content code {
     font-size: 0.8em;
+  }
+  /* Table text is already reduced on a phone; another 0.8em on top of it
+     shrank inline code in cells to under 10px. */
+  .content :is(td, th) code {
+    font-size: max(0.9em, 0.6875rem);
   }
   .content pre {
     font-size: 0.72rem;

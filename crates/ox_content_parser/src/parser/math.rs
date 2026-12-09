@@ -1,5 +1,6 @@
 //! Opt-in `$...$` inline and `$$...$$` display math nodes.
 
+use crate::parser::fast_trim::FastTrim;
 use ox_content_allocator::Vec;
 use ox_content_ast::{InlineMath, MathBlock, Node, Span};
 
@@ -30,7 +31,7 @@ impl<'a> Parser<'a> {
     pub(super) fn parse_math_block(&mut self, start: usize) -> ParseResult<Option<Node<'a>>> {
         profile_span_detail!("parser::math_block");
         let line = self.line_at(start);
-        let trimmed_offset = line.len() - line.trim_start_matches([' ', '\t']).len();
+        let trimmed_offset = line.len() - line.trim_blank_start().len();
         let open = start + trimmed_offset;
         let Some(close) = math_block_close(self.source.as_bytes(), open + 2) else {
             return self.parse_paragraph(start, None);

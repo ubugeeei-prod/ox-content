@@ -1,0 +1,11 @@
+{
+  // comments are allowed in jsonc
+  "name": "@scope/pkg",
+  "version": "1.0.0",
+  "private": true,
+  "count": 42,
+  "ratio": -1.5e3,
+  "nothing": null,
+  "escaped": "line\nbreak \"quoted\" é",
+  "nested": { "list": [1, "two", false, {}], "empty": [] }
+}

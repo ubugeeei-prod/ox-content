@@ -1,0 +1,30 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«constant|Foundation»
+
+«comment|/// Docs.»
+«constant|@MainActor»
+«keyword|public final class »«constant|Store»«punctuation|<»«constant|Item»«punctuation|: »«constant|Hashable»«punctuation|>: »«constant|ObservableObject »«punctuation|{»
+«constant|    @Published »«keyword|private»«punctuation|(»«keyword|set»«punctuation|) »«keyword|var »«constant|items»«punctuation|: [»«constant|Item»«punctuation|] »«keyword|= »«punctuation|[]»
+«keyword|    static let »«constant|shared »«keyword|= »«constant|Store»«punctuation|<»«constant|String»«punctuation|>()»
+«keyword|    private let »«constant|limit»«punctuation|: »«constant|Int»
+
+«function|    init»«punctuation|(»«parameter|limit»«punctuation|: »«constant|Int »«keyword|= »«constant|10»«punctuation|) { »«constant|self»«punctuation|.»«constant|limit »«keyword|=» limit «punctuation|}»
+
+«keyword|    func »«function|add»«punctuation|(»«parameter|_ item»«punctuation|: »«constant|Item»«punctuation|, »«parameter|at index»«punctuation|: »«constant|Int»«keyword|? = »«constant|nil»«punctuation|) »«keyword|async throws -> »«constant|Bool »«punctuation|{»
+«keyword|        guard» items«punctuation|.»«constant|count »«keyword|<» limit «keyword|else »«punctuation|{ »«keyword|throw »«constant|StoreError»«punctuation|.»«constant|full »«punctuation|}»
+«keyword|        if let» index«punctuation|,» index «keyword|>= »«constant|0 »«punctuation|{» items«punctuation|.»«function|insert»«punctuation|(»item«punctuation|, »«constant|at»«punctuation|:» index«punctuation|) } »«keyword|else »«punctuation|{» items«punctuation|.»«function|append»«punctuation|(»item«punctuation|) }»
+«keyword|        for »«punctuation|(»i«punctuation|,» value«punctuation|) »«keyword|in» items«punctuation|.»«function|enumerated»«punctuation|() »«keyword|where» i «keyword|% »«constant|2 »«keyword|== »«constant|0 »«punctuation|{»
+«function|            print»«punctuation|(»«string|"item »«punctuation|\(»i«punctuation|)»«string|: »«punctuation|\(»value«punctuation|)»«constant|\n»«string|"»«punctuation|, »«constant|1.5e3»«punctuation|, »«constant|0xFF»«punctuation|, »«constant|true»«punctuation|, »«constant|nil»«punctuation|)»
+«punctuation|        }»
+«keyword|        defer »«punctuation|{» items«punctuation|.»«function|removeAll»«punctuation|() }»
+«keyword|        return» items«punctuation|.»«function|contains»«punctuation|(»item«punctuation|) »«comment|// comment»
+«punctuation|    }»
+«punctuation|}»
+«keyword|enum »«constant|StoreError»«punctuation|: »«constant|Error »«punctuation|{ »«keyword|case» full«punctuation|,» missing«punctuation|(»id«punctuation|: »«constant|Int»«punctuation|) }»
+«keyword|protocol »«constant|Runnable »«punctuation|{ »«keyword|associatedtype »«constant|Output»; «keyword|func »«function|run»«punctuation|() »«keyword|-> »«constant|Output »«punctuation|}»
+«keyword|extension »«constant|Int »«punctuation|{ »«keyword|var »«constant|doubled»«punctuation|: »«constant|Int »«punctuation|{ »«constant|self »«keyword|* »«constant|2 »«punctuation|} }»
+«keyword|let» closure«punctuation|: (»«constant|Int»«punctuation|) »«keyword|-> »«constant|Int »«keyword|= »«punctuation|{ »«parameter|$0 »«keyword|+ »«constant|1 »«punctuation|}»
+«keyword|struct »«constant|Point »«punctuation|{ »«keyword|var »«constant|x »«keyword|= »«constant|0.0»«punctuation|, »«constant|y »«keyword|= »«constant|0.0 »«punctuation|}»

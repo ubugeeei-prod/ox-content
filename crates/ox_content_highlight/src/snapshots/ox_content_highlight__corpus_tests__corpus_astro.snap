@@ -1,0 +1,24 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+---
+«keyword|import »«constant|Layout »«keyword|from »«string|"../layouts/Layout.astro"»«punctuation|;»
+«keyword|const »«punctuation|{» title «keyword|= »«string|"Demo" »«punctuation|} »«keyword|= »«constant|Astro»«punctuation|.»«constant|props»«punctuation|;»
+«keyword|const» posts«punctuation|: »«constant|string»«punctuation|[] »«keyword|= await »«function|fetchPosts»«punctuation|();»
+---
+«comment|<!-- comment -->»
+«punctuation|<»«keyword|Layout »«constant|title»«keyword|=»«punctuation|{»title«punctuation|}>»
+«punctuation|  <»«keyword|h1 »«constant|class»«keyword|=»«string|"heading"»«punctuation|>{»title«punctuation|}</»«keyword|h1»«punctuation|>»
+«punctuation|  <»«keyword|ul»«punctuation|>»
+«punctuation|    {»posts«punctuation|.»«function|map»«punctuation|((»«parameter|post»«punctuation|) »«keyword|=> »«punctuation|<»«keyword|li»«punctuation|>{»«parameter|post»«punctuation|}</»«keyword|li»«punctuation|>)}»
+«punctuation|  </»«keyword|ul»«punctuation|>»
+«punctuation|  <»«keyword|Counter »«constant|client:load count»«keyword|=»«punctuation|{»1«punctuation|} />»
+«punctuation|</»«keyword|Layout»«punctuation|>»
+
+«punctuation|<»«keyword|style»«punctuation|>»
+«function|  .heading »«punctuation|{ »«constant|color»«punctuation|:» red«punctuation|; }»
+«punctuation|</»«keyword|style»«punctuation|>»
+«punctuation|<»«keyword|script»«punctuation|>»
+«constant|  console»«punctuation|.»«function|log»«punctuation|(»«string|"hi"»«punctuation|);»
+«punctuation|</»«keyword|script»«punctuation|>»

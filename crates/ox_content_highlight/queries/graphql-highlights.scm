@@ -74,3 +74,9 @@
 ":" @punctuation.delimiter
 "..." @punctuation.special
 "!" @punctuation.special
+
+; Operation and fragment names, and the variables an operation declares.
+(operation_definition (name) @function)
+(fragment_definition (fragment_name) @function)
+(fragment_spread (fragment_name) @function)
+(variable) @variable.parameter

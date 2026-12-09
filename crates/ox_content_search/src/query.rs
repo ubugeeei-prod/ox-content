@@ -1,7 +1,5 @@
 //! Search query engine with BM25 scoring.
 
-use std::cmp::Ordering;
-
 use rustc_hash::FxHashMap;
 
 use serde::{Deserialize, Serialize};
@@ -10,6 +8,7 @@ use crate::fuzzy::fuzzy_match_weight;
 use crate::index::SearchIndex;
 use crate::scope::parse_search_query;
 
+mod ranking;
 mod rich;
 mod snippet;
 
@@ -208,21 +207,14 @@ impl SearchIndex {
             .filter(|(_, candidate)| candidate.score >= options.threshold)
             .collect();
 
-        ranked_docs.sort_by(|(left_idx, left), (right_idx, right)| {
-            right
-                .score
-                .partial_cmp(&left.score)
-                .unwrap_or(Ordering::Equal)
-                .then_with(|| left_idx.cmp(right_idx))
-        });
-        ranked_docs.truncate(options.limit);
+        ranking::select_top_k(&mut ranked_docs, options.limit);
 
         ranked_docs
             .into_iter()
             .map(|(doc_idx, candidate)| {
                 let doc = &self.documents[doc_idx];
                 let score = candidate.score;
-                let matches = candidate.matches.clone();
+                let matches = candidate.matches();
                 let snippet = self.generate_snippet(&doc.body, &matches, SNIPPET_MAX_CHARS);
                 let metadata =
                     result_metadata(doc, &matches, constraints, parsed_query.filters.clone());
@@ -251,13 +243,13 @@ impl SearchIndex {
         ((n - df + 0.5) / (df + 0.5)).ln_1p()
     }
 
-    fn score_matching_term(
+    fn score_matching_term<'a>(
         &self,
-        term: &str,
+        term: &'a str,
         weight: f64,
         kind: MatchKind,
         constraints: SearchConstraints<'_>,
-        doc_scores: &mut FxHashMap<usize, SearchCandidate>,
+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,
     ) {
         let Some(postings) = self.index.get(term) else {
             return;
@@ -292,11 +284,11 @@ impl SearchIndex {
         }
     }
 
-    fn score_matching_phrase(
+    fn score_matching_phrase<'a>(
         &self,
-        phrase: &str,
+        phrase: &'a str,
         constraints: SearchConstraints<'_>,
-        doc_scores: &mut FxHashMap<usize, SearchCandidate>,
+        doc_scores: &mut FxHashMap<usize, SearchCandidate<'a>>,
     ) {
         for (doc_idx, doc) in self.documents.iter().enumerate() {
             if !constraints.matches(doc) {
@@ -338,3 +330,7 @@ impl SearchIndex {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "query/ranking_tests.rs"]
+mod ranking_tests;

@@ -1,0 +1,32 @@
+@tool
+class_name Player
+extends CharacterBody2D
+
+## Docs.
+signal health_changed(new_value: int)
+enum State { IDLE, RUN }
+const SPEED := 300.0
+@export var health: int = 10
+@onready var sprite: Sprite2D = $Sprite2D
+var _items: Array[String] = ["a", 'b']
+
+func _ready() -> void:
+	health_changed.connect(_on_health_changed)
+
+func _physics_process(delta: float) -> void:
+	var direction := Input.get_axis("ui_left", "ui_right")
+	if direction != 0 and not is_on_floor():
+		velocity.x = direction * SPEED
+	elif health <= 0:
+		return
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED * delta)
+	for item in _items:
+		print("item: %s\n" % item, true, null, 0x1F, 1.5e3) # comment
+	match State.IDLE:
+		State.IDLE: pass
+		_: await get_tree().process_frame
+	move_and_slide()
+
+static func make(name: String = "x") -> Player:
+	return Player.new()

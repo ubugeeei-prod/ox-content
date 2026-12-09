@@ -5,18 +5,20 @@
   );
   position: relative;
   margin: 1.25rem 0;
+  /* Code is left to right on any page, so the button sits at its right edge
+     — the side the block reserves room on — rather than following the page. */
+  direction: ltr;
 }
+/* The room reserved for the button is the block's inline-end padding. Setting
+   the token rather than the padding is what keeps a line's background and the
+   title bar reaching the frame's edge: they bleed by the same amount. */
 .content .ox-code > pre,
 .content .ox-code:has(ox-code-play) pre {
   margin: 0;
-  padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);
+  --octc-code-pad-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);
 }
 .ox-code:has(> ox-code-play) .ox-code-play__toolbar {
   padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.65rem);
-}
-.content .ox-code > pre[data-code-title]::before {
-  margin-inline-end: calc(-1 * (var(--ox-copy-reserved-inline-size) + 0.45rem));
-  padding-inline-end: calc(var(--ox-copy-reserved-inline-size) + 0.45rem);
 }
 .ox-copy {
   position: absolute;
@@ -95,6 +97,16 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+/* Without hover the button stays visible, so a long line that scrolls
+   sideways runs straight underneath its transparent face and the icon is
+   drawn over the code. Give it the code surface so the line passes behind. */
+@media (hover: none) and (pointer: coarse) {
+  .ox-copy {
+    background: color-mix(in srgb, var(--octc-color-code-bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
 }
 @media (any-hover: hover) and (any-pointer: fine) {
   .ox-copy {

@@ -148,8 +148,11 @@ describe("bare host consuming @ox-content/theme-color-kanagawa", () => {
       include: (name) => name.startsWith("syntax-"),
     });
 
-    expect(css).toContain("--octc-syntax-token-keyword: #b35b79;");
-    expect(css).toContain("--octc-syntax-token-keyword: #957fb8;");
+    // Kanagawa's keyword colors, held to WCAG AA on the code surface and under
+    // every line wash: Lotus pink `#b35b79` and Wave violet `#957fb8`, each
+    // moved in lightness along its own hue.
+    expect(css).toContain("--octc-syntax-token-keyword: #8c3858;");
+    expect(css).toContain("--octc-syntax-token-keyword: #9b85be;");
     expect(css).toContain("--octc-syntax-background: #e7dba0;");
     expect(css).toContain("--octc-syntax-background: #16161d;");
 
@@ -199,7 +202,7 @@ describe("bare host consuming @ox-content/theme-color-kanagawa", () => {
     expect(kanagawa.darkColors?.background).toBe("#1f1f28");
     expect(kanagawa.darkColors?.codeBackground).toBe("#16161d");
     expect(kanagawa.darkTokens?.["syntax-background"]).toBe("#16161d");
-    expect(kanagawa.darkTokens?.["syntax-token-keyword"]).toBe("#957fb8");
+    expect(kanagawa.darkTokens?.["syntax-token-keyword"]).toBe("#9b85be");
 
     expect(kanagawaDragon.name).toBe("kanagawa-dragon");
     expect(kanagawaDragon.colors).toEqual(kanagawa.colors);
@@ -213,7 +216,8 @@ describe("bare host consuming @ox-content/theme-color-kanagawa", () => {
     expect(kanagawaDragon.darkTokens).toMatchObject({
       "syntax-background": "#181616",
       "syntax-foreground": "#c5c9c5",
-      "syntax-token-comment": "#737c73",
+      // Dragon's comment grey `#737c73` reads at 4.2:1; it is lifted to AA.
+      "syntax-token-comment": "#879087",
       "syntax-token-keyword": "#8992a7",
       "syntax-token-string": "#8a9a7b",
       "syntax-token-constant": "#b6927b",
@@ -229,7 +233,7 @@ describe("bare host consuming @ox-content/theme-color-kanagawa", () => {
       include: (name) => name.startsWith("syntax-"),
     });
     expect(syntaxCss).toContain("--octc-syntax-background: #181616;");
-    expect(syntaxCss).toContain("--octc-syntax-token-comment: #737c73;");
+    expect(syntaxCss).toContain("--octc-syntax-token-comment: #879087;");
     expect(syntaxCss).toContain("--octc-syntax-token-keyword: #8992a7;");
     expect(syntaxCss).toContain("--octc-syntax-token-string: #8a9a7b;");
     expect(syntaxCss).toContain("--octc-syntax-token-constant: #b6927b;");
@@ -242,7 +246,7 @@ describe("bare host consuming @ox-content/theme-color-kanagawa", () => {
 
     const ssgCss = ssgTheme.css ?? "";
     expect(ssgCss).toContain("--octc-syntax-background: #181616;");
-    expect(ssgCss).toContain("--octc-syntax-token-comment: #737c73;");
+    expect(ssgCss).toContain("--octc-syntax-token-comment: #879087;");
     expect(ssgCss).toContain("--octc-syntax-token-parameter: #a6a69c;");
   });
 });

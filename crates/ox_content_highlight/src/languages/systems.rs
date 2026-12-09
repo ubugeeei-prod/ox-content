@@ -1,6 +1,7 @@
 //! Systems and general-purpose language grammars.
 
 use super::Grammar;
+use crate::query::Recipe;
 
 /// C++ extends C the same way TypeScript extends JavaScript: its queries
 /// declare only the additions, so C's have to come first.
@@ -17,6 +18,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_rust::HIGHLIGHTS_QUERY,
             tree_sitter_rust::INJECTIONS_QUERY,
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/rust.scm")),
         ),
         grammar!(
             "python",
@@ -25,6 +27,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_python::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/python.scm")),
         ),
         grammar!(
             "go",
@@ -33,6 +36,7 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_go::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.first_wins().extra(include_str!("../../queries/extra/go.scm")),
         ),
         grammar!(
             "java",
@@ -41,8 +45,17 @@ pub(super) fn grammars() -> &'static [Grammar] {
             tree_sitter_java::HIGHLIGHTS_QUERY,
             "",
             "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/java.scm")),
         ),
-        grammar!("c", ["c", "h"], tree_sitter_c::LANGUAGE, tree_sitter_c::HIGHLIGHT_QUERY, "", "",),
+        grammar!(
+            "c",
+            ["c", "h"],
+            tree_sitter_c::LANGUAGE,
+            tree_sitter_c::HIGHLIGHT_QUERY,
+            "",
+            "",
+            Recipe::CODE.extra(include_str!("../../queries/extra/c.scm")),
+        ),
         grammar!(
             "cpp",
             ["cpp", "c++", "cc", "hpp", "cxx"],
@@ -50,6 +63,11 @@ pub(super) fn grammars() -> &'static [Grammar] {
             cpp_highlights(),
             "",
             "",
+            Recipe::CODE.extra(concat!(
+                include_str!("../../queries/extra/c.scm"),
+                "\n",
+                include_str!("../../queries/extra/cpp.scm")
+            )),
         ),
         grammar!(
             "zig",

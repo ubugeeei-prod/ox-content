@@ -1,0 +1,21 @@
+# comment
+title = "demo"
+
+[package]
+name = "demo"
+version = "0.1.0"
+publish = false
+ports = [8000, 8001]
+ratio = -1.5e3
+date = 1979-05-27T07:32:00Z
+"quoted key" = 'literal'
+multi = """
+text"""
+
+[dependencies.serde]
+version = "1"
+features = ["derive"]
+inline = { a = 1, b = true }
+
+[[bin]]
+name = "x"

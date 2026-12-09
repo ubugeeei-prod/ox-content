@@ -1,5 +1,62 @@
 # Changelog
 
+## [3.14.1] - 2026-12-08
+
+### Performance
+
+- Native search selects the requested top candidates before sorting, preserving scores, ties and complete result values while avoiding work on discarded candidates (#1664).
+
+### Bug Fixes
+
+- Refresh the three yanked serde 1.0.229 lockfile entries to non-yanked 1.0.230 so the existing dependency policy and reproducible builds pass (#1670).
+
+### Documentation
+
+- Record the performance research, accepted optimizations, expanded query controls and rejected specialization measurements (#1669).
+
+## [3.14.0] - 2026-12-08
+
+### Features
+
+- repair grammar queries and bundle 31 more languages _(affects: crates: ox_content_highlight; npm: @ox-content/vite-plugin; docs, workspace metadata)_
+
+### Bug Fixes
+
+- hold every syntax color to WCAG AA where it is painted _(affects: npm: @ox-content/theme-color-arctic, @ox-content/theme-color-ayu, @ox-content/theme-color-cacao, @ox-content/theme-color-catppuccin, @ox-content/theme-color-commander, @ox-content/theme-color-coral, @ox-content/theme-color-dracula, @ox-content/theme-color-emerald (+39 more); docs, tooling)_
+- keep code blocks whole on every device, preset and state _(affects: crates: ox_content_renderer, ox_content_ssg; npm: @ox-content/theme-noir, @ox-content/theme-receipt, @ox-content/vite-plugin; docs, tooling)_
+
+### Performance
+
+- Add byte-range ASCII tokenization while preserving the Unicode path (#1665).
+- Delay owned ranking explanations until the returned winners are known (#1666).
+- Stream ASCII scope matching without constructing normalized temporary strings (#1668).
+- bound browser fuzzy matching and reuse scratch rows (#1663) _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; ci, tooling)_
+
+## [3.13.2] - 2026-12-08
+
+### Performance
+
+- bound fuzzy edit work and avoid ASCII allocations (#1660) _(affects: crates: ox_content_parser, ox_content_search; ci, tooling)_
+- jump between ] with memchr when gating the definition pre-pass (#1656) _(affects: crates: ox_content_parser)_
+- answer candidate-free blocks before the exact autolink gate scan (#1655) _(affects: crates: ox_content_parser)_
+- trim ASCII edges byte-wise before falling back to str trims (#1652) _(affects: crates: ox_content_parser)_
+
+## [3.13.1] - 2026-12-08
+
+### Bug Fixes
+
+- polish every skin preset on phones (#1657) _(affects: crates: ox_content_ssg; npm: @ox-content/theme-analog-film, @ox-content/theme-atlas, @ox-content/theme-aurora, @ox-content/theme-bauhaus, @ox-content/theme-blueprint, @ox-content/theme-blur-glass, @ox-content/theme-brutalist, @ox-content/theme-clay (+20 more); tooling)_
+
+## [3.13.0] - 2026-12-08
+
+### Features
+
+- let manuscript's small caps be turned off with a token (#1640) _(affects: npm: @ox-content/theme-manuscript; docs, tooling)_
+
+### Performance
+
+- answer the autolink gate inside the text escaper (#1646) _(affects: crates: ox_content_renderer)_
+
 ## [3.12.2] - 2026-12-08
 
 ### Bug Fixes

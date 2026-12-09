@@ -1,0 +1,29 @@
+//! Crate docs.
+use std::{collections::HashMap, fmt::Display};
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Config<'a> {
+    name: &'a str,
+    retries: u32,
+}
+
+/// A doc comment.
+impl<'a> Config<'a> {
+    pub const DEFAULT: u32 = 3;
+    pub fn new(name: &'a str) -> Self { Self { name, retries: Self::DEFAULT } }
+}
+
+pub trait Render: Send + Sync { fn render(&self, out: &mut String) -> Result<(), Error>; }
+enum Mode { Fast, Slow(u8), Custom { level: i32 } }
+
+async fn run<T: Display + ?Sized>(items: &[T]) -> Option<usize> {
+    let mut total = 0usize;
+    for (index, item) in items.iter().enumerate() {
+        if index % 2 == 0 { continue; }
+        total += match format!("{item}").len() { 0 => return None, n @ 1..=9 => n, _ => 10 };
+    }
+    let text = r#"raw "string""#; let ch = '\n'; let bytes = b"\x00";
+    println!("{total:>5} {}", 1_000.5e-3_f64 as i64);
+    unsafe { std::hint::unreachable_unchecked() }
+}
+macro_rules! square { ($x:expr) => { $x * $x }; }

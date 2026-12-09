@@ -8,6 +8,7 @@
 //! remembers each answer for as long as the walk stays in front of the
 //! same `]]`.
 
+use crate::parser::fast_trim::FastTrim;
 use memchr::memchr;
 use ox_content_ast::{Link, Node, Span};
 use smallvec::SmallVec;
@@ -136,7 +137,7 @@ impl WikiScan {
         {
             return end;
         }
-        let end = from + content[from..close].trim_end().len();
+        let end = from + content[from..close].trim_ws_end().len();
         self.trimmed = Some((close, end));
         end
     }
@@ -161,7 +162,7 @@ impl<'a> Parser<'a> {
         };
         let pipe = run.wiki.pipe(bytes, open + 2, close);
 
-        let inner_start = close - content[open + 2..close].trim_start().len();
+        let inner_start = close - content[open + 2..close].trim_ws_start().len();
         if inner_start == close || pipe == Some(inner_start) {
             // Nothing between the brackets, or nothing in front of the `|`.
             return Ok(false);
@@ -192,12 +193,14 @@ impl<'a> Parser<'a> {
         }
 
         let target_end = match pipe {
-            Some(pipe) => inner_start + content[inner_start..pipe].trim_end().len(),
+            Some(pipe) => inner_start + content[inner_start..pipe].trim_ws_end().len(),
             None => inner_end,
         };
         let target = &content[inner_start..target_end];
         let (label_start, label_end) = match label_part {
-            Some(pipe) => (inner_end - content[pipe + 1..inner_end].trim_start().len(), inner_end),
+            Some(pipe) => {
+                (inner_end - content[pipe + 1..inner_end].trim_ws_start().len(), inner_end)
+            }
             None => (inner_start, target_end),
         };
         let label = &content[label_start..label_end];

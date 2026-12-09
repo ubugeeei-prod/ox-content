@@ -2,6 +2,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
+import {
+  codeSurfaces,
+  hueAndChroma,
+  lowestContrast,
+  over,
+  parsePaint,
+} from "./theme-color-contrast.fixture";
 import { resolveTheme, themeToNapi, type ThemeConfig } from "./theme";
 import { renderThemeTokenCss } from "./theme-tokens";
 
@@ -202,23 +209,58 @@ describe("Shiki migration theme-color presets", () => {
     }
   });
 
-  it("locks representative syntax tokens for named Shiki variants", async () => {
+  // A migrated scheme keeps the upstream theme's exact value wherever that
+  // value reads. Where upstream is below AA — on the code surface or under a
+  // line wash — the scheme keeps the hue and moves the lightness, because a
+  // faithful color nobody can read is not a faithful port of a code sample.
+  it("keeps upstream syntax colors, shifted in lightness only where they fall below AA", async () => {
     for (const { palette, migration } of migrations) {
       const module = await loadThemeModule(palette);
       const theme = module[migration.exportName];
-      const lightSyntax = expectedSyntax(palette, migration.exportName, "light");
-      const darkSyntax = expectedSyntax(palette, migration.exportName, "dark");
-
       expect(theme, `${palette.id} ${migration.exportName}`).toBeDefined();
-      for (const key of SYNTAX_KEYS) {
-        const syntaxName = key.replace(/^syntax-token-/, "") as SyntaxName;
-        const lightValue = lightSyntax?.[syntaxName];
-        const darkValue = darkSyntax?.[syntaxName];
-        if (lightValue) {
-          expect(theme.tokens?.[key], `${migration.id} light ${key}`).toBe(lightValue);
+
+      const modes = [
+        {
+          mode: "light",
+          upstream: expectedSyntax(palette, migration.exportName, "light"),
+          colors: theme.colors,
+          tokens: theme.tokens,
+        },
+        {
+          mode: "dark",
+          upstream: expectedSyntax(palette, migration.exportName, "dark"),
+          colors: theme.darkColors,
+          tokens: theme.darkTokens,
+        },
+      ];
+      for (const { mode, upstream, colors, tokens } of modes) {
+        if (!upstream) {
+          continue;
         }
-        if (darkValue) {
-          expect(theme.darkTokens?.[key], `${migration.id} dark ${key}`).toBe(darkValue);
+        const surfaces = codeSurfaces(colors!.codeBackground!, tokens!);
+        for (const key of SYNTAX_KEYS) {
+          const expected = upstream[key.replace(/^syntax-token-/, "") as SyntaxName];
+          if (!expected) {
+            continue;
+          }
+          const label = `${migration.id} ${mode} ${key}`;
+          const actual = tokens?.[key];
+          expect(actual, label).toBeTruthy();
+          const upstreamContrast = lowestContrast(expected, surfaces)?.ratio ?? 0;
+          const actualContrast = lowestContrast(actual!, surfaces)?.ratio ?? 0;
+          expect(actualContrast, `${label} contrast`).toBeGreaterThanOrEqual(4.5);
+          if (upstreamContrast >= 4.6) {
+            expect(actual, label).toBe(expected);
+          } else if (upstreamContrast < 4.5) {
+            expect(actual, label).not.toBe(expected);
+            const before = hueAndChroma(over(parsePaint(expected)!, surfaces[0].rgb));
+            const after = hueAndChroma(over(parsePaint(actual!)!, surfaces[0].rgb));
+            // A near-grey has no hue to keep.
+            if (before.chroma > 0.03 && after.chroma > 0.03) {
+              const turn = Math.abs(((before.hue - after.hue + 540) % 360) - 180);
+              expect(turn, `${label} hue ${expected} -> ${actual}`).toBeLessThan(12);
+            }
+          }
         }
       }
     }

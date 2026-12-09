@@ -1,0 +1,35 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|const »«constant|std »«keyword|= @import»«punctuation|(»«string|"std"»«punctuation|);»
+«keyword|const »«constant|Allocator »«keyword|=» std«punctuation|.»«constant|mem»«punctuation|.»«constant|Allocator»«punctuation|;»
+
+«comment|/// Docs.»
+«keyword|pub const »«constant|Point »«keyword|= struct »«punctuation|{»
+«constant|    x»«punctuation|: »«constant|f32 »«keyword|= »«constant|0»«punctuation|,»
+«constant|    y»«punctuation|: »«constant|f32 »«keyword|= »«constant|0»«punctuation|,»
+«keyword|    pub fn »«function|len»«punctuation|(»«parameter|self»«punctuation|: »«constant|Point»«punctuation|) »«constant|f32 »«punctuation|{ »«keyword|return »«function|@sqrt»«punctuation|(»self«punctuation|.»«constant|x »«keyword|*» self«punctuation|.»«constant|x »«keyword|+» self«punctuation|.»«constant|y »«keyword|*» self«punctuation|.»«constant|y»«punctuation|); }»
+«punctuation|};»
+«keyword|const »«constant|Color »«keyword|= enum»«punctuation|(»«constant|u8»«punctuation|) { »«constant|red»«punctuation|, »«constant|green »«punctuation|};»
+«keyword|const »«constant|Err »«keyword|= error»«punctuation|{ »«constant|OutOfMemory»«punctuation|, »«constant|Invalid »«punctuation|};»
+
+«keyword|pub fn »«function|main»«punctuation|() »«keyword|!void »«punctuation|{»
+«keyword|    var» gpa «keyword|=» std«punctuation|.»«constant|heap»«punctuation|.»«function|GeneralPurposeAllocator»«punctuation|(.{}){};»
+«keyword|    defer »«constant|_ »«keyword|=» gpa«punctuation|.»«function|deinit»«punctuation|();»
+«keyword|    const» list «keyword|= try» gpa«punctuation|.»«function|allocator»«punctuation|().»«function|alloc»«punctuation|(»«constant|u8»«punctuation|, »«constant|16»«punctuation|);»
+«keyword|    for »«punctuation|(»list«punctuation|, »«constant|0»«keyword|..»«punctuation|) |»«keyword|*»item«punctuation|,» i«punctuation|| {»
+«keyword|        if »«punctuation|(»i «keyword|% »«constant|2 »«keyword|== »«constant|0»«punctuation|) »«keyword|continue»«punctuation|;»
+        item«keyword|.* = »«function|@intCast»«punctuation|(»i«punctuation|);»
+«punctuation|    }»
+«keyword|    var» n«punctuation|: »«constant|usize »«keyword|= »«constant|0»«punctuation|;»
+«keyword|    while »«punctuation|(»n «keyword|< »«constant|3»«punctuation|) : (»n «keyword|+= »«constant|1»«punctuation|) {»
+        std«punctuation|.»«constant|debug»«punctuation|.»«function|print»«punctuation|(»«string|"n={d} {s}»«constant|\n»«string|"»«punctuation|, .{» n«punctuation|, »«string|"str" »«punctuation|});»
+«punctuation|    }»
+«keyword|    const» v«punctuation|: »«keyword|?»«constant|u32 »«keyword|= »«constant|null»«punctuation|;»
+«keyword|    const» w «keyword|=» v «keyword|orelse »«constant|0x1F»«punctuation|;»
+«constant|    _ »«keyword|= switch »«punctuation|(»w«punctuation|) { »«constant|0 »«punctuation|=> »«constant|true»«punctuation|, »«keyword|else »«punctuation|=> »«constant|false »«punctuation|};»
+«keyword|    comptime var» c «keyword|= »«string|'x'»«punctuation|; »«comment|// comment»
+«keyword|    return error»«punctuation|.»«constant|Invalid»«punctuation|;»
+«punctuation|}»
+«keyword|test »«string|"len" »«punctuation|{ »«keyword|try» std«punctuation|.»«constant|testing»«punctuation|.»«function|expectEqual»«punctuation|(»«function|@as»«punctuation|(»«constant|f32»«punctuation|, »«constant|5»«punctuation|), (»«constant|Point»«punctuation|{ .»«constant|x »«keyword|= »«constant|3»«punctuation|, .»«constant|y »«keyword|= »«constant|4 »«punctuation|}).»«function|len»«punctuation|()); }»

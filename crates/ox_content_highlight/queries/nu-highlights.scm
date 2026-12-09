@@ -342,3 +342,8 @@ key: (identifier) @property
 
 (parameter
   (comment) @comment)
+
+; A built-in type is spelled as a token inside its type node; left to the
+; generic keyword rule `int` and `record` would read as keywords.
+(flat_type _ @type)
+(list_type ["<" ">"] @punctuation.bracket)

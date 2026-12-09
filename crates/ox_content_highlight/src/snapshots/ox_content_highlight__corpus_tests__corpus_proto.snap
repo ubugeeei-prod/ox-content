@@ -1,0 +1,30 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// comment»
+«keyword|syntax = »«constant|"proto3"»«punctuation|;»
+«keyword|package »«constant|demo»«punctuation|.»«constant|v1»«punctuation|;»
+
+«keyword|import »«link|"google/protobuf/timestamp.proto"»«punctuation|;»
+«keyword|option »«constant|go_package »«keyword|= »«string|"example.com/demo/v1;demov1"»«punctuation|;»
+
+«keyword|enum »«constant|Role »«punctuation|{»
+«constant|  ROLE_UNSPECIFIED »«keyword|= »«constant|0»«punctuation|;»
+«constant|  ROLE_ADMIN »«keyword|= »«constant|1 »«punctuation|[»«constant|deprecated »«keyword|= »«constant|true»«punctuation|];»
+«punctuation|}»
+
+«keyword|message »«constant|User »«punctuation|{»
+«keyword|  reserved »«constant|4»«punctuation|, »«constant|5 »«keyword|to »«constant|7»«punctuation|;»
+«keyword|  string »«constant|name »«keyword|= »«constant|1»«punctuation|;»
+«keyword|  repeated string »«constant|tags »«keyword|= »«constant|2»«punctuation|;»
+«keyword|  optional »«constant|int32 age »«keyword|= »«constant|3 »«punctuation|[»«constant|json_name »«keyword|= »«string|"age"»«punctuation|];»
+«keyword|  map»«punctuation|<»«keyword|string»«punctuation|, »«constant|Role»«punctuation|> »«constant|roles »«keyword|= »«constant|8»«punctuation|;»
+«keyword|  oneof »«constant|contact »«punctuation|{ »«keyword|string »«constant|email »«keyword|= »«constant|9»«punctuation|; »«keyword|string »«constant|phone »«keyword|= »«constant|10»«punctuation|; }»
+«constant|  google»«punctuation|.»«constant|protobuf»«punctuation|.»«constant|Timestamp created_at »«keyword|= »«constant|11»«punctuation|;»
+«punctuation|}»
+
+«keyword|service »«constant|Users »«punctuation|{»
+«keyword|  rpc »«function|Get»«punctuation|(»«constant|GetRequest»«punctuation|) »«keyword|returns »«punctuation|(»«constant|User»«punctuation|) { »«keyword|option »«punctuation|(»google«punctuation|.»«constant|api»«punctuation|.»«constant|http»«punctuation|) »«keyword|= »«punctuation|{ »«constant|get»«punctuation|: »«string|"/v1/users/{id}" »«punctuation|}; }»
+«keyword|  rpc »«function|Watch»«punctuation|(»«keyword|stream »«constant|GetRequest»«punctuation|) »«keyword|returns »«punctuation|(»«keyword|stream »«constant|User»«punctuation|);»
+«punctuation|}»

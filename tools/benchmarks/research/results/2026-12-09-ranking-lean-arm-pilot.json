@@ -1,0 +1,591 @@
+{
+  "baseline": "7bff2ab177ea9976a0c5d465e011833fcf2fc9ac",
+  "candidateRevision": "5c39e16d8318439e25f58bcf07b6fde985bfa5ce",
+  "candidateWorkingTree": false,
+  "scope": "Local pilot; final clean revision is measured in Actions. Index preparation is outside query timings. Index-build mode includes constructing and dropping the resulting index.",
+  "recordedAt": "2026-12-08T20:27:45.396895+00:00",
+  "environment": {
+    "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+    "cpu": "Apple M2 Max"
+  },
+  "productionSourceSha256": {
+    "base": "e823f2d4bcc704e54b1d64f5c0acdb4b10701eafbdaa57bb24aa4bf4fa62b039",
+    "head": "78519622f656b244f6265940b207cf36503e45bc7ea1d60596b7e26ca9982683",
+    "selectionHelper": "4449ad80624fe121dd8d7ff72f0bfa37cd2e53d865a942a2430e25ec389904f4"
+  },
+  "driverSha256": "ba81e52f080d4392326fb5518b2531749ac6dd36ce859570677fd74a2d110a41",
+  "outputSha256": [
+    "467de27e722ff9982fab4bbfeeaf9e2308c91fa8512fcbb6289480661b4c0e29 rank-1000-exact-1.json",
+    "3d35ac55af21723a9b94350f1e036b5ec1e3a92628dadca46c7104c18bc7727b rank-1000-exact-10.json",
+    "1418214ed8b1b868b3fb6d917f2cea45d5a94d840f3c718d1c430df601e80915 rank-1000-exact-100.json",
+    "959837a51abf4179fb702b738c46afeb46db35a535ba0d11edecaea11ba4c378 rank-1000-multi-1.json",
+    "075a9b8b265e39b8cba73f06a1d9e708075b92f8f360db7b259e0dcb936fa85f rank-1000-multi-10.json",
+    "c29c643ec1331755cba82778dc18c8ca6237aae0b83ac8885e80b2a0bdb8c0df rank-1000-multi-100.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-1.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-10.json",
+    "c2f861698854d041d6a79336cdb71e34c4c102a22710c38765c1204c5746ff7e rank-1000-narrow-100.json",
+    "3e5365ec29e3c65c5e67d1a315f7a304438e5a76e3a7a4d0cc7e5be8b6555036 rank-1000-scoped-1.json",
+    "ffd1b1431a5fc46632b6d98abf884cbd04e695abea663635c03777be3d9411aa rank-1000-scoped-10.json",
+    "08bc049007436d476d1021dd6848968b3b38385cb486060b74556901edd27755 rank-1000-scoped-100.json",
+    "00fd64574381742eb86463d7ee566a1226a8cfab4576ffe42ff32735e5940670 rank-32-exact-1.json",
+    "c219fe4fc964d0b7626d6ad8fdfeb82c1d130ed28fe69d2e48f178b3a2e70e0b rank-32-exact-10.json",
+    "56855d689ee83f041bda5117c429b91afddde6208b60be276481d947089074d9 rank-32-exact-100.json",
+    "2f51cba49b3a464b382bb01bd16a37c767631eb568b825c1227c56af326b50c4 rank-32-multi-1.json",
+    "4c7bc0210a36b673df69ba99b1b8592961d119fe1c290d7066f9a5f3c3fcfe55 rank-32-multi-10.json",
+    "c3c191ff0ba57798e16786b409cbf161c44800ee33e843a6b6003ca29c149428 rank-32-multi-100.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-1.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-10.json",
+    "374aaffcd1f38c2924c6f851ebb8a41884c61443f877b48e0d9781421103cad6 rank-32-narrow-100.json",
+    "a38721a69f5c6ecb82ce400a931f0803352b09117a83d1dc06aeea4adb167599 rank-32-scoped-1.json",
+    "e9093534935c4fb11cb171061a0b6c255d4946d73d6bf787701105ab786a6f42 rank-32-scoped-10.json",
+    "e9093534935c4fb11cb171061a0b6c255d4946d73d6bf787701105ab786a6f42 rank-32-scoped-100.json",
+    "fec9f508e826ffd02f1cfca4c580c64dc8bf5fba1b49364a35df639b2eba6c0a rank-50000-exact-1.json",
+    "131dcc2b2bd40de3503ec6305bb365106ee46804325c6b2b4ced0c07806abb81 rank-50000-exact-10.json",
+    "0b75357215f79bd33b03084c2588190c99b9e7501bfd0f7f2ae1703b20f213e4 rank-50000-exact-100.json",
+    "e9513f97f72141038e46a8c6fd8b644d224747eab226050959d9ef41f157f9da rank-50000-multi-1.json",
+    "a967e1921dfd8819cdf8279810b4a64e70d437ab1ccfb841bfa8588738e4750e rank-50000-multi-10.json",
+    "f0f142522752632a9e8abcda6c0b244ad80d511ddf8331c94afd1be124abc1c7 rank-50000-multi-100.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-1.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-10.json",
+    "c085fd1c4cfcc9208c4695d0bc302ac8ff3cbf6e7196957f0f63a3d3c7437390 rank-50000-narrow-100.json",
+    "6d33e9ead89f9802a876609fb4a12b2e87f0c245460f4c4badd250c94769dce9 rank-50000-scoped-1.json",
+    "c43592730a66e73852707a491fbe9248d8ec85094a26c70ded4f75c7a2e48740 rank-50000-scoped-10.json",
+    "57fc39101c3104e9eb0cb9c32f1c8a337e47aafd3472fd4422d40ff4d07e5d5f rank-50000-scoped-100.json"
+  ],
+  "rows": [
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k1",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [5717.751, 4892.791, 4966.681, 4944.192, 4949.118, 4895.85, 4999.071],
+        "head": [5563.682, 4725.38, 4725.425, 4693.093, 4717.278, 4717.392, 4673.985]
+      },
+      "baseNs": 4949.118,
+      "headNs": 4717.392,
+      "speedup": 1.0491216333092523,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k10",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [18564.654, 18365.207, 18415.7, 18576.221, 18532.009, 18389.351, 18516.887],
+        "head": [18328.514, 18177.852, 18166.848, 18132.616, 18413.797, 18268.892, 18208.333]
+      },
+      "baseNs": 18516.887,
+      "headNs": 18208.333,
+      "speedup": 1.0169457577472907,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "exact-k100",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [51703.424, 51835.903, 52361.759, 51672.736, 52385.52, 51983.693, 52551.892],
+        "head": [52293.823, 51637.197, 51666.537, 51522.711, 58823.921, 51741.68, 51605.693]
+      },
+      "baseNs": 51983.693,
+      "headNs": 51666.537,
+      "speedup": 1.0061385186315082,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k1",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [5860.883, 5874.929, 5935.102, 5842.993, 5937.519, 5911.74, 5889.945],
+        "head": [5758.756, 5704.986, 5623.814, 5654.973, 5768.734, 5658.662, 5745.064]
+      },
+      "baseNs": 5889.945,
+      "headNs": 5704.986,
+      "speedup": 1.0324205878857546,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k10",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [22221.154, 22275.093, 22281.002, 22173.568, 22533.348, 22495.164, 22459.905],
+        "head": [22682.572, 22415.527, 22002.429, 22231.959, 22203.292, 22127.304, 22220.904]
+      },
+      "baseNs": 22281.002,
+      "headNs": 22220.904,
+      "speedup": 1.0027045704351183,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "multi-k100",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [63358.824, 63099.974, 63270.609, 63022.29, 63498.28, 63995.228, 63885.297],
+        "head": [63938.992, 63792.384, 63062.316, 63055.538, 63112.145, 63531.958, 63599.703]
+      },
+      "baseNs": 63358.824,
+      "headNs": 63531.958,
+      "speedup": 0.9972748518155226,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k1",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [9475.708, 9470.692, 9695.169, 9488.677, 9647.091, 9486.336, 9595.203],
+        "head": [9490.032, 9582.22, 9559.055, 9564.441, 9666.103, 9790.268, 9472.379]
+      },
+      "baseNs": 9488.677,
+      "headNs": 9564.441,
+      "speedup": 0.9920785752141708,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k10",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [21170.9, 21067.078, 21445.797, 21100.668, 21338.089, 21176.627, 21080.839],
+        "head": [21270.993, 21387.796, 21081.665, 21367.407, 21492.424, 21560.978, 20960.525]
+      },
+      "baseNs": 21170.9,
+      "headNs": 21367.407,
+      "speedup": 0.9908034231762423,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "scoped-k100",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [21444.013, 21377.529, 21259.132, 21267.312, 21346.932, 21115.437, 21225.86],
+        "head": [21233.546, 21223.729, 21077.011, 21297.842, 21674.803, 21401.366, 20961.8]
+      },
+      "baseNs": 21267.312,
+      "headNs": 21233.546,
+      "speedup": 1.0015902195516473,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k1",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2430.741, 2448.946, 2435.66, 2438.852, 2467.806, 2437.812, 2460.499],
+        "head": [2469.563, 2437.208, 2454.592, 2439.149, 2478.832, 2452.723, 2423.7]
+      },
+      "baseNs": 2438.852,
+      "headNs": 2452.723,
+      "speedup": 0.99434465286133,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k10",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2446.045, 2443.637, 2463.867, 2417.785, 2484.549, 2450.226, 2444.154],
+        "head": [2466.121, 2459.298, 2456.641, 2428.809, 2447.58, 2436.955, 2422.499]
+      },
+      "baseNs": 2446.045,
+      "headNs": 2447.58,
+      "speedup": 0.999372849917061,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-32",
+      "mode": "narrow-k100",
+      "bytes": 5686,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2429.661, 2446.607, 2439.715, 2424.746, 2455.979, 2465.681, 2430.651],
+        "head": [2458.013, 2465.106, 2443.75, 2442.179, 2454.798, 2434.75, 2441.803]
+      },
+      "baseNs": 2439.715,
+      "headNs": 2443.75,
+      "speedup": 0.9983488491048594,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k1",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [77579.648, 77377.353, 77448.401, 77906.704, 77632.24, 78847.813, 79835.927],
+        "head": [57362.72, 57261.853, 57394.985, 56997.009, 57219.942, 56929.686, 57782.64]
+      },
+      "baseNs": 77632.24,
+      "headNs": 57261.853,
+      "speedup": 1.355740967725931,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k10",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [91115.248, 91095.438, 90686.008, 90321.525, 91610.234, 91825.229, 93968.741],
+        "head": [74850.954, 74689.009, 74582.246, 74416.449, 74571.682, 74580.35, 75284.55]
+      },
+      "baseNs": 91115.248,
+      "headNs": 74582.246,
+      "speedup": 1.2216747669411834,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "exact-k100",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [227073.696, 225272.899, 223827.649, 223212.51, 226542.799, 225676.896, 226430.9],
+        "head": [212077.331, 208956.244, 212358.405, 208179.921, 208432.465, 210553.158, 208542.273]
+      },
+      "baseNs": 225676.896,
+      "headNs": 208956.244,
+      "speedup": 1.0800198724858396,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k1",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [87375.801, 88618.763, 87501.021, 87493.839, 87421.693, 87740.57, 87597.672],
+        "head": [67414.898, 67628.381, 68327.299, 66883.551, 67038.483, 67558.378, 67051.19]
+      },
+      "baseNs": 87501.021,
+      "headNs": 67414.898,
+      "speedup": 1.2979478363966372,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k10",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          104240.104, 105497.099, 103731.823, 104347.628, 104609.919, 106194.755, 105284.298
+        ],
+        "head": [87852.904, 87620.111, 88908.371, 87291.921, 88284.826, 87749.635, 87765.716]
+      },
+      "baseNs": 104609.919,
+      "headNs": 87765.716,
+      "speedup": 1.1919223561054295,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "multi-k100",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [269684.299, 268545.466, 266569.149, 270533.557, 267911.096, 273375.115, 274552.74],
+        "head": [252630.26, 253047.242, 253038.407, 252579.442, 251820.666, 252863.636, 252232.262]
+      },
+      "baseNs": 269684.299,
+      "headNs": 252630.26,
+      "speedup": 1.0675059234788422,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k1",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [216930.315, 214338.152, 219152.26, 215790.5, 220837.932, 216052.825, 215892.06],
+        "head": [208790.622, 213416.844, 210738.684, 213478.591, 215228.675, 213731.838, 212071.945]
+      },
+      "baseNs": 216052.825,
+      "headNs": 213416.844,
+      "speedup": 1.0123513259337675,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k10",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [230180.844, 228820.11, 233292.93, 229958.43, 233350.233, 229612.672, 228790.05],
+        "head": [223189.31, 230409.29, 225361.394, 229456.518, 234001.558, 229375.381, 230383.333]
+      },
+      "baseNs": 229958.43,
+      "headNs": 229456.518,
+      "speedup": 1.0021873948248443,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "scoped-k100",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [379655.617, 378386.321, 382088.58, 379002.053, 389256.163, 381228.928, 379548.924],
+        "head": [373109.201, 382342.08, 374755.461, 382366.569, 385759.135, 381743.164, 380163.981]
+      },
+      "baseNs": 379655.617,
+      "headNs": 381743.164,
+      "speedup": 0.9945315405831342,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k1",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2454.54, 2459.427, 2451.074, 2423.509, 2471.658, 2427.862, 2446.939],
+        "head": [2493.69, 2481.496, 2456.216, 2455.357, 2472.868, 2459.724, 2449.594]
+      },
+      "baseNs": 2451.074,
+      "headNs": 2459.724,
+      "speedup": 0.9964833452858938,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k10",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2454.25, 2469.055, 2459.079, 2426.82, 2460.864, 2453.616, 2464.188],
+        "head": [2517.591, 2469.913, 2466.392, 2454.89, 2458.975, 2489.061, 2445.216]
+      },
+      "baseNs": 2459.079,
+      "headNs": 2466.392,
+      "speedup": 0.9970349401068445,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-1000",
+      "mode": "narrow-k100",
+      "bytes": 178979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2446.378, 2480.475, 2443.282, 2429.665, 2447.483, 2440.473, 2460.368],
+        "head": [2502.116, 2468.815, 2493.705, 2463.518, 2448.742, 2465.946, 2443.22]
+      },
+      "baseNs": 2446.378,
+      "headNs": 2465.946,
+      "speedup": 0.9920647086351446,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k1",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4570227.273, 4547331.409, 5213231.25, 4610104.182, 4545768.955, 4618967.818, 4563850.409
+        ],
+        "head": [
+          2638461.632, 2634358.553, 2654789.474, 2617303.41, 2678694.079, 2682145.842, 2648952.868
+        ]
+      },
+      "baseNs": 4570227.273,
+      "headNs": 2648952.868,
+      "speedup": 1.7252958058293397,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k10",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4584382.545, 4528210.174, 4900716.286, 4589795.455, 4518027.174, 4580348.455, 4582507.545
+        ],
+        "head": [
+          2855190.972, 2881521.429, 2847975.694, 2822359.944, 2814767.361, 2851601.833, 2843516.222
+        ]
+      },
+      "baseNs": 4582507.545,
+      "headNs": 2847975.694,
+      "speedup": 1.60904025784147,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "exact-k100",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4713791.682, 4685793.591, 4745895.818, 4678592.773, 4669666.682, 4708382.545, 4718596.591
+        ],
+        "head": [
+          2994350.471, 3062109.848, 2991738.971, 3064421.697, 2964286.765, 2976982.853, 2992212.0
+        ]
+      },
+      "baseNs": 4708382.545,
+      "headNs": 2992212.0,
+      "speedup": 1.5735457731604579,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k1",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [5069654.15, 5118406.25, 5130454.2, 5086339.6, 5123493.75, 5088735.4, 5115920.8],
+        "head": [
+          3328961.032, 3154332.031, 3152657.562, 3173156.25, 3203455.75, 3160222.656, 3179460.938
+        ]
+      },
+      "baseNs": 5115920.8,
+      "headNs": 3173156.25,
+      "speedup": 1.6122498852680198,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k10",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [5074070.85, 5193866.7, 5271300.474, 5146933.35, 5110170.8, 5098452.1, 5164185.4],
+        "head": [
+          3849225.962, 3408848.633, 3380140.267, 3410688.867, 3410419.433, 3396297.2, 3430891.667
+        ]
+      },
+      "baseNs": 5146933.35,
+      "headNs": 3410419.433,
+      "speedup": 1.5091789884250286,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "multi-k100",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          5255252.1, 5341307.053, 5294903.526, 5331190.789, 5292175.421, 5340537.263, 5277938.579
+        ],
+        "head": [
+          3710736.111, 3579252.964, 3548211.207, 3554389.379, 3547136.483, 3587681.536, 3570531.621
+        ]
+      },
+      "baseNs": 5294903.526,
+      "headNs": 3570531.621,
+      "speedup": 1.4829454232692258,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k1",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          10950062.5, 10940620.8, 11189560.222, 11162638.889, 11347763.889, 11063237.5, 11054466.7
+        ],
+        "head": [10323462.5, 10806066.7, 10251287.5, 10754075.0, 10850029.1, 10743175.0, 10637854.2]
+      },
+      "baseNs": 11063237.5,
+      "headNs": 10743175.0,
+      "speedup": 1.0297921703779376,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k10",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          11025312.5, 11130995.444, 11172648.222, 11139990.778, 11308435.222, 11048300.0,
+          11248055.556
+        ],
+        "head": [10397079.1, 10831387.5, 10303091.7, 10900495.8, 10872250.0, 10730783.3, 10762341.7]
+      },
+      "baseNs": 11139990.778,
+      "headNs": 10762341.7,
+      "speedup": 1.0350898613449526,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "scoped-k100",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          11119259.222, 11312708.333, 11273935.222, 11740495.444, 11462301.0, 11309796.222,
+          11188583.333
+        ],
+        "head": [10561741.7, 10972795.8, 10452575.0, 10959520.8, 11014354.2, 10913487.5, 10796433.4]
+      },
+      "baseNs": 11309796.222,
+      "headNs": 10913487.5,
+      "speedup": 1.0363136643533974,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k1",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2489.753, 2479.523, 2473.689, 2487.043, 2498.029, 2458.387, 2460.994],
+        "head": [2494.309, 2497.308, 2485.824, 2486.807, 2516.233, 2470.602, 2458.069]
+      },
+      "baseNs": 2479.523,
+      "headNs": 2486.807,
+      "speedup": 0.9970709427792347,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k10",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2506.125, 2483.941, 2482.52, 2462.995, 2508.839, 2450.428, 2486.626],
+        "head": [2514.385, 2515.673, 2481.018, 2507.322, 2526.248, 2492.686, 2472.209]
+      },
+      "baseNs": 2483.941,
+      "headNs": 2507.322,
+      "speedup": 0.9906749113197266,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "rank-50000",
+      "mode": "narrow-k100",
+      "bytes": 8949979,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [2481.834, 2464.582, 2477.145, 2475.001, 2499.842, 2454.203, 2471.87],
+        "head": [2504.236, 2507.29, 2485.444, 2482.045, 2496.491, 2492.942, 2449.953]
+      },
+      "baseNs": 2475.001,
+      "headNs": 2492.942,
+      "speedup": 0.9928032822263816,
+      "outputsIdentical": true
+    }
+  ]
+}

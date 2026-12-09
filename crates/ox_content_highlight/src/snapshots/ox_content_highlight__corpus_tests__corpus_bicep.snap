@@ -1,0 +1,25 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|// comment»
+«keyword|targetScope = »«string|'resourceGroup'»
+
+«constant|@description»«punctuation|(»«string|'Docs.'»«punctuation|)»
+«constant|@minLength»«punctuation|(»«constant|3»«punctuation|)»
+«keyword|param »«parameter|name »«keyword|string = »«string|'demo'»
+«keyword|param »«parameter|location »«keyword|string = »«function|resourceGroup»«punctuation|().»«constant|location»
+«keyword|param »«parameter|count »«keyword|int = »«constant|2»
+«keyword|var» tags «keyword|= »«punctuation|{ »«constant|env»«punctuation|: »«string|'prod'»«punctuation|, »«constant|enabled»«punctuation|: »«constant|true»«punctuation|, »«constant|ratio»«punctuation|: »«constant|1 »«punctuation|}»
+
+«keyword|resource »«constant|storage »«string|'Microsoft.Storage/storageAccounts@2023-01-01' »«keyword|= »«punctuation|[»«keyword|for» i «keyword|in »«function|range»«punctuation|(»«constant|0»«punctuation|, »«parameter|count»«punctuation|): {»
+«constant|  name»«punctuation|: »«string|'»«punctuation|${»name«punctuation|}${»i«punctuation|}»«string|'»
+«constant|  location»«punctuation|:» location
+«constant|  sku»«punctuation|: { »«constant|name»«punctuation|:» i «keyword|== »«constant|0 »«keyword|? »«string|'Standard_LRS' »«punctuation|: »«string|'Standard_GRS' »«punctuation|}»
+«constant|  kind»«punctuation|: »«string|'StorageV2'»
+«constant|  tags»«punctuation|:» tags
+«constant|  properties»«punctuation|: { »«constant|supportsHttpsTrafficOnly»«punctuation|: »«constant|true »«punctuation|}»
+«punctuation|}]»
+
+«keyword|module »«constant|network »«string|'./network.bicep' »«keyword|= if »«punctuation|(»count «keyword|> »«constant|0»«punctuation|) { »«constant|name»«punctuation|: »«string|'net'»«punctuation|, »«constant|params»«punctuation|: { »«constant|name»«punctuation|:» name «punctuation|} }»
+«keyword|output» ids «keyword|array = »«punctuation|[»«keyword|for» s «keyword|in» storage«punctuation|:» s«punctuation|.»«constant|id»«punctuation|] »«comment|/* block */»

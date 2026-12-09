@@ -1,0 +1,18 @@
+// comment
+struct VertexOutput {
+  @builtin(position) position: vec4<f32>,
+  @location(0) uv: vec2<f32>,
+}
+@group(0) @binding(0) var<uniform> time: f32;
+const PI: f32 = 3.14159;
+
+@vertex
+fn vs_main(@builtin(vertex_index) index: u32) -> VertexOutput {
+  var out: VertexOutput;
+  let x = f32(i32(index) - 1);
+  if (x > 0.0) { out.uv = vec2<f32>(x, 1.0); } else { out.uv = vec2<f32>(0.0); }
+  for (var i = 0; i < 3; i++) { out.position.x += sin(time * PI); }
+  return out;
+}
+@fragment
+fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> { return vec4<f32>(in.uv, 0.5, 1.0); }

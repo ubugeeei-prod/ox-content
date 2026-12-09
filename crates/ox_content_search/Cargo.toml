@@ -26,3 +26,28 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 insta = { workspace = true }
+
+[[bench]]
+name = "fuzzy_search"
+harness = false
+
+[[bench]]
+name = "search_ranking"
+harness = false
+
+[[bench]]
+name = "search_scopes"
+harness = false
+
+[[bench]]
+name = "search_materialization"
+harness = false
+
+[[bench]]
+name = "search_allocations"
+harness = false
+
+[[bench]]
+name = "search_tokenization"
+harness = false
+

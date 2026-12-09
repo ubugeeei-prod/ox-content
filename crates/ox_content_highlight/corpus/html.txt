@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo &amp; test</title>
+    <style>
+      .a > b { color: red; }
+    </style>
+  </head>
+  <body class="page" data-x='1'>
+    <!-- comment -->
+    <button type="button" onclick="go(1)" disabled>Go</button>
+    <my-element some-attr="v"><slot name="x"></slot></my-element>
+    <script type="module">
+      const answer = await fetch("/api").then((r) => r.json());
+    </script>
+  </body>
+</html>

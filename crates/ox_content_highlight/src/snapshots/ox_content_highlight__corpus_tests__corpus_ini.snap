@@ -1,0 +1,14 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«comment|; comment»
+«comment|# another comment»
+«punctuation|[»«constant|core»«punctuation|]»
+«constant|editor »«keyword|=» vim
+«constant|autocrlf »«keyword|=» false
+«constant|count »«keyword|=» 42
+
+«punctuation|[»«constant|remote "origin"»«punctuation|]»
+«constant|url »«keyword|=» https://github.com/example/demo.git
+«constant|fetch »«keyword|=» +refs/heads/*:refs/remotes/origin/*

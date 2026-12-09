@@ -1,0 +1,157 @@
+{
+  "kind": "search",
+  "revisions": {
+    "base": "1af11aa44c771a3e65c69305622529a2c67d1112",
+    "measured": "76a7daa51ecc2988c3aaacc10e01869d4095c9e4",
+    "pr_head": "76a7daa51ecc2988c3aaacc10e01869d4095c9e4",
+    "base_ref": "1af11aa44c771a3e65c69305622529a2c67d1112"
+  },
+  "environment": "base=1af11aa44c771a3e65c69305622529a2c67d1112\nmeasured=76a7daa51ecc2988c3aaacc10e01869d4095c9e4\npr_head=76a7daa51ecc2988c3aaacc10e01869d4095c9e4\nbase_ref=1af11aa44c771a3e65c69305622529a2c67d1112\nrustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) 6975P-C\nCPU family:                              6\nModel:                                   173\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5400.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               128 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                480 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+  "corpus": {
+    "generatedAt": "2026-12-08T23:30:46.881Z",
+    "entries": [
+      {
+        "name": "vue-docs",
+        "repo": "https://github.com/vuejs/docs.git",
+        "rev": "main",
+        "sha": "f66b5825d64a722ea6abc6eaae9974aa09c0c109",
+        "license": "MIT",
+        "markdownFiles": 97,
+        "markdownBytes": 921059
+      },
+      {
+        "name": "vite-docs",
+        "repo": "https://github.com/vitejs/vite.git",
+        "rev": "main",
+        "sha": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+        "license": "MIT",
+        "markdownFiles": 33,
+        "markdownBytes": 527668
+      },
+      {
+        "name": "rust-book",
+        "repo": "https://github.com/rust-lang/book.git",
+        "rev": "main",
+        "sha": "c976903459e37407cfa6964530ea3469957b3549",
+        "license": "MIT OR Apache-2.0",
+        "markdownFiles": 375,
+        "markdownBytes": 1349843
+      },
+      {
+        "name": "typescript-handbook",
+        "repo": "https://github.com/microsoft/TypeScript-Website.git",
+        "rev": "v2",
+        "sha": "4d5141c3fdf9c241ee2f1a8cf9042c7334778924",
+        "license": "MIT",
+        "markdownFiles": 133,
+        "markdownBytes": 1929503
+      }
+    ]
+  },
+  "outputSha256": [
+    "e610b1b17ac6e2a67e5a513cc9fb4c8662b401630e340b910c4a1ee843196256  .perf/head-output/documentation.results",
+    "b0467787033f2735fb1bdb838bb1e06aae03f81c4b4bc260a92178ac020bc858  .perf/head-output/documentation.weights",
+    "2a86bfc6fa54189b65708a9b91b3b7178ca18b0a6375cecaf97944e75965ccc6  .perf/head-output/identifiers.results",
+    "1b1f15522dc4e7581a886ccfacde54b4ae330bd5104ff3869c8d751f53b736fe  .perf/head-output/identifiers.weights",
+    "46d3f790ef2be8413c78b18edbb2d9d6f6bd293e52cd1fc6fbd48d517daba3a1  .perf/head-output/unicode.results",
+    "42de84a05b8984a79f8c5de09c7c949423203da08027071fc9fc82e8d426a6fe  .perf/head-output/unicode.weights"
+  ],
+  "rows": [
+    {
+      "fixture": "identifiers",
+      "mode": "distance",
+      "bytes": 230000,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [864329.094, 906852.8, 844067.621, 890994.23, 859117.432, 865858.894, 911196.558],
+        "head": [897191.589, 845488.646, 850887.17, 905336.601, 845024.188, 845654.136, 858626.526]
+      },
+      "baseNs": 865858.894,
+      "headNs": 850887.17,
+      "speedup": 1.0175954280753816,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "identifiers",
+      "mode": "search",
+      "bytes": 230000,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          1825695.976, 1836660.16, 1816992.854, 1816246.073, 1817332.805, 1832162.595, 1825199.39
+        ],
+        "head": [
+          1661499.91, 1664793.433, 1660051.5, 1663512.18, 1669561.578, 1663747.833, 1672246.011
+        ]
+      },
+      "baseNs": 1825199.39,
+      "headNs": 1663747.833,
+      "speedup": 1.0970408819159074,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "documentation",
+      "mode": "distance",
+      "bytes": 441356,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          7933514.0, 8001307.444, 7897902.474, 7951316.611, 7921950.278, 7939661.895, 7971511.778
+        ],
+        "head": [
+          8046672.5, 7919051.368, 7912210.111, 7974091.579, 7928214.778, 7955074.947, 8009569.611
+        ]
+      },
+      "baseNs": 7939661.895,
+      "headNs": 7955074.947,
+      "speedup": 0.9980624881471654,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "documentation",
+      "mode": "search",
+      "bytes": 441356,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [
+          4643314.219, 4813501.613, 4659760.812, 4663772.125, 4676620.844, 4846862.839, 4708597.29
+        ],
+        "head": [
+          4665201.188, 4654616.312, 4659102.594, 4629704.935, 4681550.656, 4648383.812, 4689418.656
+        ]
+      },
+      "baseNs": 4676620.844,
+      "headNs": 4659102.594,
+      "speedup": 1.0037600052041267,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "unicode",
+      "mode": "distance",
+      "bytes": 80,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [1543.046, 1553.489, 1542.107, 1554.433, 1555.84, 1559.987, 1549.935],
+        "head": [1560.916, 1557.193, 1553.918, 1548.291, 1555.542, 1562.863, 1561.788]
+      },
+      "baseNs": 1553.489,
+      "headNs": 1557.193,
+      "speedup": 0.99762136100021,
+      "outputsIdentical": true
+    },
+    {
+      "fixture": "unicode",
+      "mode": "search",
+      "bytes": 80,
+      "rounds": 7,
+      "samplesNanoseconds": {
+        "base": [10444.563, 10442.661, 10437.731, 10444.594, 10518.612, 10514.274, 10507.442],
+        "head": [10046.863, 10028.809, 9998.456, 9945.988, 9982.423, 9972.587, 9972.2]
+      },
+      "baseNs": 10444.594,
+      "headNs": 9982.423,
+      "speedup": 1.0462984788362504,
+      "outputsIdentical": true
+    }
+  ]
+}

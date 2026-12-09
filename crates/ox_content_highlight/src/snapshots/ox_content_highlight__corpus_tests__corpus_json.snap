@@ -1,0 +1,15 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«punctuation|{»
+«comment|  // comments are allowed in jsonc»
+«constant|  "name"»«punctuation|: »«string|"@scope/pkg"»«punctuation|,»
+«constant|  "version"»«punctuation|: »«string|"1.0.0"»«punctuation|,»
+«constant|  "private"»«punctuation|: »«constant|true»«punctuation|,»
+«constant|  "count"»«punctuation|: »«constant|42»«punctuation|,»
+«constant|  "ratio"»«punctuation|: »«constant|-1.5e3»«punctuation|,»
+«constant|  "nothing"»«punctuation|: »«constant|null»«punctuation|,»
+«constant|  "escaped"»«punctuation|: »«string|"line»«constant|\n»«string|break »«constant|\"»«string|quoted»«constant|\"»«string| é"»«punctuation|,»
+«constant|  "nested"»«punctuation|: { »«constant|"list"»«punctuation|: [»«constant|1»«punctuation|, »«string|"two"»«punctuation|, »«constant|false»«punctuation|, {}], »«constant|"empty"»«punctuation|: [] }»
+«punctuation|}»

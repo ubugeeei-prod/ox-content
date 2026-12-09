@@ -1,5 +1,6 @@
 use super::super::line_scan::line_end;
 use super::Parser;
+use crate::parser::fast_trim::FastTrim;
 
 pub(super) struct DefinitionBodyLine {
     pub(super) body_start: usize,
@@ -12,7 +13,7 @@ impl Parser<'_> {
     }
 
     pub(super) fn is_blank_line_at(&self, line_start: usize) -> bool {
-        self.line_at(line_start).trim().is_empty()
+        self.line_at(line_start).trim_ws().is_empty()
     }
 
     pub(super) fn skip_blank_lines_from(&self, mut cursor: usize) -> usize {

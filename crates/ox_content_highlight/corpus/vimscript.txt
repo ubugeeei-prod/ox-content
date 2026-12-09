@@ -1,0 +1,21 @@
+" comment
+set nocompatible
+let g:mapleader = ' '
+let s:count = 10
+function! s:Run(cmd, ...) abort
+  let l:output = execute(a:cmd)
+  if empty(l:output) || a:0 > 1
+    echoerr 'empty: ' . a:cmd
+    return v:false
+  endif
+  for item in split(l:output, "\n")
+    echo item
+  endfor
+  return 1
+endfunction
+nnoremap <silent> <leader>r :call <SID>Run('ls')<CR>
+augroup demo
+  autocmd!
+  autocmd BufWritePre *.ts call s:Run('fmt')
+augroup END
+command! -nargs=1 Greet echo <q-args>

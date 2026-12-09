@@ -76,6 +76,7 @@ jobs:
       - name: Benchmark base and head on the same corpus
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           git worktree add --detach /tmp/ox-lint-base "$BASE_SHA"
@@ -83,12 +84,11 @@ jobs:
           cp crates/ox_content_markdown_lint/benches/throughput.rs /tmp/ox-lint-base/crates/ox_content_markdown_lint/benches/throughput.rs
           python3 tools/scripts/prepare-lint-benchmark.py /tmp/ox-lint-base/crates/ox_content_markdown_lint/Cargo.toml
           mkdir -p lint-perf
-          LINT_BENCH_THREADS=1 cargo bench --manifest-path /tmp/ox-lint-base/Cargo.toml -p ox_content_markdown_lint --bench throughput > lint-perf/base-1.json
-          LINT_BENCH_THREADS=1 cargo bench --locked -p ox_content_markdown_lint --bench throughput > lint-perf/head-1.json
-          LINT_BENCH_THREADS=8 cargo bench --locked -p ox_content_markdown_lint --bench throughput > lint-perf/head-8.json
-          LINT_BENCH_CORPUS=japanese LINT_BENCH_THREADS=1 cargo bench --manifest-path /tmp/ox-lint-base/Cargo.toml -p ox_content_markdown_lint --bench throughput > lint-perf/japanese-base-1.json
-          LINT_BENCH_CORPUS=japanese LINT_BENCH_THREADS=1 cargo bench --locked -p ox_content_markdown_lint --bench throughput > lint-perf/japanese-head-1.json
-          LINT_BENCH_CORPUS=japanese LINT_BENCH_THREADS=8 cargo bench --locked -p ox_content_markdown_lint --bench throughput > lint-perf/japanese-head-8.json
+          cargo bench --manifest-path /tmp/ox-lint-base/Cargo.toml -p ox_content_markdown_lint --bench throughput --no-run --message-format=json > lint-perf/base-build.jsonl
+          cargo bench --locked -p ox_content_markdown_lint --bench throughput --no-run --message-format=json > lint-perf/head-build.jsonl
+          { rustc -Vv; lscpu; } > lint-perf/environment.txt
+          python3 -m unittest discover -s tools/scripts -p test_paired_lint_benchmark.py
+          python3 tools/scripts/run-paired-lint-benchmark.py lint-perf/base-build.jsonl lint-perf/head-build.jsonl lint-perf
 
       - name: Measure all 53 native markdownlint rules
         run: |
@@ -100,8 +100,8 @@ jobs:
       - name: Measure CLI including file reads and stdout
         run: |
           cargo build --locked --release --manifest-path /tmp/ox-lint-base/Cargo.toml -p ox_content_cli --bin oxct
-          python3 tools/scripts/benchmark-markdown-lint.py /tmp/ox-lint-base/target/release/oxct > lint-perf/cli-base.json
           cargo build --locked --release -p ox_content_cli --bin oxct
+          python3 tools/scripts/benchmark-markdown-lint.py /tmp/ox-lint-base/target/release/oxct > lint-perf/cli-base.json
           python3 tools/scripts/benchmark-markdown-lint.py target/release/oxct > lint-perf/cli.json
           python3 tools/scripts/benchmark-markdown-lint.py target/release/oxct markdownlint > lint-perf/cli-markdownlint.json
           python3 tools/scripts/report-lint-benchmark.py lint-perf >> "$GITHUB_STEP_SUMMARY"

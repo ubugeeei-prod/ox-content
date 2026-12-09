@@ -1,0 +1,16 @@
+@charset "utf-8";
+@import url("theme.css") layer(base);
+:root { --brand: #ff0066; --gap: calc(1rem + 2px); }
+/* comment */
+@media (min-width: 640px) and (prefers-color-scheme: dark) {
+  .card:hover > a[href^="http"]:not(.plain)::after,
+  #main ul li:nth-child(2n + 1) {
+    color: var(--brand, rgb(255 0 102 / 50%));
+    margin: 0 auto -1.5rem !important;
+    content: "\2192";
+    transition: opacity 0.2s ease-in-out;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@font-face { font-family: "X"; src: url(x.woff2) format("woff2"); }

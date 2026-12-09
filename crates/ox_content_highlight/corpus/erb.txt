@@ -1,0 +1,7 @@
+<%# comment %>
+<ul class="list">
+  <% @items.each do |item| %>
+    <li><%= link_to item.name, item_path(item), class: "link" %></li>
+  <% end %>
+</ul>
+<%== raw_html %>

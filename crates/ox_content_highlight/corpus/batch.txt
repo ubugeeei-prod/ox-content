@@ -1,0 +1,19 @@
+@echo off
+REM comment
+:: another comment
+setlocal EnableDelayedExpansion
+set "NAME=%~1"
+set /a COUNT=1+2
+if "%NAME%"=="" (
+    echo Usage: %~nx0 name
+    exit /b 1
+) else if exist "%NAME%.txt" (
+    type "%NAME%.txt" > nul 2>&1
+)
+for %%f in (*.md) do (
+    echo %%f !COUNT!
+)
+goto :done
+:done
+call :helper arg
+endlocal & exit /b %ERRORLEVEL%

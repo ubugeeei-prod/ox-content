@@ -1,3 +1,4 @@
+use crate::parser::fast_trim::FastTrim;
 use ox_content_ast::{BlockQuote, Node, Span};
 
 use super::Parser;
@@ -166,7 +167,7 @@ impl<'a> Parser<'a> {
     /// though they cannot interrupt one: a bare list marker opens an
     /// (empty) list block when the quote marker is imagined present.
     fn quote_lazy_blocked(trimmed: &str) -> bool {
-        let line = trimmed.trim_end();
+        let line = trimmed.trim_ws_end();
         Self::try_parse_list_line(line) && {
             let after_digits = line.trim_start_matches(|ch: char| ch.is_ascii_digit());
             let after_marker = after_digits.trim_start_matches(['-', '*', '+', '.', ')']);

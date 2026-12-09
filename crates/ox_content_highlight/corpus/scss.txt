@@ -1,0 +1,16 @@
+@use "sass:math";
+$brand: #ff0066;
+$gap: 1.5rem !default;
+@mixin rounded($radius: 4px) { border-radius: $radius; }
+// line comment
+.card {
+  color: darken($brand, 10%);
+  margin: math.div($gap, 2) auto;
+  @include rounded(8px);
+  &:hover { color: lighten($brand, 10%); }
+  &--active { width: calc(100% - #{$gap}); }
+  @media (min-width: 640px) { padding: $gap; }
+  @each $name, $size in (sm: 1, lg: 2) { .w-#{$name} { width: $size * 1rem; } }
+}
+@function double($n) { @return $n * 2; }
+%placeholder { @extend .card; }

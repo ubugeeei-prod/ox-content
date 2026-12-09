@@ -1,0 +1,25 @@
+# comment
+%YAML 1.2
+---
+name: demo
+enabled: true
+disabled: no
+count: 42
+ratio: 0.5
+nothing: null
+empty: ~
+date: 2024-01-01
+"quoted key": 'single'
+anchors: &base { a: 1, b: [x, y] }
+merged:
+  <<: *base
+  multi: |
+    literal block
+    second line
+  folded: >-
+    folded text
+steps:
+  - run: echo "hi"
+    if: ${{ github.event_name == 'push' }}
+  - !!str tagged
+...
