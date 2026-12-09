@@ -144,6 +144,77 @@ or development route-catalogue pass. Use the same key from `routes(ctx)` and
 `outputs(ctx)` to reuse a host-owned content artifact without module-global
 mutable state. Rejected loaders are evicted so the next call can retry.
 
+## File-based pages
+
+Set `pages` to route page modules from a directory instead of listing them in
+`routes`. `host` becomes optional; when both are set, page routes come first and
+a host route with the same URL is an error.
+
+```ts
+oxContentCustomHost({
+  pages: "src/pages", // or { dir, entries, extensions, filter }
+  host: "./src/site-host.ts", // optional: notFound, outputs, extra routes
+});
+```
+
+| File                                       | URL              | Output                  |
+| ------------------------------------------ | ---------------- | ----------------------- |
+| `index.ts`                                 | `/`              | `index.html`            |
+| `about.ts` or `about/index.ts`             | `/about/`        | `about/index.html`      |
+| `404.html.ts` or `404.html/index.ts`       | `/404.html`      | `404.html`              |
+| `feed.xml.ts`                              | `/feed.xml`      | `feed.xml`              |
+| `blog/[slug].ts` or `blog/[slug]/index.ts` | `/blog/:slug/`   | `blog/:slug/index.html` |
+| `blog/[slug].md.ts`                        | `/blog/:slug.md` | `blog/:slug.md`         |
+| `docs/[...rest].ts`                        | `/docs/*`        | `docs/*/index.html`     |
+
+Page files end in `.ts`, `.mts`, `.js`, or `.mjs`. Files or directories whose
+name starts with `_` or `.`, declaration files, and `*.test.*` / `*.spec.*`
+files are never pages, so `_layout.ts` or `_data/` can live next to them, as can
+non-script files such as `.svelte` or `.css`. Set `entries: "index"` to route
+only `index.*` files and treat sibling modules such as `data.ts` as colocated
+code, or pass `filter(filePath)` to skip more.
+
+A page exports `render(ctx, { params, props })`, or a default function with the
+same signature. `ctx` is the usual render context plus `pathname` (including the
+Vite base), `outputPath`, `params`, and `props`, so pages do not repeat their
+own URL. `render` may return a render result, a `Response`, or an HTML string.
+Dynamic pages also export `getStaticPaths(ctx)`, which receives the routes
+context (including `ctx.memo`) and returns `{ params, props? }` entries:
+
+```ts
+// src/pages/blog/[slug]/index.ts
+import type {
+  OxContentFilePageGetStaticPaths,
+  OxContentFilePageRender,
+} from "@ox-content/vite-plugin/custom-host";
+
+type Params = { slug: string };
+type Props = { title: string; html: string };
+
+export const getStaticPaths: OxContentFilePageGetStaticPaths<Params, Props> = async (ctx) => {
+  const posts = await ctx.memo("posts", () => loadPosts());
+  return posts.map((post) => ({ params: { slug: post.slug }, props: post }));
+};
+
+export const render: OxContentFilePageRender<Params, Props> = (ctx, { props }) => ({
+  html: `<!doctype html><title>${props.title}</title>${props.html}`,
+  title: props.title,
+});
+```
+
+When two pages produce the same URL, the more specific one wins: static
+segments before `[param]`, `[param]` before `[...rest]`. Two files with the same
+shape, such as `about.ts` and `about/index.ts`, are an error. Params are
+percent-encoded in the URL, may not contain `/` (except in `[...rest]`), and
+may not be `.` or `..`.
+
+In development the pages directory is a route dependency: adding, renaming,
+editing, or deleting a page re-plans routes without restarting Vite.
+`getStaticPaths()` runs when the route catalogue is planned, but pages still
+render only when requested. Builds render every expanded route through the
+normal writer, so outputs, feeds, minification, and stylesheets behave as they
+do for `routes`.
+
 ## Markdown renderer
 
 Every custom-host context exposes `ctx.markdown.render()` for hosts that read

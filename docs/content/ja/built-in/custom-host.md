@@ -111,6 +111,76 @@ route が優先されます。存在しない feed path は host の `notFound()
 through し、失敗した feed render は cache しないため、source や module error を
 直したあとの次の一致リクエストで再試行できます。
 
+## ファイルベースのページ
+
+`pages` を設定すると、`routes` に並べる代わりにディレクトリ内の page module から
+route を作ります。このとき `host` は省略できます。両方を設定した場合は page route
+が先に並び、同じ URL の host route があるとエラーになります。
+
+```ts
+oxContentCustomHost({
+  pages: "src/pages", // または { dir, entries, extensions, filter }
+  host: "./src/site-host.ts", // 任意: notFound、outputs、追加 route
+});
+```
+
+| ファイル                                       | URL              | 出力                    |
+| ---------------------------------------------- | ---------------- | ----------------------- |
+| `index.ts`                                     | `/`              | `index.html`            |
+| `about.ts` または `about/index.ts`             | `/about/`        | `about/index.html`      |
+| `404.html.ts` または `404.html/index.ts`       | `/404.html`      | `404.html`              |
+| `feed.xml.ts`                                  | `/feed.xml`      | `feed.xml`              |
+| `blog/[slug].ts` または `blog/[slug]/index.ts` | `/blog/:slug/`   | `blog/:slug/index.html` |
+| `blog/[slug].md.ts`                            | `/blog/:slug.md` | `blog/:slug.md`         |
+| `docs/[...rest].ts`                            | `/docs/*`        | `docs/*/index.html`     |
+
+page になるのは `.ts`、`.mts`、`.js`、`.mjs` のファイルです。名前が `_` か `.` で
+始まるファイルやディレクトリ、型宣言ファイル、`*.test.*` / `*.spec.*` は page に
+なりません。そのため `_layout.ts` や `_data/`、`.svelte` や `.css` のような
+script 以外のファイルを隣に置けます。`entries: "index"` にすると `index.*` だけを
+route にし、`data.ts` などの兄弟 module は同居コードとして扱います。さらに除外
+したいときは `filter(filePath)` を渡します。
+
+page は `render(ctx, { params, props })`、または同じ signature の default function
+を export します。`ctx` は通常の render context に `pathname`（Vite base 込み）、
+`outputPath`、`params`、`props` を足したもので、page が自分の URL を書き直す必要は
+ありません。`render` は render result、`Response`、HTML 文字列のどれかを返せます。
+動的 page は `getStaticPaths(ctx)` も export します。これは routes context
+（`ctx.memo` を含む）を受け取り、`{ params, props? }` の配列を返します。
+
+```ts
+// src/pages/blog/[slug]/index.ts
+import type {
+  OxContentFilePageGetStaticPaths,
+  OxContentFilePageRender,
+} from "@ox-content/vite-plugin/custom-host";
+
+type Params = { slug: string };
+type Props = { title: string; html: string };
+
+export const getStaticPaths: OxContentFilePageGetStaticPaths<Params, Props> = async (ctx) => {
+  const posts = await ctx.memo("posts", () => loadPosts());
+  return posts.map((post) => ({ params: { slug: post.slug }, props: post }));
+};
+
+export const render: OxContentFilePageRender<Params, Props> = (ctx, { props }) => ({
+  html: `<!doctype html><title>${props.title}</title>${props.html}`,
+  title: props.title,
+});
+```
+
+複数の page が同じ URL を作った場合は、より具体的なものが優先されます（静的
+segment、`[param]`、`[...rest]` の順）。`about.ts` と `about/index.ts` のように同じ
+形の route を持つファイルが 2 つあるとエラーです。params は URL では
+percent-encode され、`/` を含められず（`[...rest]` は除く）、`.` や `..` にも
+できません。
+
+開発中は pages ディレクトリが route dependency になるので、page の追加・rename・
+編集・削除で Vite を再起動せずに route を再計画します。`getStaticPaths()` は route
+catalogue を作るときに走りますが、各 page の render はリクエストされたときだけです。
+build では展開したすべての route を通常の writer で描画するので、outputs、feed、
+minify、stylesheet は `routes` と同じように動きます。
+
 ## Markdown renderer
 
 すべての独自ホスト context には `ctx.markdown.render()` があります。host が

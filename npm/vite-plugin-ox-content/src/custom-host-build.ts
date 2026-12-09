@@ -1,3 +1,4 @@
+import { loadCustomHost } from "./custom-host-pages";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { ResolvedConfig, ViteDevServer } from "vite";
@@ -12,7 +13,6 @@ import {
   createOutputsContext,
   createRoutesContext,
   createHostLoaderServer,
-  loadHost,
   loadOutputs,
   loadRoutes,
 } from "./custom-host-loader";
@@ -85,7 +85,7 @@ export async function runCustomHostBuild(
       context: baseContext,
     });
     loadCollectionManifest = () => collectionAssets.manifest();
-    const host = await loadHost(input.host, loadModule, root);
+    const host = await loadCustomHost(input, loadModule, root);
     const memo = createContextMemo();
     const routes = await loadRoutes(host, createRoutesContext(baseContext, memo));
     const outputData = options.feeds?.enabled
