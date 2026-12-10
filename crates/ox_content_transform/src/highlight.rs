@@ -10,7 +10,7 @@ pub use blocks::{
     HighlightedDocument, PendingBlock, apply_pending_highlights, highlight_code_blocks,
 };
 
-use scan::{collect_pre_blocks, find_next_start_tag};
+use scan::{collect_pre_blocks, find_next_start_tag, find_next_tag_bounds};
 use tag::ParsedAttribute;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,34 +39,39 @@ fn extract_code_block_metadata(original_block: &str) -> CodeBlockMetadata {
     let mut language = None;
     let mut lines = Vec::new();
 
-    while let Some(tag_match) = find_next_start_tag(original_block, index) {
-        match tag_match.tag.name.as_str() {
+    while let Some(bounds) = find_next_tag_bounds(original_block, index) {
+        index = bounds.end;
+        if !matches!(bounds.name(original_block), "pre" | "code" | "span") {
+            continue;
+        }
+        let Some(tag) = bounds.parse(original_block) else {
+            continue;
+        };
+        match tag.name.as_str() {
             "pre" if pre_classes.is_empty() => {
-                pre_classes = tag_match.tag.class_names();
-                pre_data_attributes = tag_match.tag.data_attributes();
+                pre_classes = tag.class_names();
+                pre_data_attributes = tag.data_attributes();
             }
             "code" if code_classes.is_empty() => {
-                code_classes = tag_match.tag.class_names();
-                code_data_attributes = tag_match.tag.data_attributes();
+                code_classes = tag.class_names();
+                code_data_attributes = tag.data_attributes();
                 language = code_classes
                     .iter()
                     .find_map(|class_name| class_name.strip_prefix("language-"))
                     .map(ToString::to_string);
             }
             "span" => {
-                let class_names = tag_match.tag.class_names();
+                let class_names = tag.class_names();
                 if class_names.iter().any(|class_name| class_name == "line") {
                     lines.push(LineMetadata {
                         class_names,
-                        id: tag_match.tag.attribute_value("id").map(ToString::to_string),
-                        data_attributes: tag_match.tag.data_attributes(),
+                        id: tag.attribute_value("id").map(ToString::to_string),
+                        data_attributes: tag.data_attributes(),
                     });
                 }
             }
             _ => {}
         }
-
-        index = tag_match.end;
     }
 
     CodeBlockMetadata {
@@ -103,12 +108,27 @@ fn merge_highlighted_code_block(
     let mut code_updated = false;
     let mut line_index = 0;
 
-    while let Some(tag_match) = find_next_start_tag(highlighted_block, index) {
-        merged.push_str(&highlighted_block[index..tag_match.start]);
+    while let Some(bounds) = find_next_tag_bounds(highlighted_block, index) {
+        merged.push_str(&highlighted_block[index..bounds.start]);
+        index = bounds.end;
+        let raw = bounds.raw(highlighted_block);
 
-        let mut tag = tag_match.tag;
+        // Only the wrapper and the line spans take the original's metadata.
+        // Everything else — the color runs, which are most of a block — is
+        // copied as it stands, so it is never parsed. A span without the text
+        // `class` anywhere in it cannot have a class attribute.
+        let wanted = match bounds.name(highlighted_block) {
+            "pre" => !pre_updated,
+            "code" => !code_updated,
+            "span" => mentions_class(raw),
+            _ => false,
+        };
+        let Some(mut tag) = wanted.then(|| bounds.parse(highlighted_block)).flatten() else {
+            merged.push_str(raw);
+            continue;
+        };
         match tag.name.as_str() {
-            "pre" if !pre_updated => {
+            "pre" => {
                 tag.merge_class_names(&metadata.pre_classes);
                 tag.merge_data_attributes(&metadata.pre_data_attributes);
                 if let Some(language) = pre_language {
@@ -117,7 +137,7 @@ fn merge_highlighted_code_block(
                 merged.push_str(&tag.to_html());
                 pre_updated = true;
             }
-            "code" if !code_updated => {
+            "code" => {
                 if !metadata.code_classes.is_empty() {
                     tag.set_class_names(&metadata.code_classes);
                 }
@@ -128,7 +148,7 @@ fn merge_highlighted_code_block(
                 merged.push_str(&tag.to_html());
                 code_updated = true;
             }
-            "span" => {
+            _ => {
                 let is_line = tag.class_names().iter().any(|class_name| class_name == "line");
                 if is_line {
                     if let Some(line_metadata) = metadata.lines.get(line_index) {
@@ -141,17 +161,24 @@ fn merge_highlighted_code_block(
                     line_index += 1;
                     merged.push_str(&tag.to_html());
                 } else {
-                    merged.push_str(&highlighted_block[tag_match.start..tag_match.end]);
+                    merged.push_str(raw);
                 }
             }
-            _ => merged.push_str(&highlighted_block[tag_match.start..tag_match.end]),
         }
-
-        index = tag_match.end;
     }
 
     merged.push_str(&highlighted_block[index..]);
     merged
+}
+
+/// Whether `raw` contains `class` anywhere, which a tag with a class
+/// attribute must.
+///
+/// Asked of every color span in a block, so it looks for the `c`s with
+/// `memchr` rather than building a substring searcher each time.
+fn mentions_class(raw: &str) -> bool {
+    let bytes = raw.as_bytes();
+    memchr::memchr_iter(b'c', bytes).any(|at| bytes[at..].starts_with(b"class"))
 }
 
 /// The class list and inner markup of the `<code>` inside a highlighted block.
