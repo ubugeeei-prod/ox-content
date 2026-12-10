@@ -1,5 +1,6 @@
 //! Search index data structures.
 
+use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 
 use serde::{Deserialize, Serialize};
@@ -142,52 +143,18 @@ impl SearchIndexBuilder {
     /// Builds the search index.
     #[must_use]
     pub fn build(self) -> SearchIndex {
+        // Tokenizing a document needs nothing from any other document, and it
+        // is most of the build, so documents are tokenized in parallel. They
+        // are merged in document order, so `index` and `df` see the same
+        // insertions as a sequential pass and serialize identically.
+        let per_document: Vec<_> = self.documents.par_iter().map(document_terms).collect();
+
         let mut index: FxHashMap<String, Vec<Posting>> = FxHashMap::default();
         let mut df: FxHashMap<String, usize> = FxHashMap::default();
         let mut total_length = 0usize;
 
-        for (doc_idx, doc) in self.documents.iter().enumerate() {
-            let mut doc_terms: FxHashMap<String, (u32, Field)> = FxHashMap::default();
-
-            // Index title
-            for token in tokenize(&doc.title) {
-                doc_terms
-                    .entry(token)
-                    .and_modify(|(count, _)| *count += 1)
-                    .or_insert((1, Field::Title));
-            }
-
-            // Index headings
-            for heading in &doc.headings {
-                for token in tokenize(heading) {
-                    doc_terms
-                        .entry(token)
-                        .and_modify(|(count, _)| *count += 1)
-                        .or_insert((1, Field::Heading));
-                }
-            }
-
-            // Index body
-            let body_tokens = tokenize(&doc.body);
-            total_length += body_tokens.len();
-            for token in body_tokens {
-                doc_terms
-                    .entry(token)
-                    .and_modify(|(count, _)| *count += 1)
-                    .or_insert((1, Field::Body));
-            }
-
-            // Index code
-            for code in &doc.code {
-                for token in tokenize(code) {
-                    doc_terms
-                        .entry(token)
-                        .and_modify(|(count, _)| *count += 1)
-                        .or_insert((1, Field::Code));
-                }
-            }
-
-            // Update document frequency and inverted index
+        for (doc_idx, (doc_terms, body_length)) in per_document.into_iter().enumerate() {
+            total_length += body_length;
             for (term, (tf, field)) in doc_terms {
                 *df.entry(term.clone()).or_insert(0) += 1;
                 index.entry(term).or_default().push(Posting { doc_idx, tf, field });
@@ -200,6 +167,36 @@ impl SearchIndexBuilder {
 
         SearchIndex { documents: self.documents, index, df, avg_dl, doc_count }
     }
+}
+
+/// Each term of `doc` with its frequency and the first field it appeared in,
+/// and the document's length in body tokens.
+fn document_terms(doc: &SearchDocument) -> (FxHashMap<String, (u32, Field)>, usize) {
+    let mut doc_terms: FxHashMap<String, (u32, Field)> = FxHashMap::default();
+    let mut add = |token: String, field: Field| {
+        doc_terms.entry(token).and_modify(|(count, _)| *count += 1).or_insert((1, field));
+    };
+
+    for token in tokenize(&doc.title) {
+        add(token, Field::Title);
+    }
+    for heading in &doc.headings {
+        for token in tokenize(heading) {
+            add(token, Field::Heading);
+        }
+    }
+    let body_tokens = tokenize(&doc.body);
+    let body_length = body_tokens.len();
+    for token in body_tokens {
+        add(token, Field::Body);
+    }
+    for code in &doc.code {
+        for token in tokenize(code) {
+            add(token, Field::Code);
+        }
+    }
+
+    (doc_terms, body_length)
 }
 
 #[cfg(test)]

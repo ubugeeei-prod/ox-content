@@ -1877,6 +1877,7 @@ dependencies = [
  "ox_content_ast",
  "ox_content_parser",
  "ox_content_transform",
+ "rayon",
  "rustc-hash",
  "serde",
  "serde_json",
