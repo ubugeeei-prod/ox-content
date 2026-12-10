@@ -43,16 +43,16 @@ pub fn generate_ssg_html_pages(
     let team = convert_team(config.team.clone());
     let ssg_nav_groups = convert_nav_groups(nav_groups);
     let ssg_config = convert_ssg_config(config);
+    let sidebar = ox_content_ssg::SidebarCache::new(&ssg_nav_groups, auto_navigation);
 
     page_datas
         .into_iter()
         .map(|page_data| {
             let ssg_page_data = convert_ssg_page_data(page_data, &team);
-            map_html_result(ox_content_ssg::generate_html_result_with_auto_navigation(
+            map_html_result(ox_content_ssg::generate_html_result_with_sidebar(
                 &ssg_page_data,
-                &ssg_nav_groups,
+                &sidebar,
                 &ssg_config,
-                auto_navigation,
             ))
         })
         .collect()
@@ -75,16 +75,16 @@ pub fn generate_ssg_html_pages_externalized(
     let team = convert_team(config.team.clone());
     let ssg_nav_groups = convert_nav_groups(nav_groups);
     let ssg_config = convert_ssg_config(config);
+    let sidebar = ox_content_ssg::SidebarCache::new(&ssg_nav_groups, auto_navigation);
     let mut externalizer = ox_content_ssg::SharedAssetExternalizer::new(&out_dir, &base);
     let mut pages = Vec::with_capacity(requests.len());
 
     for request in requests {
         let ssg_page_data = convert_ssg_page_data(request.page_data, &team);
-        let generated = ox_content_ssg::generate_html_result_with_auto_navigation(
+        let generated = ox_content_ssg::generate_html_result_with_sidebar(
             &ssg_page_data,
-            &ssg_nav_groups,
+            &sidebar,
             &ssg_config,
-            auto_navigation,
         );
         let page = externalizer.externalize_page(ox_content_ssg::GeneratedHtmlPage {
             input_path: request.input_path,

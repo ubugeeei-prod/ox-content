@@ -1,4 +1,5 @@
 use super::head::HeadDiagnostic;
+use super::nav_cache::{Sidebar, SidebarCache};
 use super::page::{NavGroup, PageData, SsgConfig};
 use super::render_inner::generate_html_inner;
 
@@ -32,6 +33,18 @@ pub fn generate_html_result_with_auto_navigation(
     config: &SsgConfig,
     auto_navigation: bool,
 ) -> GeneratedHtml {
-    let generated = generate_html_inner(page_data, nav_groups, config, auto_navigation);
+    let sidebar = Sidebar::Direct { nav_groups, auto_navigation };
+    let generated = generate_html_inner(page_data, &sidebar, config);
+    GeneratedHtml { html: generated.html, diagnostics: generated.head.diagnostics }
+}
+
+/// Same as [`generate_html_result_with_auto_navigation`] for one page of a
+/// batch: every page given the same `sidebar` shares its rendered navigation.
+pub fn generate_html_result_with_sidebar(
+    page_data: &PageData,
+    sidebar: &SidebarCache<'_>,
+    config: &SsgConfig,
+) -> GeneratedHtml {
+    let generated = generate_html_inner(page_data, &Sidebar::Cached(sidebar), config);
     GeneratedHtml { html: generated.html, diagnostics: generated.head.diagnostics }
 }
