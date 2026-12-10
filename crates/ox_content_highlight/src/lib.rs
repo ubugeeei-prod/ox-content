@@ -18,6 +18,7 @@
 //! ```
 
 mod languages;
+mod mdx;
 mod notation;
 mod query;
 mod render;
@@ -50,6 +51,9 @@ use tree_sitter_highlight::Highlighter;
 pub fn highlight_to_html(code: &str, lang: &str) -> Option<String> {
     if languages::is_plain(lang) {
         return Some(render::render_plain(code));
+    }
+    if languages::is_mdx(lang) {
+        return mdx::highlight(code);
     }
     let config = languages::config_for(lang, code)?;
     let mut highlighter = Highlighter::new();
@@ -121,5 +125,7 @@ pub fn syntax_tree(code: &str, lang: &str) -> Option<String> {
 /// Whether a fenced code block tagged `lang` will be highlighted.
 #[must_use]
 pub fn supports(lang: &str) -> bool {
-    languages::is_plain(lang) || languages::config_for(lang, "").is_some()
+    languages::is_plain(lang)
+        || languages::is_mdx(lang)
+        || languages::config_for(lang, "").is_some()
 }
