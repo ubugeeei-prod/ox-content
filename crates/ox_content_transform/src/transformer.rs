@@ -29,7 +29,7 @@ use toc::extract_toc;
 use crate::{
     SanitizeOptions, TransformOptions, TransformResult,
     features::{self, TransformFeatureOptions},
-    mdx_metadata::extract_mdx_metadata,
+    mdx_metadata::{MdxMetadata, extract_mdx_metadata},
 };
 
 const PREPARED_SOURCE_PAYLOAD_VERSION: u32 = 1;
@@ -101,6 +101,8 @@ impl MarkdownTransformer {
                 &document,
                 serde_json::to_string(&prepared.frontmatter).unwrap_or_else(|_| "{}".to_string()),
                 errors,
+                // Only an MDX parse produces the nodes the metadata comes from.
+                self.parser_options.mdx,
             ),
             Err(error) => TransformResult {
                 html: String::new(),
@@ -179,7 +181,8 @@ impl MarkdownTransformer {
             }
         };
 
-        self.finish(&document, frontmatter_json.to_string(), Vec::new())
+        // A hook may hand back MDX nodes whatever the parser options say.
+        self.finish(&document, frontmatter_json.to_string(), Vec::new(), true)
     }
 
     pub fn transform_mdast_raw(&self, source: &str) -> ox_content_mdast::transfer::Result<Vec<u8>> {
@@ -230,8 +233,12 @@ impl MarkdownTransformer {
         document: &Document<'_>,
         frontmatter: String,
         mut errors: Vec<String>,
+        may_hold_mdx: bool,
     ) -> TransformResult {
-        let metadata = extract_mdx_metadata(document);
+        // Imports, exports and components are read from MDX nodes alone, so
+        // a document that cannot hold one is not walked for them.
+        let metadata =
+            if may_hold_mdx { extract_mdx_metadata(document) } else { MdxMetadata::default() };
         let mut renderer = HtmlRenderer::with_options(self.renderer_options.clone());
         renderer.set_island_loads(island_loads::island_loads(&metadata.imports, &mut errors));
         let mut html = renderer.render(document);
