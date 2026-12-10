@@ -9,6 +9,7 @@ use ox_content_transform::transformer::parse_frontmatter;
 use ox_content_transform::{
     ConditionalBlockOptions, PublishStateOptions, TransformOptions, classify_publish_state,
 };
+use rayon::prelude::*;
 
 use crate::{DocumentIndexer, SearchDocument, SearchIndexBuilder};
 
@@ -153,21 +154,27 @@ pub fn build_search_index_from_directory_with_options(
             ..Default::default()
         })
     });
-    let documents =
-        crate::collect_markdown_files(src_dir, extensions).into_iter().filter_map(|file| {
-            let source = fs::read_to_string(&file).ok()?;
+    // Reading and parsing each file is independent of every other file, and
+    // it is most of the build: a large site re-parses thousands of pages
+    // here. Rayon keeps the documents in file order, so the index is the same
+    // as a sequential pass produces.
+    let files = crate::collect_markdown_files(src_dir, extensions);
+    let documents: Vec<SearchDocument> = files
+        .par_iter()
+        .filter_map(|file| {
+            let source = fs::read_to_string(file).ok()?;
             if let Some(publish_state) = publish_state {
                 let (_, frontmatter) = parse_frontmatter(&source);
                 if !classify_publish_state(&frontmatter, publish_state).listed {
                     return None;
                 }
             }
-            let id = search_document_id(src_path, &file, extensions);
+            let id = search_document_id(src_path, file, extensions);
             let url = search_document_url(base, &id, page_extension);
 
             let mut parser_options = default_parser_options.clone();
             parser_options.mdx = options.and_then(|opts| opts.mdx).unwrap_or_else(|| {
-                Path::new(&file)
+                Path::new(file)
                     .extension()
                     .and_then(|extension| extension.to_str())
                     .is_some_and(|extension| extension.eq_ignore_ascii_case("mdx"))
@@ -180,7 +187,8 @@ pub fn build_search_index_from_directory_with_options(
                 parser_options,
                 transform_options.as_ref(),
             ))
-        });
+        })
+        .collect();
 
     build_search_index_json(documents)
 }
