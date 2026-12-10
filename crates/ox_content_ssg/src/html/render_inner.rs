@@ -14,7 +14,8 @@ use super::heading_permalinks::{push_heading_permalink_body_class, push_heading_
 use super::json_ld::render_json_ld;
 use super::locale_switcher::{render_locale_switcher, render_mobile_locale_switcher};
 use super::mpa_navigation::{MPA_NAVIGATION_CSS, THEME_BOOTSTRAP_JS, view_transitions_enabled};
-use super::nav::{generate_page_nav_html, sidebar_bootstrap_js};
+use super::nav::sidebar_bootstrap_js;
+use super::nav_cache::Sidebar;
 use super::not_by_ai::push_not_by_ai_css;
 use super::page_js::{PageJsInput, assemble_page_js};
 use super::pagination::resolve_pager;
@@ -31,8 +32,8 @@ use super::utils::{
 };
 use super::{
     CITATIONS_CSS, CONTRIBUTORS_CSS, ENTRY_CSS, FILE_TREE_CSS, GITHUB_CSS, GRAPHVIZ_CSS,
-    IMAGE_GALLERY_CSS, ISLAND_CSS, MERMAID_CSS, NavGroup, OGP_CSS, PageData, PageTemplate,
-    SOCIAL_CSS, SOCIAL_TWEET_FULL_CSS, SSG_CSS, SsgConfig, TABS_CSS, TIMELINE_CSS, YOUTUBE_CSS,
+    IMAGE_GALLERY_CSS, ISLAND_CSS, MERMAID_CSS, OGP_CSS, PageData, PageTemplate, SOCIAL_CSS,
+    SOCIAL_TWEET_FULL_CSS, SSG_CSS, SsgConfig, TABS_CSS, TIMELINE_CSS, YOUTUBE_CSS,
 };
 
 pub(super) struct GeneratedPage {
@@ -42,21 +43,17 @@ pub(super) struct GeneratedPage {
 
 pub(super) fn generate_html_inner(
     page_data: &PageData,
-    nav_groups: &[NavGroup],
+    sidebar: &Sidebar<'_>,
     config: &SsgConfig,
-    auto_navigation: bool,
 ) -> GeneratedPage {
+    let nav_groups = sidebar.nav_groups();
     let theme = config.theme.as_ref();
     let chrome = resolve_page_chrome(
         config.page_chrome,
         page_data.chrome,
         super::aside::aside_enabled(theme),
     );
-    let nav_html = if chrome.show_sidebar {
-        generate_page_nav_html(nav_groups, &page_data.path, auto_navigation)
-    } else {
-        String::new()
-    };
+    let nav_html = if chrome.show_sidebar { sidebar.html(&page_data.path) } else { String::new() };
     let header_nav_html =
         theme.and_then(|t| t.nav.as_deref()).map(render_header_nav).unwrap_or_default();
     let announcement_html =

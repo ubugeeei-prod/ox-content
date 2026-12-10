@@ -16,6 +16,7 @@ mod json_ld;
 mod locale_switcher;
 mod mpa_navigation;
 mod nav;
+mod nav_cache;
 mod not_by_ai;
 mod page;
 mod page_js;
@@ -51,6 +52,7 @@ pub use section_index::{
 pub use team::{TeamLink, TeamMember, TeamOptions, render_team_page};
 
 pub use bare::{BarePageData, generate_bare_html, generate_bare_page};
+pub use nav_cache::SidebarCache;
 pub use page::{
     Contributor, EntryPageConfig, FeatureConfig, HeadValidation, HeroAction, HeroConfig, HeroImage,
     HeroNoticeConfig, LocaleInfo, LocalePath, NavGroup, NavItem, PageData, PagerOverride,
@@ -58,6 +60,7 @@ pub use page::{
 };
 pub use render::{
     GeneratedHtml, generate_html, generate_html_result, generate_html_result_with_auto_navigation,
+    generate_html_result_with_sidebar,
 };
 pub use theme::{
     SocialLink, SocialLinks, ThemeColors, ThemeConfig, ThemeEmbed, ThemeEntryPage, ThemeFonts,

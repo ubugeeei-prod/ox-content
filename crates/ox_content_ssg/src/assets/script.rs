@@ -1,4 +1,4 @@
-use super::blocks::BlockMatch;
+use super::blocks::{BlockMatch, find};
 use super::chunk::{AssetCache, AssetKind};
 
 const JS_SECTION_PREFIX: &str = "// ox-content:js:";
@@ -60,8 +60,8 @@ fn emit_legacy_script(
     out_dir: &str,
     base: &str,
 ) -> String {
-    let has_search =
-        js_content.contains(SEARCH_CHUNK_START) && js_content.contains(SEARCH_CHUNK_PLACEHOLDER);
+    let has_search = find(js_content, SEARCH_CHUNK_START).is_some()
+        && find(js_content, SEARCH_CHUNK_PLACEHOLDER).is_some();
     let core = JsSection { name: "js".to_string(), content: js_content.to_string() };
     let content = split_lazy_search_from_core(&core, js_chunks, out_dir, base);
     if content.is_empty() {
@@ -89,7 +89,7 @@ fn split_lazy_search_from_core(
     else {
         return section.content.trim().to_string();
     };
-    if !section.content.contains(SEARCH_CHUNK_PLACEHOLDER) {
+    if find(&section.content, SEARCH_CHUNK_PLACEHOLDER).is_none() {
         return section.content.trim().to_string();
     }
 
@@ -112,10 +112,10 @@ fn extract_js_sections(js_content: &str) -> Vec<JsSection> {
     let mut sections = Vec::new();
     let mut cursor = 0;
 
-    while let Some(start_rel) = js_content[cursor..].find(JS_SECTION_PREFIX) {
+    while let Some(start_rel) = find(&js_content[cursor..], JS_SECTION_PREFIX) {
         let marker_start = cursor + start_rel;
         let name_start = marker_start + JS_SECTION_PREFIX.len();
-        let Some(name_end_rel) = js_content[name_start..].find(JS_SECTION_START_SUFFIX) else {
+        let Some(name_end_rel) = find(&js_content[name_start..], JS_SECTION_START_SUFFIX) else {
             break;
         };
         let name_end = name_start + name_end_rel;
@@ -127,7 +127,7 @@ fn extract_js_sections(js_content: &str) -> Vec<JsSection> {
 
         let content_start = name_end + JS_SECTION_START_SUFFIX.len();
         let end_marker = format!("{JS_SECTION_PREFIX}{name}{JS_SECTION_END_SUFFIX}");
-        let Some(end_rel) = js_content[content_start..].find(&end_marker) else {
+        let Some(end_rel) = find(&js_content[content_start..], &end_marker) else {
             break;
         };
         let content_end = content_start + end_rel;
@@ -146,9 +146,9 @@ fn find_marked_js_chunk(
     start_marker: &str,
     end_marker: &str,
 ) -> Option<BlockMatch> {
-    let start = js_content.find(start_marker)?;
+    let start = find(js_content, start_marker)?;
     let content_start = start + start_marker.len();
-    let end_start = content_start + js_content[content_start..].find(end_marker)?;
+    let end_start = content_start + find(&js_content[content_start..], end_marker)?;
     Some(BlockMatch {
         start,
         end: end_start + end_marker.len(),
