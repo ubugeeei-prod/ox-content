@@ -39,6 +39,8 @@ mod tests;
 pub use languages::supported_languages;
 pub use notation::token_notation;
 
+use std::cell::RefCell;
+
 use tree_sitter_highlight::Highlighter;
 
 /// Highlights `code` as `lang`, returning the full `<pre>` block.
@@ -52,7 +54,33 @@ pub fn highlight_to_html(code: &str, lang: &str) -> Option<String> {
         return Some(render::render_plain(code));
     }
     let config = languages::config_for(lang, code)?;
-    let mut highlighter = Highlighter::new();
+    HIGHLIGHTER.with(|highlighter| {
+        // A block is highlighted inside another block's pass only if a
+        // grammar callback re-entered this function, which none does; a
+        // fresh highlighter keeps that case correct rather than panicking.
+        match highlighter.try_borrow_mut() {
+            Ok(mut highlighter) => highlight_with(&mut highlighter, config, code),
+            Err(_) => highlight_with(&mut Highlighter::new(), config, code),
+        }
+    })
+}
+
+thread_local! {
+    /// One highlighter per thread, reused for every block.
+    ///
+    /// A `Highlighter` owns a tree-sitter parser and a pool of query cursors,
+    /// and its iterator hands the cursors back to that pool when a block is
+    /// done. Building one per block allocated and freed both every time —
+    /// thousands of times for a documentation site — for state the next
+    /// block can use as it is.
+    static HIGHLIGHTER: RefCell<Highlighter> = RefCell::new(Highlighter::new());
+}
+
+fn highlight_with(
+    highlighter: &mut Highlighter,
+    config: &'static tree_sitter_highlight::HighlightConfiguration,
+    code: &str,
+) -> Option<String> {
     // The closure is not redundant: passing `config_by_name` directly makes
     // inference tie the returned configuration's lifetime to the borrow of
     // `highlighter`, which then cannot outlive this call.
