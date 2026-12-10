@@ -8,6 +8,21 @@ pub(super) const SCRIPT_OPEN: &str = "<script>";
 pub(super) const SCRIPT_CLOSE: &str = "</script>";
 pub(super) const BODY_CLOSE: &str = "</body>";
 
+/// The first occurrence of `needle` in `haystack`.
+///
+/// Pages are searched for their asset markers several times each, and the
+/// inline stylesheet and runtime they enclose run to tens of kilobytes, so
+/// this uses `memmem`'s vectorized search rather than `str::find`. Both
+/// return the same byte offset.
+pub(super) fn find(haystack: &str, needle: &str) -> Option<usize> {
+    memchr::memmem::find(haystack.as_bytes(), needle.as_bytes())
+}
+
+/// The last occurrence of `needle` in `haystack`, as [`find`] does it.
+pub(super) fn rfind(haystack: &str, needle: &str) -> Option<usize> {
+    memchr::memmem::rfind(haystack.as_bytes(), needle.as_bytes())
+}
+
 pub(super) struct BlockMatch {
     pub(super) start: usize,
     pub(super) end: usize,
@@ -21,13 +36,14 @@ pub(super) fn find_marked_block(
     inner_open: &str,
     inner_close: &str,
 ) -> Option<BlockMatch> {
-    let marker_start = html.find(block_start_marker)?;
+    let marker_start = find(html, block_start_marker)?;
     let start = include_leading_horizontal_ws(html, marker_start);
-    let open_start = marker_start + html[marker_start..].find(inner_open)?;
+    let open_start = marker_start + find(&html[marker_start..], inner_open)?;
     let content_start = open_start + inner_open.len();
-    let content_end = content_start + html[content_start..].find(inner_close)?;
+    let content_end = content_start + find(&html[content_start..], inner_close)?;
     let close_end = content_end + inner_close.len();
-    let block_end = close_end + html[close_end..].find(block_end_marker)? + block_end_marker.len();
+    let block_end =
+        close_end + find(&html[close_end..], block_end_marker)? + block_end_marker.len();
 
     Some(BlockMatch {
         start,
@@ -37,10 +53,10 @@ pub(super) fn find_marked_block(
 }
 
 pub(super) fn find_first_tag_block(html: &str, open: &str, close: &str) -> Option<BlockMatch> {
-    let open_start = html.find(open)?;
+    let open_start = find(html, open)?;
     let start = include_leading_horizontal_ws(html, open_start);
     let content_start = open_start + open.len();
-    let content_end = content_start + html[content_start..].find(close)?;
+    let content_end = content_start + find(&html[content_start..], close)?;
     Some(BlockMatch {
         start,
         end: content_end + close.len(),
@@ -49,11 +65,11 @@ pub(super) fn find_first_tag_block(html: &str, open: &str, close: &str) -> Optio
 }
 
 pub(super) fn find_last_body_script_block(html: &str) -> Option<BlockMatch> {
-    let body_start = html.rfind(BODY_CLOSE)?;
+    let body_start = rfind(html, BODY_CLOSE)?;
     let before_body = &html[..body_start];
-    let script_start = before_body.rfind(SCRIPT_OPEN)?;
+    let script_start = rfind(before_body, SCRIPT_OPEN)?;
     let content_start = script_start + SCRIPT_OPEN.len();
-    let content_end = content_start + html[content_start..body_start].find(SCRIPT_CLOSE)?;
+    let content_end = content_start + find(&html[content_start..body_start], SCRIPT_CLOSE)?;
     let script_end = content_end + SCRIPT_CLOSE.len();
     if !html[script_end..body_start].trim().is_empty() {
         return None;

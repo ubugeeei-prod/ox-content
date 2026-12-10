@@ -1,3 +1,4 @@
+use super::blocks::find;
 use super::chunk::{AssetCache, AssetKind};
 
 const CSS_SECTION_PREFIX: &str = "/* ox-content:css:";
@@ -82,10 +83,10 @@ fn extract_css_sections(css_content: &str) -> Vec<CssSection> {
     let mut sections = Vec::new();
     let mut cursor = 0;
 
-    while let Some(start_rel) = css_content[cursor..].find(CSS_SECTION_PREFIX) {
+    while let Some(start_rel) = find(&css_content[cursor..], CSS_SECTION_PREFIX) {
         let marker_start = cursor + start_rel;
         let name_start = marker_start + CSS_SECTION_PREFIX.len();
-        let Some(name_end_rel) = css_content[name_start..].find(CSS_SECTION_START_SUFFIX) else {
+        let Some(name_end_rel) = find(&css_content[name_start..], CSS_SECTION_START_SUFFIX) else {
             break;
         };
         let name_end = name_start + name_end_rel;
@@ -97,7 +98,7 @@ fn extract_css_sections(css_content: &str) -> Vec<CssSection> {
 
         let content_start = name_end + CSS_SECTION_START_SUFFIX.len();
         let end_marker = format!("{CSS_SECTION_PREFIX}{name}{CSS_SECTION_END_SUFFIX}");
-        let Some(end_rel) = css_content[content_start..].find(&end_marker) else {
+        let Some(end_rel) = find(&css_content[content_start..], &end_marker) else {
             break;
         };
         let content_end = content_start + end_rel;
@@ -118,7 +119,7 @@ fn has_relative_css_urls(css: &str) -> bool {
     let mut cursor = 0;
     let bytes = css.as_bytes();
 
-    while let Some(url_rel) = css[cursor..].find("url(") {
+    while let Some(url_rel) = find(&css[cursor..], "url(") {
         let url_index = cursor + url_rel;
         let mut value_start = url_index + 4;
         while value_start < bytes.len() && bytes[value_start].is_ascii_whitespace() {
