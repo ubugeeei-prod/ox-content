@@ -131,19 +131,9 @@ pub(super) fn grammars() -> &'static [Grammar] {
             "",
             "",
         ),
-        // `mdx` is here rather than with JavaScript because MDX is not
-        // JavaScript. A document may hold adjacent top-level elements —
-        // `<A />` on one line, `<B />` on the next — which MDX reads as two
-        // blocks and JavaScript reads as one expression: `(<A />) < B / …`,
-        // because automatic semicolon insertion will not break before `<`.
-        // The JavaScript grammar therefore mis-tokenised every second element
-        // as comparison and division operators. No native MDX grammar is
-        // published, and HTML tokenises component tags consistently, so MDX's
-        // `import` / `export` and `{expression}` parts stay plain rather than
-        // being coloured wrongly.
         Grammar {
             name: "html",
-            aliases: &["html", "vue", "angular", "mdx"],
+            aliases: &["html", "vue", "angular"],
             build: || html_config(Embedded::DEFAULT),
             embedded: Some(html_config),
         },

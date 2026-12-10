@@ -106,8 +106,8 @@ Solid 連携は加えて `@solidjs/vite-plugin` より前に動かす必要が�
 `.mdx`（または `mdx: true`）では、サイト全体の `components` マップに登録せず、
 文書自身からの相対 import でコンポーネントを使えます。
 
-```md
-import GtvChart from './gtv-chart/GtvChart.tsx'
+```mdx
+import GtvChart from "./gtv-chart/GtvChart.tsx";
 
 <GtvChart title="ok" />
 ```
@@ -190,7 +190,7 @@ mount せず hydrate できます。そのフックはアダプタ側に置き�
 
 Markdown では PascalCase タグとしてコンポーネントを書きます。自己閉じでも子付きでも構いません。
 
-```md
+```mdx
 # My Page
 
 Regular **Markdown** prose. Hello {name}.
@@ -213,13 +213,13 @@ Hello **world**.
 </Callout>
 
 <>
-<Icons.Star />
-{label}
+  <Icons.Star />
+  {label}
 </>
 
 <Card {...cardProps} />
 
-{/_ Hidden from the rendered page _/}
+{/* Hidden from the rendered page */}
 ```
 
 大文字で始まるタグだけが JSX / コンポーネントとして扱われるので、
@@ -285,12 +285,12 @@ PascalCase / メンバー JSX 名です。フラグメント（`<>...</>`）は�
 MDX がオフのとき、または MDX ノードがないファイルでは、これら 3 つの
 export は空配列になり、モジュールの形は安定したままです。
 
-```md
-import Alert from './Alert'
-import { Chart as Plot } from './Chart'
-import * as Icons from './icons'
+```mdx
+import Alert from "./Alert";
+import { Chart as Plot } from "./Chart";
+import * as Icons from "./icons";
 
-export const title = 'Guide'
+export const title = "Guide";
 export function helper() {}
 
 <Alert />

@@ -1,0 +1,36 @@
+---
+source: crates/ox_content_highlight/src/corpus_tests.rs
+expression: token_notation(&html)
+---
+«keyword|import »«constant|Counter »«keyword|from »«string|"./Counter.svelte"»«punctuation|;»
+«keyword|import »«punctuation|{ »«constant|Chart »«keyword|as »«constant|Plot »«punctuation|} »«keyword|from »«string|'./Chart'»
+«keyword|export const» title «keyword|= »«string|'Guide'»
+
+«punctuation|# »«function|{title}»
+
+Regular «punctuation|**»«constant|Markdown»«punctuation|**» prose. Hello {name}.
+
+«punctuation|<»«keyword|Counter »«constant|initial»«punctuation|={»initial«punctuation|} »«constant|oxIsland »«punctuation|/>»
+«punctuation|<»«keyword|Counter »«constant|initial»«punctuation|={»«constant|5»«punctuation|} />»
+
+«punctuation|<»«keyword|Callout »«constant|type»«punctuation|=»«string|"tip"»«punctuation|>»
+
+Hello «punctuation|**»«constant|world»«punctuation|**».
+
+«punctuation|- »nested
+«punctuation|  - »list
+
+«punctuation|</»«keyword|Callout»«punctuation|>»
+
+«punctuation|<>»
+«punctuation|  <»«keyword|Icons»«punctuation|.»«keyword|Star »«punctuation|/>»
+«punctuation|  {»label«punctuation|}»
+«punctuation|</>»
+
+«punctuation|<»«keyword|Card »«punctuation|{»«keyword|...»cardProps«punctuation|} />»
+
+«punctuation|{»«comment|/* Hidden from the rendered page */»«punctuation|}»
+
+«punctuation|```»«keyword|ts»
+«keyword|import» x «keyword|from »«string|"y"»«punctuation|;»
+«punctuation|```»
