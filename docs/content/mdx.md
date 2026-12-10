@@ -105,8 +105,8 @@ which must be given the Markdown extensions — see
 On `.mdx` (or when `mdx: true`), a document can import a component relative to
 itself instead of registering it in the site-wide `components` map:
 
-```md
-import GtvChart from './gtv-chart/GtvChart.tsx'
+```mdx
+import GtvChart from "./gtv-chart/GtvChart.tsx";
 
 <GtvChart title="ok" />
 ```
@@ -192,7 +192,7 @@ lives on the adapter; the core renderer does not import `react-dom/server`,
 Write components as PascalCase tags in your Markdown — self-closing or with
 children:
 
-```md
+```mdx
 # My Page
 
 Regular **Markdown** prose. Hello {name}.
@@ -215,13 +215,13 @@ Hello **world**.
 </Callout>
 
 <>
-<Icons.Star />
-{label}
+  <Icons.Star />
+  {label}
 </>
 
 <Card {...cardProps} />
 
-{/_ Hidden from the rendered page _/}
+{/* Hidden from the rendered page */}
 ```
 
 Only tags that start with an uppercase letter are treated as JSX / components,
@@ -289,12 +289,12 @@ and member JSX names in document order; fragments (`<>...</>`) are
 skipped. When MDX is off, or a file has no MDX nodes, these three
 exports are empty arrays so the module shape stays stable.
 
-```md
-import Alert from './Alert'
-import { Chart as Plot } from './Chart'
-import * as Icons from './icons'
+```mdx
+import Alert from "./Alert";
+import { Chart as Plot } from "./Chart";
+import * as Icons from "./icons";
 
-export const title = 'Guide'
+export const title = "Guide";
 export function helper() {}
 
 <Alert />

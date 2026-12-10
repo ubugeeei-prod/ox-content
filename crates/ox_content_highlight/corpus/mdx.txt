@@ -1,0 +1,32 @@
+import Counter from "./Counter.svelte";
+import { Chart as Plot } from './Chart'
+export const title = 'Guide'
+
+# {title}
+
+Regular **Markdown** prose. Hello {name}.
+
+<Counter initial={initial} oxIsland />
+<Counter initial={5} />
+
+<Callout type="tip">
+
+Hello **world**.
+
+- nested
+  - list
+
+</Callout>
+
+<>
+  <Icons.Star />
+  {label}
+</>
+
+<Card {...cardProps} />
+
+{/* Hidden from the rendered page */}
+
+```ts
+import x from "y";
+```

@@ -6,6 +6,8 @@
 //! style="color:var(...)">`. Downstream CSS, the code-annotation transforms and
 //! the copy button all key off that shape.
 
+use std::ops::Range;
+
 use tree_sitter_highlight::HighlightEvent;
 
 use crate::theme::{self, BACKGROUND, FOREGROUND, Token};
@@ -32,7 +34,7 @@ fn push_escaped(out: &mut String, text: &str) {
 /// a space has no color to get wrong. A grammar reports `const`, ` `, `a`,
 /// ` ` and `=` as five runs; three spans say the same thing in about half the
 /// markup, and markup is most of what a highlighted page weighs.
-struct Writer {
+pub struct Writer {
     out: String,
     open_line: bool,
     /// The token of the span currently open on this line, if one is.
@@ -42,7 +44,7 @@ struct Writer {
 }
 
 impl Writer {
-    fn new(capacity: usize) -> Self {
+    pub fn new(capacity: usize) -> Self {
         let mut out = String::with_capacity(capacity);
         out.push_str(
             "<pre class=\"ox-highlight css-variables\" style=\"background-color:var(--octc-syntax-",
@@ -120,7 +122,7 @@ impl Writer {
         }
     }
 
-    fn finish(mut self) -> String {
+    pub fn finish(mut self) -> String {
         // A trailing `<span class="line"></span>` is what the previous
         // highlighter emitted for the final newline, and the CSS line-number
         // counter is written against it.
@@ -157,6 +159,28 @@ where
     F: Fn(usize) -> Option<&'a str>,
 {
     let mut writer = Writer::new(code.len() * 4);
+    render_into(&mut writer, code, 0..code.len(), events, capture_name)?;
+    Some(writer.finish())
+}
+
+/// Writes the part of `code` inside `window` given the events tree-sitter
+/// produced for all of `code`.
+///
+/// The window is how a caller highlights text it had to wrap first: MDX's
+/// JSX is parsed inside a `<>…</>` it never shows, so only the bytes between
+/// the wrapper's halves are written. Several calls into one writer stitch a
+/// block together from regions highlighted by different grammars.
+pub fn render_into<'a, I, F>(
+    writer: &mut Writer,
+    code: &str,
+    window: Range<usize>,
+    events: I,
+    capture_name: F,
+) -> Option<()>
+where
+    I: Iterator<Item = Result<HighlightEvent, tree_sitter_highlight::Error>>,
+    F: Fn(usize) -> Option<&'a str>,
+{
     let mut stack: Vec<Option<Token>> = Vec::new();
     // How many of the open highlights are comments. A comment is a comment to
     // its last character: where a grammar builds one out of tokens — Lua's
@@ -177,6 +201,10 @@ where
                 }
             }
             HighlightEvent::Source { start, end } => {
+                let (start, end) = (start.max(window.start), end.min(window.end));
+                if start >= end {
+                    continue;
+                }
                 let text = code.get(start..end)?;
                 let token = if comments > 0 {
                     Some(theme::COMMENT)
@@ -188,5 +216,5 @@ where
         }
     }
 
-    Some(writer.finish())
+    Some(())
 }

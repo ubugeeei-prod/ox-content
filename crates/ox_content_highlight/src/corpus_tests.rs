@@ -61,6 +61,7 @@ const CORPUS: &[(&str, &str)] = corpus![
     "make",
     "markdown",
     "matlab",
+    "mdx",
     "nginx",
     "nix",
     "nu",

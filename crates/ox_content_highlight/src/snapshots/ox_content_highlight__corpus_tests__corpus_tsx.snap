@@ -9,9 +9,9 @@ expression: token_notation(&html)
 «keyword|  return »«punctuation|(»
 «punctuation|    <»«keyword|section »«constant|className»«punctuation|=»«string|"counter" »«constant|data-count»«punctuation|={»count«punctuation|}>»
 «punctuation|      {»«comment|/* a comment */»«punctuation|}»
-«punctuation|      <»«constant|Button disabled»«punctuation|={»count «keyword|> »«constant|9»«punctuation|} »«constant|onClick»«punctuation|={() »«keyword|=> »«function|setCount»«punctuation|((»«parameter|c»«punctuation|) »«keyword|=> »«parameter|c »«keyword|+ »«constant|1»«punctuation|)}>»
+«punctuation|      <»«keyword|Button »«constant|disabled»«punctuation|={»count «keyword|> »«constant|9»«punctuation|} »«constant|onClick»«punctuation|={() »«keyword|=> »«function|setCount»«punctuation|((»«parameter|c»«punctuation|) »«keyword|=> »«parameter|c »«keyword|+ »«constant|1»«punctuation|)}>»
 «punctuation|        {»label«punctuation|}»: «punctuation|{»count«punctuation|} »«constant|&amp;» more
-«punctuation|      </»«constant|Button»«punctuation|>»
+«punctuation|      </»«keyword|Button»«punctuation|>»
 «punctuation|      <>»
 «punctuation|        <»«keyword|input »«constant|type»«punctuation|=»«string|"text" »«constant|value»«punctuation|={»«string|`»«punctuation|${»count«punctuation|}»«string|`»«punctuation|} »«constant|readOnly »«punctuation|/>»
 «punctuation|      </>»

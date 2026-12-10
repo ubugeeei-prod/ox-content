@@ -211,9 +211,19 @@ pub fn is_plain(lang: &str) -> bool {
     PLAIN_LANGUAGES.iter().any(|name| name.eq_ignore_ascii_case(lang))
 }
 
+/// The tag of a block highlighted part by part, by the grammars of the
+/// languages it mixes; see the `mdx` module.
+pub const MDX: &str = "mdx";
+
+/// Whether `lang` names an MDX block.
+pub fn is_mdx(lang: &str) -> bool {
+    lang.eq_ignore_ascii_case(MDX)
+}
+
 /// Every alias this crate answers to, for the caller's capability check.
 pub fn supported_languages() -> impl Iterator<Item = &'static str> {
     grammars()
         .flat_map(|grammar| grammar.aliases.iter().copied())
         .chain(PLAIN_LANGUAGES.iter().copied())
+        .chain(std::iter::once(MDX))
 }
