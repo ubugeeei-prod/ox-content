@@ -6,8 +6,7 @@ description: 焦点を絞った issue として追跡している、オプトイ
 # ドキュメントサイト機能のロードマップ
 
 トラッキング issue: [#650](https://github.com/ubugeeei-prod/ox-content/issues/650)。
-この一覧は 3.0 のワークストリームです。リリーストラッカーは
-[#699](https://github.com/ubugeeei-prod/ox-content/issues/699) です。
+この一覧は [3.0 のリリース計画](https://github.com/ubugeeei-prod/ox-content/issues/699) から始まりました。
 
 Ox Content は、非標準の Markdown と追加のサイト振る舞いは **オプトイン** にしています。下の各項目は、サイトが有効にするまでオフのままのファーストパーティ組み込みです。
 作業は、まず落ちるテストを置いた小さな conventional PR で入ります。

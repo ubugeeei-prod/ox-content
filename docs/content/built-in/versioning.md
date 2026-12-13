@@ -19,11 +19,11 @@ export default {
   plugins: [
     oxContent({
       versions: {
-        current: "3.0.0",
+        current: "current",
         entries: [
           {
-            id: "3.0.0",
-            label: "3.0.0",
+            id: "current",
+            label: "Latest",
             prefix: "",
           },
           {

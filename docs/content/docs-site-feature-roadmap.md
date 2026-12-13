@@ -6,7 +6,7 @@ description: Opt-in built-in documentation-site features tracked as focused issu
 # Docs Site Feature Roadmap
 
 Tracking issue: [#650](https://github.com/ubugeeei-prod/ox-content/issues/650).
-This list is a 3.0 workstream; the release tracker is
+This list originated in the 3.0 release plan tracked in
 [#699](https://github.com/ubugeeei-prod/ox-content/issues/699).
 
 Ox Content keeps non-standard Markdown and extra site behavior **opt-in**. Each

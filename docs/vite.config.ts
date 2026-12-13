@@ -56,12 +56,8 @@ export default defineConfig(() => {
           current: plugin.version,
           entries: [
             { id: plugin.version, label: plugin.version, prefix: "" },
-            {
-              id: "2.90.0",
-              label: "2.90.0",
-              prefix: "2.90",
-              dir: "versions/2.90",
-            },
+            { id: "2.90.0", label: "2.90.0", prefix: "2.90", dir: "versions/2.90" },
+            { id: "1.1.0", label: "1.1.0", prefix: "1.1", dir: "versions/1.1" },
           ],
         },
         i18n: {
@@ -222,7 +218,7 @@ export default defineConfig(() => {
                     link: "/editor-extension-roadmap.md",
                   },
                   { text: "Code Play Roadmap", link: "/code-play-roadmap.md" },
-                  { text: "Ox Content 3.0 Roadmap", link: "/v3-roadmap.md" },
+                  { text: "Changes in 3.0", link: "/v3-roadmap.md" },
                   {
                     text: "Docs Site Feature Roadmap",
                     link: "/docs-site-feature-roadmap.md",

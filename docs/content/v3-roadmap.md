@@ -1,15 +1,13 @@
 ---
-title: Ox Content 3.0 Roadmap
-description: Release tracker for theme packages, complete MDX, Code Play, opt-in built-ins, and tree-sitter highlighting.
+title: Changes in Ox Content 3.0
+description: Release history for theme packages, complete MDX, Code Play, opt-in built-ins, and tree-sitter highlighting.
 ---
 
-# Ox Content 3.0 Roadmap
+# Changes in Ox Content 3.0
 
-Tracking issue: [#699](https://github.com/ubugeeei-prod/ox-content/issues/699).
-
-3.0 is the release that graduates experimental surfaces and accepts the
-highlighting breaking change. New Markdown and extra chrome stay **opt-in**.
-Work lands in small conventional PRs with failing tests first.
+[Ox Content 3.0.0](https://github.com/ubugeeei-prod/ox-content/releases/tag/v3.0.0) shipped on September 7, 2026.
+This page records the [original release plan](https://github.com/ubugeeei-prod/ox-content/issues/699) and breaking changes.
+For the current release, see [Getting Started](./getting-started.md).
 
 | Pillar                      | Issue                                                          | Notes                                                                                                    |
 | --------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
