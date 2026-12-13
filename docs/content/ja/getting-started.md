@@ -39,12 +39,10 @@ Node.js から Rust コアを呼ぶなら、次に N-API パッケージです�
 
 Vite プラグインは Ox Content パイプライン一式を渡します。Markdown 変換、静的サイト生成、テーマ、検索、OG 画像、生成 API ドキュメントです。必要なネイティブランタイムはすでに同梱されるので、Vite 経路では `@ox-content/napi` を別途入れる必要はありません。よく使う Markdown の挙動は既定でオン、絵文字ショートコード、コード注釈、パッケージマネージャタブ、SNS 埋め込みといった非標準の執筆機能はオプトインです。選ぶときは [組み込み機能](./built-in-features.md) を見てください。
 
-3.0 はいま alpha です。npm の `latest` は 2.90.0 のままなので、`alpha` ディストタグから入れてください。この系統の他の `@ox-content/*` も `@alpha` です。
-
 ### インストール
 
 ```bash
-vp install @ox-content/vite-plugin@alpha
+vp install @ox-content/vite-plugin
 ```
 
 ### 最小設定
@@ -95,16 +93,16 @@ Markdown の中にコンポーネント island を置きたいときは、公式
 
 ```bash
 # Vue
-vp install @ox-content/vite-plugin-vue@alpha vue @vitejs/plugin-vue
+vp install @ox-content/vite-plugin-vue vue @vitejs/plugin-vue
 
 # React
-vp install @ox-content/vite-plugin-react@alpha react react-dom @vitejs/plugin-react
+vp install @ox-content/vite-plugin-react react react-dom @vitejs/plugin-react
 
 # Svelte
-vp install @ox-content/vite-plugin-svelte@alpha svelte @sveltejs/vite-plugin-svelte
+vp install @ox-content/vite-plugin-svelte svelte @sveltejs/vite-plugin-svelte
 
 # Solid
-vp install @ox-content/vite-plugin-solid@alpha solid-js@next @solidjs/web@next @solidjs/vite-plugin
+vp install @ox-content/vite-plugin-solid solid-js@next @solidjs/web@next @solidjs/vite-plugin
 ```
 
 続き:
@@ -125,7 +123,7 @@ Node.js のツール、スクリプト、独自 docs ワークフローの中で
 ### インストール
 
 ```bash
-vp install @ox-content/napi@alpha
+vp install @ox-content/napi
 ```
 
 ### パースと描画
@@ -230,10 +228,10 @@ npm アカウントが公開に 2FA を求めていると、`npm publish` のあ
 
 ```toml
 [dependencies]
-ox_content_allocator = "3.0.0-alpha.1"
-ox_content_ast = "3.0.0-alpha.1"
-ox_content_parser = "3.0.0-alpha.1"
-ox_content_renderer = "3.0.0-alpha.1"
+ox_content_allocator = "3.15.0"
+ox_content_ast = "3.15.0"
+ox_content_parser = "3.15.0"
+ox_content_renderer = "3.15.0"
 ```
 
 ### Rust でパースして描画する
