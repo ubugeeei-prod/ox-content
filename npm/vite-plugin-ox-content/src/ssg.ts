@@ -1829,6 +1829,20 @@ async function renderSsgPage(
   );
   const versionNavigation = context.versionNavigation;
   if (versionNavigation) {
+    // Entry actions and cards otherwise resolve Markdown paths against the live site.
+    const entry = pageData.entryPage;
+    if (entry) {
+      const rewrite = <T extends { link?: string }>(item: T): T => {
+        const link = item.link;
+        if (!link || !/^[^:?#]+\.md(?:[?#]|$)/iu.test(link) || link.startsWith("//")) return item;
+        const href = link.startsWith("/") ? link : "/" + link.replace(/^\.\//u, "");
+        return { ...item, link: rewriteVersionedHref(href, versionNavigation) };
+      };
+      if (entry.hero?.actions) {
+        entry.hero = { ...entry.hero, actions: entry.hero.actions.map(rewrite) };
+      }
+      entry.features = entry.features?.map(rewrite);
+    }
     pageData.prev = rewritePagerOverride(pageData.prev, versionNavigation);
     pageData.next = rewritePagerOverride(pageData.next, versionNavigation);
   }

@@ -47,6 +47,38 @@ describe("versioned SSG navigation", () => {
     expect(beta).toContain('class="ox-breadcrumbs-link" href="/docs/2.90/"');
   });
 
+  it("keeps entry actions and feature cards in the selected version", async () => {
+    const pages = {
+      "index.md": `---
+layout: entry
+title: Docs
+hero:
+  text: Guide
+  actions:
+    - text: Start
+      link: guide.md#start
+    - text: External
+      link: https://example.com/start.md
+features:
+  - title: Learn
+    link: ./guide.md
+---
+`,
+      "guide.md": "# Guide\n\n## Start\n",
+    };
+    const root = await makeVersionedSite(pages, pages);
+    const result = await buildSsg(
+      createDocsResolvedOptions({ base: "/docs/", versions: enabledVersions() }),
+      root,
+    );
+    expect(result.errors).toEqual([]);
+    const html = await readSnapshot(root, "");
+    expect(html).toContain('href="/docs/2.90/guide/#start"');
+    expect(html).toContain('class="feature-card" href="/docs/2.90/guide/"');
+    expect(html).toContain('href="https://example.com/start.md"');
+    expect(html).not.toContain('href="/docs/guide/index.html');
+  });
+
   it("composes base, locale, permalink, alias, manual sidebar, and fallback routes", async () => {
     const sources = {
       "guide.md":
