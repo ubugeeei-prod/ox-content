@@ -161,8 +161,7 @@ oxContent({
 ```
 
 This documentation site enables `semanticFootnotes` so the live example above
-uses the ordered section. The option stays off by default so current alpha
-HTML does not change.
+uses the ordered section. The option is off by default to preserve existing HTML output.
 
 ## Frontmatter
 

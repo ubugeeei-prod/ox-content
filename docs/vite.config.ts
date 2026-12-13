@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { oxContent, defineTheme, defaultTheme, mergeThemes } from "@ox-content/vite-plugin";
 import { codePlay } from "@ox-content/code-play";
+import plugin from "../npm/vite-plugin-ox-content/package.json" with { type: "json" };
 import { docsEmbedProviders } from "./embed-providers.config";
 import { docsPalette, docsThemeColor } from "./theme/palette";
 import { docsSkinCss } from "./theme/skin";
@@ -52,11 +53,11 @@ export default defineConfig(() => {
         publishState: true,
         feeds: true,
         versions: {
-          current: "3.0.0-alpha",
+          current: plugin.version,
           entries: [
             {
-              id: "3.0.0-alpha",
-              label: "3.0.0-alpha",
+              id: plugin.version,
+              label: plugin.version,
               prefix: "",
             },
             {

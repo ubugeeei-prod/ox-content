@@ -15,7 +15,7 @@ import { NPM_PACKAGES, CARGO_PUBLISH_PACKAGES } from "./release-targets.ts";
 
 const CARGO_TOML = "Cargo.toml";
 const CARGO_LOCK = "Cargo.lock";
-const RUST_DOC_FILES = ["docs/content/getting-started.md"];
+const RUST_DOC_FILES = ["docs/content/getting-started.md", "docs/content/ja/getting-started.md"];
 const ZED_EXTENSION_TOML = "editors/zed/extension.toml";
 const ZED_CARGO_TOML = "editors/zed/Cargo.toml";
 

@@ -16,13 +16,12 @@ export default {
   plugins: [
     oxContent({
       versions: {
-        current: "3.0.0-alpha",
+        current: "3.0.0",
         entries: [
           {
-            id: "3.0.0-alpha",
-            label: "3.0.0-alpha",
+            id: "3.0.0",
+            label: "3.0.0",
             prefix: "",
-            banner: "unreleased",
           },
           {
             id: "2.90.0",
