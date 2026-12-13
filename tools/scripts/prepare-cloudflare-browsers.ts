@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import docsOgTemplate from "../../docs/theme/og.ts";
 
 const root = process.cwd();
 const temporary = mkdtempSync(join(tmpdir(), "ox-content-browsers-"));
@@ -72,8 +73,10 @@ APT::Update::Error-Mode "any";
   );
   if (probe.status !== 0 && !missing) throw new Error(output);
   const packages = missing?.[1].trim().split(/\s+/) ?? [];
+  // Playwright can launch without any Japanese glyphs. Always unpack a local
+  // face, even when the image already provides every browser dependency.
+  if (!packages.includes("fonts-noto-cjk")) packages.push("fonts-noto-cjk");
   console.log(`Preparing ${packages.length} browser runtime packages without root.`);
-  if (!packages.length) return;
 
   run("apt-get", ["download", ...packages], downloads);
   for (const archive of readdirSync(downloads).filter((name) => name.endsWith(".deb"))) {
@@ -124,7 +127,30 @@ try {
   const browser = await chromium.launch({ env, args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage();
-    await page.setContent("<p>Documentation image rendering</p>");
+    // Exercise the docs card with Google Fonts unavailable. Checking the actual
+    // font used by Chromium catches missing glyphs even when a screenshot succeeds.
+    await page.context().setOffline(true);
+    const title = "日本語のテスト";
+    await page.setContent(docsOgTemplate({ title }));
+    if (process.platform === "linux") {
+      const session = await page.context().newCDPSession(page);
+      await session.send("DOM.enable");
+      await session.send("CSS.enable");
+      const { root } = await session.send("DOM.getDocument");
+      const { nodeId } = await session.send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: "h1",
+      });
+      const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
+      if (
+        !fonts.some(
+          (font: { familyName: string; glyphCount: number }) =>
+            font.familyName === "Noto Sans CJK JP" && font.glyphCount === title.length,
+        )
+      ) {
+        throw new Error("Japanese OG font check failed: " + JSON.stringify(fonts));
+      }
+    }
     await page.screenshot();
   } finally {
     await browser.close();

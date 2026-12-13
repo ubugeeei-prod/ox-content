@@ -4,7 +4,7 @@
  * its hero copy; every other page shows its own title and description.
  *
  * Rendered by the Chromium backend. Local paths resolve against docs/public,
- * and the Google Fonts stylesheet is the same one the site loads.
+ * and the Linux build provides Noto Sans CJK JP even without Google Fonts.
  */
 
 interface OgProps {
@@ -42,7 +42,7 @@ export default function docsOgTemplate(props: OgProps): string {
   const size = title.length > 48 ? 64 : 80;
 
   return `<link rel="stylesheet" href="${FONTS}">
-<div lang="${isJa ? "ja" : "en"}" style="width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:76px 84px 68px;background:${BG};color:${INK};font-family:'Inter','Noto Sans JP',system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;">
+<div lang="${isJa ? "ja" : "en"}" style="width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:76px 84px 68px;background:${BG};color:${INK};font-family:'Inter','Noto Sans CJK JP','Noto Sans JP',system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;">
   <img src="/oxcontent-light.svg" alt="" style="height:58px;width:auto;align-self:flex-start;">
   <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:26px;max-width:960px;">
     <h1 style="margin:0;font-size:${size}px;font-weight:600;line-height:${isJa ? 1.2 : 1.08};padding-bottom:0.06em;letter-spacing:${isJa ? "0" : "-0.028em"};${isJa ? "word-break:auto-phrase;" : ""}text-wrap:balance;${clamp(3)}">${escapeHtml(title)}</h1>

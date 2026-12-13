@@ -1,0 +1,9 @@
+# Tell link preview crawlers how to decode Japanese OG titles and descriptions.
+/ja/
+  Content-Type: text/html; charset=utf-8
+
+/ja/*/
+  Content-Type: text/html; charset=utf-8
+
+/ja/*.html
+  Content-Type: text/html; charset=utf-8
