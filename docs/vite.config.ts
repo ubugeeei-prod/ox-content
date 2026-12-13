@@ -55,11 +55,7 @@ export default defineConfig(() => {
         versions: {
           current: plugin.version,
           entries: [
-            {
-              id: plugin.version,
-              label: plugin.version,
-              prefix: "",
-            },
+            { id: plugin.version, label: plugin.version, prefix: "" },
             {
               id: "2.90.0",
               label: "2.90.0",
