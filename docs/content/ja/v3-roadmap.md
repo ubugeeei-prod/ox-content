@@ -1,14 +1,13 @@
 ---
-title: Ox Content 3.0 ロードマップ
-description: テーマパッケージ、完全な MDX、Code Play、オプトイン組み込み機能、tree-sitter ハイライトのリリーストラッカーです。
+title: Ox Content 3.0 の変更点
+description: テーマパッケージ、完全な MDX、Code Play、オプトイン組み込み機能、tree-sitter ハイライトに関する変更点をまとめました。
 ---
 
-# Ox Content 3.0 ロードマップ
+# Ox Content 3.0 の変更点
 
-トラッキング issue: [#699](https://github.com/ubugeeei-prod/ox-content/issues/699)。
-
-3.0 は、実験的な面を卒業し、ハイライトの破壊的変更を受け入れるリリースです。新しい Markdown と追加のクロムは **オプトイン** のままです。
-作業は、まず落ちるテストを置いた小さな conventional PR で入ります。
+[Ox Content 3.0.0](https://github.com/ubugeeei-prod/ox-content/releases/tag/v3.0.0) は 2026 年 9 月 7 日にリリースされました。
+このページには[当時のリリース計画](https://github.com/ubugeeei-prod/ox-content/issues/699)と破壊的変更を記録しています。
+現行版の導入方法は[はじめに](./getting-started.md)をご覧ください。
 
 | 柱                       | Issue                                                          | メモ                                                                                                        |
 | ------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -24,9 +23,9 @@ description: テーマパッケージ、完全な MDX、Code Play、オプトイ
 
 ## 破壊的変更
 
-- `highlightTheme` と `highlightLangs` はなくなります。ハイライターはひとつです。
+- `highlightTheme` と `highlightLangs` はなくなりました。ハイライターはひとつです。
 - tree-sitter 文法がない言語はプレーンのままです。
-- テーマパッケージの peer 範囲は 3.x へ移ります。
+- テーマパッケージの peer 範囲は 3.x に移りました。
 - 組み込み機能と Code Play は、メジャーバージョンが変わっただけでは **有効になりません**。それぞれ明示的なインストールかオプションが必要です。
 - `redirects.netlify` は削除されました。`provider: "netlify"` にするか、CI に Netlify / Cloudflare を検出させるなら `provider` を省略してください。
 
