@@ -387,7 +387,7 @@ vp run bench:bundle
 
 ### Benchmark Results
 
-See the [Benchmarks section](./index.md#benchmarks) for the latest results and the current comparison set.
+See the [Benchmarks section](/1.1/#benchmarks) for the latest results and the current comparison set.
 
 ## Using the Playground
 
@@ -550,4 +550,4 @@ Supported JSDoc tags:
 
 - [Architecture Overview](./architecture.md) - Learn about the design
 - [API Reference](./api/index.md) - Explore the plugin API
-- [Playground](/playground/) - Try it interactively
+- [Playground](./examples/playground.md) - Run the interactive example
