@@ -28,7 +28,7 @@ serde_json = { workspace = true }
 serde_yaml = { workspace = true }
 ignore = "0.4"
 globset = "0.4"
-walkdir = "2.5"
+walkdir = "3.0"
 crossterm = "0.29"
 dialoguer = { version = "0.12", default-features = false }
 jsonc-parser = { version = "0.34.0", features = ["cst", "serde"] }
