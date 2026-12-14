@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@ox-content/islands": "workspace:*",
-    "parse5": "^7.3.0"
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@ox-content/napi": "workspace:*",
