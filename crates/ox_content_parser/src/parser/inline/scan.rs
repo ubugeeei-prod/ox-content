@@ -326,6 +326,9 @@ fn next_inline_special_scalar(bytes: &[u8], from: usize) -> usize {
     i
 }
 
+#[cfg(kani)]
+mod kani_proofs;
+
 #[cfg(test)]
 mod tests {
     use super::*;

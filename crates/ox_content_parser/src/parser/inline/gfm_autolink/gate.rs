@@ -327,6 +327,8 @@ mod vector {
 }
 
 mod any_pair;
+#[cfg(kani)]
+mod kani_proofs;
 
 #[cfg(test)]
 mod tests;

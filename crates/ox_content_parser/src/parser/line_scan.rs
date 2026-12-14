@@ -27,6 +27,8 @@ const NEWLINES: u64 = (b'\n' as u64) * ONES;
 #[cfg(not(target_arch = "x86_64"))]
 const RETURNS: u64 = (b'\r' as u64) * ONES;
 
+#[cfg(kani)]
+mod kani_proofs;
 #[cfg(target_arch = "x86_64")]
 mod x86;
 

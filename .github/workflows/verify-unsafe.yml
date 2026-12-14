@@ -1,0 +1,122 @@
+name: Verify unsafe
+
+# Checks the safety proofs that sit next to the parser's and renderer's
+# `unsafe` code, with each of the four tools compared in
+# verification/README.md.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/ox_content_parser/**"
+      - "crates/ox_content_renderer/**"
+      - "verification/**"
+      - "ox-content.agda-lib"
+      - ".github/workflows/verify-unsafe.yml"
+  push:
+    branches: [main]
+    paths:
+      - "crates/ox_content_parser/**"
+      - "crates/ox_content_renderer/**"
+      - "verification/**"
+      - "ox-content.agda-lib"
+      - ".github/workflows/verify-unsafe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The nixpkgs revision the Agda and Lean proofs were written against.
+  NIXPKGS: github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea
+  VERUS_RELEASE: release/0.2026.12.06.d8ac11a
+  VERUS_TOOLCHAIN: 1.100.1
+
+jobs:
+  agda:
+    name: Agda
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Install Agda and the standard library
+        run: |
+          nix build --out-link "$RUNNER_TEMP/agda" "$NIXPKGS#agda"
+          nix build --out-link "$RUNNER_TEMP/agda-stdlib" "$NIXPKGS#agdaPackages.standard-library"
+          mkdir -p "$RUNNER_TEMP/agda-dir"
+          echo "$RUNNER_TEMP/agda-stdlib/standard-library.agda-lib" > "$RUNNER_TEMP/agda-dir/libraries"
+          echo "AGDA_DIR=$RUNNER_TEMP/agda-dir" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/agda/bin" >> "$GITHUB_PATH"
+
+      - name: Check the Agda proofs
+        run: verification/run.sh agda
+
+  lean:
+    name: Lean
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Install Lean
+        run: |
+          nix build --out-link "$RUNNER_TEMP/lean" "$NIXPKGS#lean4"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+
+      - name: Check the Lean proofs
+        run: verification/run.sh lean
+
+  verus:
+    name: Verus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Verus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$VERUS_RELEASE" --repo verus-lang/verus \
+            --pattern 'verus-*-x86-linux.zip' --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP"/verus-*-x86-linux.zip -d "$RUNNER_TEMP/verus"
+          rustup toolchain install "$VERUS_TOOLCHAIN" --profile minimal
+          echo "$RUNNER_TEMP/verus/verus-x86-linux" >> "$GITHUB_PATH"
+
+      - name: Check the Verus proofs
+        run: verification/run.sh verus
+
+  kani:
+    name: Kani
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # On x86-64 this covers the SSE2/SSSE3/AVX2 paths; the NEON paths are
+      # checked by running `verification/run.sh kani` on an aarch64 machine.
+      - name: Check the Kani harnesses (ox_content_parser)
+        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f # v1.1
+        with:
+          kani-version: "0.68.0"
+          working-directory: crates/ox_content_parser
+
+      - name: Check the Kani harnesses (ox_content_renderer)
+        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f # v1.1
+        with:
+          kani-version: "0.68.0"
+          working-directory: crates/ox_content_renderer

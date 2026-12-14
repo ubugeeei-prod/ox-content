@@ -57,6 +57,9 @@ fn find_pair_bytes(bytes: &[u8], from: usize, first: u8, second: u8) -> Option<u
     None
 }
 
+#[cfg(kani)]
+mod kani_proofs;
+
 #[cfg(target_arch = "aarch64")]
 #[allow(unsafe_code)]
 mod vector {

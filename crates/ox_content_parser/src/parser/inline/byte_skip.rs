@@ -74,6 +74,9 @@ fn scalar<const BRACKETS: bool>(bytes: &[u8], from: usize, limit: usize) -> usiz
     bytes[from..limit].iter().position(|&b| table[b as usize]).map_or(limit, |off| from + off)
 }
 
+#[cfg(kani)]
+mod kani_proofs;
+
 #[cfg(target_arch = "aarch64")]
 #[allow(unsafe_code)]
 mod vector {

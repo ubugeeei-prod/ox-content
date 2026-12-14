@@ -1,0 +1,6 @@
+name: ox-content-unsafe
+depend: standard-library
+include:
+  verification/agda
+  crates/ox_content_parser/src
+  crates/ox_content_renderer/src
