@@ -65,7 +65,7 @@ export declare function buildExportGraph(entryPoints: Array<JsEntryPointSpec>, o
  *
  * Takes an array of documents and returns a serialized search index as JSON.
  */
-export declare function buildSearchIndex(documents: Array<JsSearchDocument>): string
+export declare function buildSearchIndex(documents: Array<JsSearchDocument>, compact?: boolean | undefined | null): string
 
 /**
  * Builds a search index directly from Markdown files under a source directory.
@@ -2270,6 +2270,8 @@ export interface JsSearchIndexBuildOptions {
    * When set, document URLs point at the emitted SSG page files.
    */
   pageExtension?: string
+  /** Emit delta-coded postings. */
+  compact?: boolean
 }
 
 /** Search options for JavaScript. */

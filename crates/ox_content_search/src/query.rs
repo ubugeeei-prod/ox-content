@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::fuzzy::fuzzy_match_weight;
 use crate::index::SearchIndex;
 use crate::scope::parse_search_query;
+use crate::tokenizer::is_cjk_char;
 
 mod ranking;
 mod rich;
@@ -135,7 +136,9 @@ impl SearchIndex {
         for (i, token) in term_tokens.iter().enumerate() {
             let is_last = i == term_tokens.len() - 1;
 
-            if is_last && options.prefix && token.len() >= MIN_PREFIX_MATCH_LEN {
+            let single_cjk =
+                token.chars().next().is_some_and(|c| is_cjk_char(c) && c.len_utf8() == token.len());
+            if is_last && options.prefix && token.len() >= MIN_PREFIX_MATCH_LEN && !single_cjk {
                 // Prefix expansion is limited to the final token so a query
                 // like "render mar" can reuse exact postings for "render" and
                 // only scan vocabulary terms for the active completion token.
@@ -152,7 +155,7 @@ impl SearchIndex {
                 self.score_matching_term(token, 1.0, MatchKind::Term, constraints, &mut doc_scores);
             }
 
-            if options.fuzzy {
+            if options.fuzzy && !single_cjk {
                 for (term, weight) in self.fuzzy_terms(token, is_last && options.prefix) {
                     self.score_matching_term(
                         term,
@@ -196,6 +199,25 @@ impl SearchIndex {
 
         for phrase in &parsed_query.phrases {
             self.score_matching_phrase(phrase, constraints, &mut doc_scores);
+        }
+
+        // CJK is indexed by character. Reward adjacent characters in their original order
+        // without storing every possible bigram in the index.
+        for run in parsed_query.text.split(|c| !is_cjk_char(c)).filter(|s| s.len() >= 6) {
+            for (&id, candidate) in &mut doc_scores {
+                let doc = &self.documents[id];
+                let field = if doc.title.contains(run) {
+                    crate::Field::Title
+                } else if doc.headings.iter().any(|h| h.contains(run)) {
+                    crate::Field::Heading
+                } else if doc.body.contains(run) {
+                    crate::Field::Body
+                } else {
+                    continue;
+                };
+                candidate.score = PHRASE_MATCH_BOOST.mul_add(field.boost(), candidate.score);
+                candidate.add_phrase_match(run, field);
+            }
         }
 
         // Sort and limit candidates before constructing result payloads.

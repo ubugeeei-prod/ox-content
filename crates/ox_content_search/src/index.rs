@@ -92,7 +92,12 @@ impl SearchIndex {
 
     /// Deserializes an index from JSON.
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json)
+        if json.trim_start().starts_with(r#"{"packed":"#) {
+            return Self::decode_packed(json);
+        }
+        serde_json::from_str(json).or_else(|error| {
+            if json.contains(r#""packed""#) { Self::decode_packed(json) } else { Err(error) }
+        })
     }
 
     /// Returns the number of documents in the index.

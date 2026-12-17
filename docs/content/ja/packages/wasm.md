@@ -32,6 +32,7 @@ console.log(result.html);
 
 現在の WebAssembly 面が公開しているのは次です。
 
+- `renderHtml(source, options?)` は HTML 文字列を直接返し、パースエラー時は例外を投げます。
 - `parseAndRender(source, options?)`
 - `transform(source, options?)`
 - `version()`

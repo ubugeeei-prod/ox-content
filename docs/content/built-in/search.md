@@ -52,6 +52,37 @@ whole index. When documentation versions are enabled, a **Version** `<select>`
 loads that version's `search-index.json`. Both controls are native selects, so
 Tab, arrows, typeahead, Space, and Enter work without extra widgets.
 
+## Choosing an index format
+
+```ts
+oxContent({ search: { indexFormat: "compact", fuzzy: true } });
+```
+
+The default `"json"` preserves the original object format. This site uses
+`"compact"` for local search. Both use `search-index.json`, with unchanged
+documents and no extra decoder. Deploy the updated reader and index together.
+Keep `"json"` if a previous reader, CDN cache or external tool still expects
+`df` or posting objects. Rust `SearchIndex::from_json`, NAPI `searchIndex`
+and C `ox_content_index_load` read either representation.
+
+In `packed: 1`, each term maps to a flat array of integer pairs. Sum the first
+integers to recover zero-based document IDs. Divide the second integer by
+four, round down and add one for term frequency. The remainder selects body,
+title, heading or code in that order. Each document appears once per term,
+so half the array length gives document frequency.
+
+A local comparison used 376 Markdown files from this documentation tree
+and 7,142 terms. With identical documents, gzip took 677 KB for classic
+JSON, 530 KB for pairs and 529 KB for the same pairs in MessagePack.
+The MessagePack decoder added about 4.4 KB gzipped. Median Chromium decode
+times across 17 runs from bytes were 14.7, 6.9 and 6.4 ms respectively.
+These are sample measurements. Network time and ranking are excluded.
+
+Contiguous CJK text receives an extra boost in titles, headings and bodies.
+For example, `検索` scores higher than isolated occurrences of `検` and `索`
+with equal base scores. In the search dialog, ↑ and ↓ keep the selected row
+visible without moving the page. A new query returns to the first result.
+
 ## Query grammar
 
 The Rust BM25 engine and the generated `virtual:ox-content/search` runtime use

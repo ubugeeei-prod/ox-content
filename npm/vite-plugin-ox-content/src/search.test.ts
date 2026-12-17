@@ -306,3 +306,33 @@ describe("search dev server", () => {
     expect(changedIndex.documents.some((doc) => doc.body.includes("Updated body"))).toBe(true);
   });
 });
+
+describe("compact search indexes", () => {
+  it("ranks contiguous Japanese titles first with either wire encoding", async () => {
+    const docs = [
+      { id: "split", title: "検 索", url: "/split", headings: [], body: "検索外", code: [] },
+      { id: "whole", title: "検索", url: "/whole", headings: [], body: "ガイド", code: [] },
+    ];
+    const module = generateSearchModule(resolveSearchOptions(true), "/docs/search-index.json");
+    const hits = [];
+    for (const compact of [true, false]) {
+      const list = compact
+        ? [0, 1, 1, 1]
+        : [0, 1].map((doc_idx) => ({ doc_idx, tf: 1, field: "Title" }));
+      mockFetchJson(
+        JSON.stringify({
+          documents: docs,
+          index: { 検: list, 索: list },
+          doc_count: 2,
+          avg_dl: 3,
+          ...(compact ? { packed: 1 } : { df: { 検: 2, 索: 2 } }),
+        }),
+      );
+      const runtime = await loadModule(module + "\n// compact " + String(compact));
+      const results = await runtime.search("検索");
+      expect(results[0].id).toBe("whole");
+      hits.push(results);
+    }
+    expect(hits[0]).toEqual(hits[1]);
+  });
+});

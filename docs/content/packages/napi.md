@@ -346,3 +346,15 @@ plugin messages stay aligned with the original full source file instead of the p
 slice.
 
 `parseMdastRaw(source, options)` is kept as the mdast-specific compatibility wrapper.
+
+## Native applications
+
+For Swift, Go and Zig, download the matching C ABI archive from GitHub Releases.
+It includes the header, libraries and runnable examples. The API covers MDAST,
+rendering, metadata, streaming, UTF-8 range edits and reusable search indexes.
+For a browserless view, build the GPUI crate from the tagged source tree.
+The macOS example runs as a desktop app. Mobile hosts are experimental.
+
+- [C ABI](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/crates/ox_content_ffi)
+- [GPUI](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/native/gpui)
+- [EditableMarkdown](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/crates/ox_content_incremental)

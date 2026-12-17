@@ -32,6 +32,7 @@ mod fuzzy;
 mod index;
 mod indexer;
 mod markdown;
+mod packed;
 mod query;
 mod runtime;
 mod scope;
@@ -41,7 +42,7 @@ pub use files::{collect_markdown_files, strip_markdown_extension, write_search_i
 pub use index::{Field, Posting, SearchDocument, SearchIndex, SearchIndexBuilder};
 pub use indexer::DocumentIndexer;
 pub use markdown::{
-    SearchIndexBuildOptions, build_search_index_from_directory,
+    SearchIndexBuildOptions, build_directory_index, build_search_index_from_directory,
     build_search_index_from_directory_with_options, build_search_index_json,
     extract_search_document_from_source,
     extract_search_document_from_source_with_transform_options, search_document_id,

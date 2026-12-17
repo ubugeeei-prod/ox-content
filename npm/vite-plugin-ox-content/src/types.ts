@@ -5034,6 +5034,8 @@ export interface CollectionQueryBuilder<T extends CollectionEntry = CollectionEn
  * module.
  */
 export interface SearchOptions {
+  /** Encode the local index as versioned integer pairs or classic JSON objects. */
+  indexFormat?: "compact" | "json";
   /**
    * Enable search functionality.
    *
@@ -5148,6 +5150,8 @@ export interface SearchOptions {
  * Resolved search options.
  */
 export interface ResolvedSearchOptions {
+  /** Encode the local index as versioned integer pairs or classic JSON objects. */
+  indexFormat?: "compact" | "json";
   enabled: boolean;
   limit: number;
   prefix: boolean;

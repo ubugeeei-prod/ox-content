@@ -32,6 +32,7 @@ console.log(result.html);
 
 The current WebAssembly surface exposes:
 
+- `renderHtml(source, options?)` returns an HTML string directly and throws on parse errors.
 - `parseAndRender(source, options?)`
 - `transform(source, options?)`
 - `version()`

@@ -710,6 +710,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
           resolvedOptions.conditionalBlocks,
           resolvedOptions.citations,
           searchPageExtension(resolvedOptions),
+          searchOptions.indexFormat,
         );
         console.log("[ox-content] Search index built");
       } catch (err) {
@@ -758,6 +759,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
               resolvedOptions.conditionalBlocks,
               resolvedOptions.citations,
               searchPageExtension(resolvedOptions),
+              searchOptions.indexFormat,
             );
             stale = false;
           }

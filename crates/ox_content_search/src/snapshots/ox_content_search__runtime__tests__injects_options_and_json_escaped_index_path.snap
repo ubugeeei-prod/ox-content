@@ -138,7 +138,7 @@ function tokenizeQuery(text) {
         current = "";
       }
       tokens.push(char);
-    } else if (/[a-zA-Z0-9_]/.test(char)) {
+    } else if (/[\p{L}\p{N}_]/u.test(char)) {
       current += char;
     } else if (current) {
       tokens.push(current.toLowerCase());
@@ -316,17 +316,23 @@ export async function search(query, options = {}) {
 
   const scoreTerm = (term, weight = 1) => {
     const postings = index.index[term] || [];
-    const df = index.df[term] || 1;
+    const df = index.packed === 1 ? postings.length / 2 : index.df[term] || 1;
     const idf = computeIdf(df, index.doc_count);
 
-    for (const posting of postings) {
-      const doc = index.documents[posting.doc_idx];
+    const packed = index.packed === 1;
+    let docIdx = 0;
+    for (let i = 0; i < postings.length; i++) {
+      const item = postings[i];
+      docIdx = packed ? docIdx + item : item.doc_idx;
+      const code = packed ? postings[++i] : 0;
+      const tf = packed ? Math.floor(code / 4) + 1 : item.tf;
+      const field = packed ? ["Body", "Title", "Heading", "Code"][code % 4] : item.field;
+      const doc = index.documents[docIdx];
       if (!doc) continue;
       if (!matchesLocale(doc, localeFilter) || !matchesScopes(doc, parsedQuery.scopes)) continue;
 
       const docLen = doc.body.length;
-      const tf = posting.tf;
-      const boost = getFieldBoost(posting.field);
+      const boost = getFieldBoost(field);
       const score =
         idf *
         ((tf * (BM25_K1 + 1.0)) /
@@ -336,10 +342,10 @@ export async function search(query, options = {}) {
 
       // One Map lookup in the steady state: this runs once per posting per
       // term on every query, so skip the `has` + `get` pair.
-      let entry = docScores.get(posting.doc_idx);
+      let entry = docScores.get(docIdx);
       if (entry === undefined) {
         entry = { score: 0, matches: new Set() };
-        docScores.set(posting.doc_idx, entry);
+        docScores.set(docIdx, entry);
       }
       entry.score += score;
       entry.matches.add(term);
@@ -359,11 +365,23 @@ export async function search(query, options = {}) {
       scoreTerm(token);
     }
 
-    if (fuzzy) {
+    if (fuzzy && token.length >= MIN_FUZZY_MATCH_LENGTH) {
       for (const term of terms(index)) {
         if (term === token || (prefix && isLast && term.startsWith(token))) continue;
         const weight = fuzzyWeight(token, term);
         if (weight > 0) scoreTerm(term, weight);
+      }
+    }
+  }
+
+  const runs = parsedQuery.text.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]{2,}/gu);
+  if (runs) {
+    for (const [id, candidate] of docScores) {
+      const doc = index.documents[id];
+      for (const run of runs) {
+        if (doc.title.includes(run)) candidate.score += 30;
+        else if (doc.headings?.some((h) => h.includes(run))) candidate.score += 15;
+        else if (doc.body.includes(run)) candidate.score += 3;
       }
     }
   }

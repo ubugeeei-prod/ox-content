@@ -203,6 +203,7 @@ export async function writeSnapshotSearchIndex(input: {
   conditionalBlocks?: ResolvedConditionalBlockOptions;
   citations?: ResolvedCitationsOptions;
   pageExtension?: string;
+  indexFormat?: "compact" | "json";
 }): Promise<string | undefined> {
   const prefix = sanitizePrefix(input.prefix);
   if (!prefix) {
@@ -220,6 +221,7 @@ export async function writeSnapshotSearchIndex(input: {
     input.conditionalBlocks,
     input.citations,
     input.pageExtension,
+    input.indexFormat,
   );
   await fs.mkdir(destDir, { recursive: true });
   await writeSearchIndex(json, destDir);

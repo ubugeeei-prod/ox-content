@@ -19,6 +19,7 @@
 
 ### Performance
 
+- pack search postings as integer pairs, rank contiguous CJK text and scroll keyboard selections into view _(affects: crates: ox_content_search, ox_content_ssg, ox_content_napi; npm: @ox-content/vite-plugin, @ox-content/napi)_
 - return HTML directly and batch large tables of contents _(affects: crates: ox_content_wasm; tooling)_
 - reduce index copies and reuse decoded indexes and prefix buckets _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; tooling)_
 - read, parse and tokenize documents in parallel (#1678) _(affects: crates: ox_content_search; workspace metadata)_

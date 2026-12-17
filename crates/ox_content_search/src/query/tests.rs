@@ -239,3 +239,14 @@ fn test_generate_snippet_respects_zero_length() {
 
     assert_eq!(index.generate_snippet("content", &[String::from("content")], 0), "");
 }
+
+#[test]
+fn japanese_adjacent_characters_rank_first() {
+    let mut builder = SearchIndexBuilder::new();
+    builder.add_simple("split", "検 索", "/split", "検索外");
+    builder.add_simple("whole", "検索", "/whole", "ガイド");
+    let index = builder.build();
+    let results = index.search("検索", &SearchOptions::default());
+    assert_eq!(results[0].id, "whole");
+    assert!(results[0].ranking.reasons.iter().any(|r| r.contains("phrase")));
+}
