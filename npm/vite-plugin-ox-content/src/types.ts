@@ -962,6 +962,9 @@ export interface ResolvedIconsOptions {
  * Opt-in Markdown source companions written beside generated HTML.
  */
 export interface MarkdownSourceOptions {
+  /** Serve published source for explicit Accept: text/markdown requests. Off by default. */
+  accept?: boolean;
+
   /**
    * Add `<link rel="alternate" type="text/markdown">` to generated HTML.
    * @default true
@@ -981,6 +984,7 @@ export interface MarkdownSourceOptions {
  * Resolved Markdown source-companion options.
  */
 export interface ResolvedMarkdownSourceOptions {
+  accept?: boolean;
   enabled: boolean;
   alternate: boolean;
   copy: boolean;

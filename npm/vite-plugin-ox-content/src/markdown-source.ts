@@ -60,6 +60,7 @@ export function resolveMarkdownSourceOptions(
     enabled: true,
     alternate: value.alternate !== false,
     copy: value.copy === true,
+    ...(value.accept === true && { accept: true }),
   };
 }
 
@@ -133,6 +134,8 @@ export function injectMarkdownSourceAlternate(html: string, href: string): strin
   return `${html.slice(0, index)}  ${tag}\n${html.slice(index)}`;
 }
 
+export const MARKDOWN_ROUTES = "ox-content-markdown.json";
+
 /** Writes enabled companions from already-read source bytes. */
 export async function writeMarkdownSourceFiles(
   input: WriteMarkdownSourceFilesInput,
@@ -164,6 +167,13 @@ export async function writeMarkdownSourceFiles(
     await fs.mkdir(path.dirname(outputPath), { recursive: true });
     await fs.writeFile(outputPath, page.source);
     files.push(outputPath);
+  }
+  if (input.options.accept) {
+    const manifest = path.join(input.outDir, MARKDOWN_ROUTES);
+    const routes = files.map((file) => path.relative(input.outDir, file).split(path.sep).join("/"));
+    await fs.mkdir(input.outDir, { recursive: true });
+    await fs.writeFile(manifest, JSON.stringify(routes));
+    files.push(manifest);
   }
   return { files, errors };
 }
