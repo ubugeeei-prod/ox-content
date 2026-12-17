@@ -2477,6 +2477,9 @@ importers:
       '@ox-content/napi':
         specifier: workspace:*
         version: link:../../../crates/ox_content_napi
+      '@picomark/node':
+        specifier: 0.4.0
+        version: 0.4.0
       '@tanstack/markdown':
         specifier: ^1.2.1
         version: 1.2.1(react@19.3.0)
@@ -4719,6 +4722,14 @@ packages:
   '@oxlint/plugins@1.94.0':
     resolution: {integrity: sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
+  '@picomark/core@0.4.0':
+    resolution: {integrity: sha512-bWG/yCS2g+T4fmwrlYAp4GUMBkQkf6hvMrH687a5yJC7qxSTv1K0qhdHIco7j6MFo0P/vnvpK7leFizooP0Q6Q==}
+    engines: {node: '>=22.12'}
+
+  '@picomark/node@0.4.0':
+    resolution: {integrity: sha512-11m+wDAQPGujz6BxwR+3y3VifXZba85X2AFTbqhgVmKfrSpQmA0iBFi9QemJ6Iy2cw3FXXU60g2WVgVo2dfGvw==}
+    engines: {node: '>=22.12'}
 
   '@pierre/highlights@0.5.1':
     resolution: {integrity: sha512-c2WF6sgwgKdxXU6FpWDLWUYHRca/cJy+3QJkWAqYqEAFxqlPf8eSH0ehHcFFjKBmT+9KBl9H7q6z7HMRU7+m6g==}
@@ -11799,6 +11810,14 @@ snapshots:
     optional: true
 
   '@oxlint/plugins@1.94.0': {}
+
+  '@picomark/core@0.4.0': {}
+
+  '@picomark/node@0.4.0':
+    dependencies:
+      '@picomark/core': 0.4.0
+      entities: 9.0.0
+      parse5: 8.1.1
 
   '@pierre/highlights@0.5.1': {}
 

@@ -12,6 +12,7 @@ description = "Native Rust competitor rows (pulldown-cmark, Grok Build's markdow
 [workspace]
 
 [dependencies]
+rork-markdown-core = { git = "https://github.com/rorkai/rork-markdown", rev = "ee0370adb731bd09523cb437b9787fcfeb858dc8" }
 # `html` is all `pulldown_cmark::html::push_html` needs; the default feature
 # set additionally pulls `getopts` for the pulldown-cmark CLI binary, which
 # this runner does not use.

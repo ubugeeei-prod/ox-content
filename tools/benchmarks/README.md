@@ -165,3 +165,16 @@ and initial requests, live in [`perf-budgets.json`](./perf-budgets.json) and
 are enforced by `node tools/benchmarks/bundle-size/check-budgets.mjs` on the head
 measurements. The `benchmark-regression-accepted` PR label overrides both
 gates.
+
+### Native patches, JavaScript trees and HTML
+
+The parse/render benchmark includes picomark via `@picomark/node` for
+`markdownToMdast` and `markdownToHtml`. The Rust runner needs Rust 1.100+
+for the pinned rork-markdown core. Its parse row includes a single push of
+the complete sample and finalization, including patch generation. It has no
+HTML row. Neither row measures platform layout or frame time.
+
+Run `node tools/benchmarks/search-runtime/prefix.mjs BASE HEAD` to compare
+cold and warm autocomplete over 30,000 terms. Run
+`node tools/benchmarks/wasm-bindings.mjs BASE_JS HEAD_JS` with two
+wasm-bindgen Node builds to compare complete transforms and HTML retrieval.

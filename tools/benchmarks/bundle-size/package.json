@@ -13,6 +13,7 @@
     "@astrojs/markdown-remark": "^7.3.10",
     "@mizchi/markdown": "^0.8.4",
     "@ox-content/napi": "workspace:*",
+    "@picomark/node": "0.4.0",
     "@tanstack/markdown": "^1.2.1",
     "markdown-it": "^15.0.2",
     "markdown-it-ts": "^1.1.7",
