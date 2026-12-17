@@ -31,9 +31,9 @@ pub struct TransformResult {
     pub errors: Vec<String>,
 }
 
-// Per-instance keys avoid encoding the same field names for every heading.
+// Reuse the two property keys across parseAndRender calls.
 thread_local! {
-    static KEYS: [JsValue; 4] = ["html", "errors", "frontmatter", "toc"]
+    static KEYS: [JsValue; 2] = ["html", "errors"]
         .map(JsValue::from_str);
 }
 
@@ -50,40 +50,26 @@ fn render_result(html: &str, error: Option<String>) -> JsValue {
     out.into()
 }
 
-fn transform_result(
-    html: &str,
-    error: Option<String>,
-    frontmatter: &FxHashMap<String, serde_json::Value>,
-    toc: &[TocEntry],
-) -> JsValue {
-    let out = render_result(html, error);
-    let metadata = if frontmatter.is_empty() {
-        js_sys::Object::new().into()
-    } else {
-        let Ok(metadata) =
-            frontmatter.serialize(&serde_wasm_bindgen::Serializer::json_compatible())
-        else {
-            return JsValue::NULL;
-        };
-        metadata
-    };
-    // Batch large TOCs into one JS string transfer instead of crossing the
-    // boundary separately for every field of every heading.
-    let entries = if toc.is_empty() {
-        js_sys::Array::new().into()
-    } else if toc.len() < 16 {
-        toc.serialize(&serde_wasm_bindgen::Serializer::json_compatible()).unwrap_or(JsValue::NULL)
-    } else {
-        let Ok(json) = serde_json::to_string(toc) else {
-            return JsValue::NULL;
-        };
-        js_sys::JSON::parse(&json).unwrap_or(JsValue::NULL)
-    };
-    KEYS.with(|keys| {
-        let _ = js_sys::Reflect::set(&out, &keys[2], &metadata);
-        let _ = js_sys::Reflect::set(&out, &keys[3], &entries);
-    });
-    out
+// Serialize while the renderer buffer is still borrowed. Preserve the
+// original field order and JSON-compatible frontmatter conversion.
+#[derive(serde::Serialize)]
+struct TransformView<'a> {
+    html: &'a str,
+    frontmatter: FxHashMap<String, serde_json::Value>,
+    #[serde(serialize_with = "serialize_toc")]
+    toc: Vec<TocEntry>,
+    errors: Vec<String>,
+}
+
+fn serialize_toc<S: serde::Serializer>(toc: &[TocEntry], serializer: S) -> Result<S::Ok, S::Error> {
+    use serde::ser::Error as _;
+    // For larger TOCs batch all fields into a single string transfer.
+    if toc.len() < 16 {
+        return toc.serialize(serializer);
+    }
+    let json = serde_json::to_string(toc).map_err(S::Error::custom)?;
+    let array = js_sys::JSON::parse(&json).map_err(|_| S::Error::custom("invalid TOC JSON"))?;
+    serde_wasm_bindgen::preserve::serialize(&array, serializer)
 }
 
 /// Parses Markdown and renders to HTML.
@@ -156,13 +142,23 @@ pub fn transform(source: &str, options: Option<WasmParserOptions>) -> JsValue {
     };
 
     with_scratch(content.len(), &renderer_key, |allocator, renderer| {
-        match Parser::with_options(allocator, &content, parser_options).parse() {
-            Ok(doc) => {
-                let toc = extract_toc(&doc, toc_max_depth);
-                transform_result(renderer.render_borrowed(&doc), None, &frontmatter, &toc)
-            }
-            Err(e) => transform_result("", Some(e.to_string()), &FxHashMap::default(), &[]),
-        }
+        let result = match Parser::with_options(allocator, &content, parser_options).parse() {
+            Ok(doc) => TransformView {
+                html: renderer.render_borrowed(&doc),
+                frontmatter,
+                toc: extract_toc(&doc, toc_max_depth),
+                errors: vec![],
+            },
+            Err(e) => TransformView {
+                html: "",
+                frontmatter: FxHashMap::default(),
+                toc: vec![],
+                errors: vec![e.to_string()],
+            },
+        };
+        result
+            .serialize(&serde_wasm_bindgen::Serializer::json_compatible())
+            .unwrap_or(JsValue::NULL)
     })
 }
 
