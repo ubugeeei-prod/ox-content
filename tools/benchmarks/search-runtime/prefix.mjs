@@ -15,13 +15,21 @@ for (let id = 0; id < 1000; id++) {
     index[term] = [{ doc_idx: id, tf: 1, field: "Body" }];
     df[term] = 1;
   }
-  documents.push({ id: String(id), url: "/" + id, title: "API", headings: [], code: [], body: words.join(" ") });
+  documents.push({
+    id: String(id),
+    url: "/" + id,
+    title: "API",
+    headings: [],
+    code: [],
+    body: words.join(" "),
+  });
 }
 const data = JSON.stringify({ documents, index, df, doc_count: documents.length, avg_dl: 30 });
 const queries = ["1am", "1ame", "1ameth", "1amethod2"];
 async function type(runtime) {
   const results = [];
-  for (const query of queries) results.push(await runtime.search(query, { prefix: true, fuzzy: false }));
+  for (const query of queries)
+    results.push(await runtime.search(query, { prefix: true, fuzzy: false }));
   return results;
 }
 for (const variant of ["rust", "vite"]) {
@@ -38,6 +46,11 @@ for (const variant of ["rust", "vite"]) {
         samples[i].push(performance.now() - start);
       }
     }
-    console.log(variant, cold ? "load + 4 queries" : "4 queries", "ms", samples.map((xs) => xs.sort((a, b) => a - b)[4]));
+    console.log(
+      variant,
+      cold ? "load + 4 queries" : "4 queries",
+      "ms",
+      samples.map((xs) => xs.sort((a, b) => a - b)[4]),
+    );
   }
 }

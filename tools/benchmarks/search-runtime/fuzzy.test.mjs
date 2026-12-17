@@ -65,7 +65,9 @@ for (const variant of ["rust", "vite"]) {
 for (const variant of ["rust", "vite"]) {
   test(`${variant}: repeated prefix searches preserve matching order and reject inherited keys`, async () => {
     const index = {
-      documents: [{ id: "doc", title: "Example", body: "rust ruby", url: "/doc", headings: [], code: [] }],
+      documents: [
+        { id: "doc", title: "Example", body: "rust ruby", url: "/doc", headings: [], code: [] },
+      ],
       index: Object.fromEntries(
         ["rust", "ruby", "random"].map((term) => [term, [{ doc_idx: 0, tf: 1, field: "Body" }]]),
       ),
