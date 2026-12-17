@@ -3,6 +3,7 @@ import ctypes
 import hashlib
 from pathlib import Path
 import re
+import subprocess
 import sys
 import zipfile
 
@@ -17,7 +18,14 @@ else:
     shared = "dylib" if target.endswith("darwin") else "so"
     names = [f"libox_content_ffi.{shared}", "libox_content_ffi.a"]
 
-lib = ctypes.CDLL(str(build / names[0]))
+library = build / names[0]
+if target.endswith("darwin"):
+    # Loading by full path alone would miss a non-relocatable install name.
+    install_name = subprocess.check_output(["otool", "-D", library], text=True).splitlines()[-1].strip()
+    if install_name != f"@rpath/{library.name}":
+        raise RuntimeError(f"Unexpected macOS install name: {install_name}")
+
+lib = ctypes.CDLL(str(library))
 assert lib.ox_content_abi_version() == 1
 archive = root / "dist/native" / f"ox-content-ffi-v{version}-{target}.zip"
 archive.parent.mkdir(parents=True, exist_ok=True)

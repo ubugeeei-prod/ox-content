@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../../.."
-export DYLD_LIBRARY_PATH="$PWD/target/${1:-ffi}"
-export LD_LIBRARY_PATH="$DYLD_LIBRARY_PATH"
-lib=$DYLD_LIBRARY_PATH
+lib="$PWD/target/${1:-ffi}"
+unset DYLD_LIBRARY_PATH
+export LD_LIBRARY_PATH="$lib"
 cd crates/ox_content_ffi
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
