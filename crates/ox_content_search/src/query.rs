@@ -201,24 +201,7 @@ impl SearchIndex {
             self.score_matching_phrase(phrase, constraints, &mut doc_scores);
         }
 
-        // CJK is indexed by character. Reward adjacent characters in their original order
-        // without storing every possible bigram in the index.
-        for run in parsed_query.text.split(|c| !is_cjk_char(c)).filter(|s| s.len() >= 6) {
-            for (&id, candidate) in &mut doc_scores {
-                let doc = &self.documents[id];
-                let field = if doc.title.contains(run) {
-                    crate::Field::Title
-                } else if doc.headings.iter().any(|h| h.contains(run)) {
-                    crate::Field::Heading
-                } else if doc.body.contains(run) {
-                    crate::Field::Body
-                } else {
-                    continue;
-                };
-                candidate.score = PHRASE_MATCH_BOOST.mul_add(field.boost(), candidate.score);
-                candidate.add_phrase_match(run, field);
-            }
-        }
+        rich::boost_cjk(&parsed_query.text, &self.documents, &mut doc_scores);
 
         // Sort and limit candidates before constructing result payloads.
         // Snippet generation scans and lowercases document bodies, so doing it

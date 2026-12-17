@@ -312,3 +312,28 @@ fn push_unique_field(values: &mut Vec<Field>, value: Field) {
         values.push(value);
     }
 }
+
+pub(super) fn boost_cjk<'a>(
+    text: &'a str,
+    documents: &[SearchDocument],
+    doc_scores: &mut rustc_hash::FxHashMap<usize, SearchCandidate<'a>>,
+) {
+    // CJK is indexed by character. Reward adjacent characters in their original order
+    // without storing every possible bigram in the index.
+    for run in text.split(|c| !crate::tokenizer::is_cjk_char(c)).filter(|s| s.len() >= 6) {
+        for (&id, candidate) in doc_scores.iter_mut() {
+            let doc = &documents[id];
+            let field = if doc.title.contains(run) {
+                crate::Field::Title
+            } else if doc.headings.iter().any(|h| h.contains(run)) {
+                crate::Field::Heading
+            } else if doc.body.contains(run) {
+                crate::Field::Body
+            } else {
+                continue;
+            };
+            candidate.score = PHRASE_MATCH_BOOST.mul_add(field.boost(), candidate.score);
+            candidate.add_phrase_match(run, field);
+        }
+    }
+}

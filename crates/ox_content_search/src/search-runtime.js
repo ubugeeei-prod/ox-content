@@ -170,26 +170,6 @@ function getFieldBoost(field) {
 
 // __OX_CONTENT_FUZZY_RUNTIME__
 
-// Preserve posting order for equal scores and match explanations. Build
-// buckets only for autocomplete, and reuse the key array for fuzzy queries.
-let vocabulary;
-let prefixBuckets;
-function terms(index) {
-  return (vocabulary ??= Object.keys(index.index));
-}
-function prefixTerms(index, prefix) {
-  if (!prefixBuckets) {
-    prefixBuckets = new Map();
-    for (const term of terms(index)) {
-      const key = term.slice(0, 2);
-      let bucket = prefixBuckets.get(key);
-      if (!bucket) prefixBuckets.set(key, (bucket = []));
-      bucket.push(term);
-    }
-  }
-  return prefixBuckets.get(prefix.slice(0, 2)) || [];
-}
-
 async function loadIndex() {
   if (searchIndex) return searchIndex;
   if (indexPromise) return indexPromise;
