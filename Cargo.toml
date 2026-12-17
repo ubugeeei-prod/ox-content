@@ -198,3 +198,8 @@ debug = false
 debug-assertions = false
 overflow-checks = false
 incremental = false
+
+# Allow the C boundary to translate unwinding panics to an error status.
+[profile.ffi]
+inherits = "release"
+panic = "unwind"

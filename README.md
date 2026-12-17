@@ -31,7 +31,9 @@
 - **mdast Compatible** - Run custom mdast plugins and existing remark/unified transforms
 - **Built-in MDX** - `.mdx` files parse JSX, ESM, and `{expression}` by default; `.md` stays GFM. Static HTML plus optional component islands
 - **GFM Support** - Tables, task lists, strikethrough, autolinks, footnotes
-- **Multi-Runtime** - Node.js (NAPI), WebAssembly, Native Rust
+- **Multi-Runtime** - Node.js (NAPI), WebAssembly, Native Rust and [C ABI for Swift, Go and Zig](./crates/ox_content_ffi/README.md)
+- **Native reader** - [GPUI Markdown view](./native/gpui/README.md) for macOS and experimental iOS and Android hosts
+- **Live editing** - [UTF-8 range edits and HTML patches](./crates/ox_content_incremental/README.md)
 - **Framework Agnostic** - Works with Vue, React, Svelte, and more
 - **Built-in SSG** - Static site generation with theming, search, and OG images
 - **Built-in Embeds** - Static GitHub repository, source code, and Open Graph link cards

@@ -1518,6 +1518,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ox_content_ffi"
+version = "3.15.0"
+dependencies = [
+ "ox_content_allocator",
+ "ox_content_mdast",
+ "ox_content_parser",
+ "ox_content_renderer",
+]
+
+[[package]]
 name = "ox_content_highlight"
 version = "3.15.0"
 dependencies = [
