@@ -122,7 +122,12 @@ export function resolveSsgOptions(ssg: SsgOptions | boolean | undefined): Resolv
     };
   }
 
+  if (ssg.pullRequest && !/^\/(?!\/)[^\\?#\s]+$/u.test(ssg.pullRequest.endpoint)) {
+    throw new Error("ssg.pullRequest.endpoint must be a same-origin absolute path");
+  }
   return {
+    ...(ssg.wysiwyg && { wysiwyg: true }),
+    ...(ssg.pullRequest && { pullRequest: ssg.pullRequest }),
     enabled: ssg.enabled ?? true,
     extension: ssg.extension ?? ".html",
     ...resolvedRoutePrefix(ssg.routePrefix),

@@ -505,6 +505,10 @@ export interface SsgOptions {
    * @default false
    */
   markdownSource?: boolean | MarkdownSourceOptions;
+  /** Include the editable source and visual Markdown editor on published pages. */
+  wysiwyg?: boolean;
+  /** Enable reviewed draft PR submission through a same-origin authenticated endpoint. */
+  pullRequest?: { endpoint: string };
 
   /**
    * Write a themed 404 page during SSG.
@@ -721,6 +725,10 @@ export interface ResolvedSsgOptions {
    * Present after `resolveSsgOptions`. Omitted in hand-built fixtures means off.
    */
   markdownSource?: ResolvedMarkdownSourceOptions;
+  /** Include the editable source and visual Markdown editor on published pages. */
+  wysiwyg?: boolean;
+  /** Enable reviewed draft PR submission through a same-origin authenticated endpoint. */
+  pullRequest?: { endpoint: string };
   /**
    * Present after `resolveSsgOptions`. Omitted in hand-built fixtures means off.
    */

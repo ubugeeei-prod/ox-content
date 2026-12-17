@@ -4,6 +4,8 @@
 
 ### Features
 
+- opt into Accept negotiation, visual Markdown editing and reviewed GitHub draft PRs independently _(affects: npm: @ox-content/vite-plugin)_
+- expose transformation, incremental editing, streaming and search via the C ABI _(affects: crates: ox_content_ffi, ox_content_incremental)_
 - patch edited paragraphs and reset completed streams _(affects: crates: ox_content_incremental, ox_content_renderer)_
 - ship a C ABI and a virtualized GPUI Markdown reader _(affects: crates: ox_content_ffi; ci, docs, tooling, workspace metadata)_
 

@@ -1,3 +1,4 @@
+import { injectPageEditor } from "./page-editor";
 /**
  * Dev server middleware for ox-content SSG.
  *
@@ -561,6 +562,7 @@ async function renderPage(
     html = injectMarkdownSourceAlternate(html, markdownSource);
   }
 
+  html = injectPageEditor(html, options, srcDir, filePath, content, frontmatter);
   if (hmr) {
     html = injectViteHmrClient(html, base);
   }
@@ -924,7 +926,8 @@ async function writeConnectResponse(
 ): Promise<void> {
   res.statusCode = response.status;
   response.headers.forEach((value, name) => {
-    res.setHeader(name, value);
+    if (name === "vary" && res.appendHeader) res.appendHeader(name, value);
+    else res.setHeader(name, value);
   });
   res.end(await response.text());
 }

@@ -42,7 +42,69 @@ oxContent({
 | ---------------- | ----------------------------------- | ------- |
 | `markdownSource` | `boolean` / `MarkdownSourceOptions` | `false` |
 | `alternate`      | `boolean`                           | `true`  |
+| `accept`         | `boolean`                           | `false` |
 | `copy`           | `boolean`                           | `false` |
+
+## Accept による切り替え
+
+`ssg: { markdownSource: { accept: true } }` で、Vite dev、Vite preview、
+Fetch ルーターが HTML と同じ URL で公開 Markdown を返します。
+
+```sh
+curl -H 'Accept: text/markdown' http://localhost:5173/guide/
+```
+
+GET と HEAD で Markdown を明示し、品質値が正かつ HTML 以上の場合に切り替わります。
+ワイルドカードだけなら HTML のままです。どちらにも `Vary: Accept` が付きます。
+preview はビルド時の公開一覧 `ox-content-markdown.json` を使います。
+静的ファイルだけを配信するホストでは、サーバーまたは CDN 側の設定が必要です。
+
+## ページ編集を有効にする
+
+各項目を独立して設定できます。従来の GitHub 編集リンクも残ります。
+
+```ts
+oxContent({
+  editThisPage: { repoUrl: "https://github.com/org/site", rootDir: "content" },
+  ssg: {
+    wysiwyg: true,
+    pullRequest: { endpoint: "/api/docs/pr" },
+    markdownSource: { accept: true },
+  },
+});
+```
+
+`wysiwyg` で見出し、段落、箇条書き、引用、太字、斜体、インラインコードを
+画面上で編集し、差分を確認して手元に保存できます。拡張記法は Markdown に
+切り替えて編集します。`pullRequest` 単独ではソース編集画面になります。
+どちらも併記設定にかかわらず、**frontmatter を含む原稿全文を公開 HTML に埋め込みます**。
+非公開の情報が含まれないことを事前に確認してください。
+
+下書き PR を作成する場合は、指定したパスに Node の Fetch ハンドラーを設置します。
+
+```ts
+import { createGitHubPullRequestHandler } from "@ox-content/vite-plugin/router";
+
+export const POST = createGitHubPullRequestHandler({
+  origin: "https://docs.example.com",
+  repository: "org/site",
+  branch: "main",
+  files: new Map([["guide.md", "content/guide.md"]]),
+  authenticate: async (request) => {
+    const user = await getSignedInUser(request);
+    return user ? { token: user.githubToken } : null;
+  },
+});
+```
+
+`getSignedInUser` はアプリのセッション管理に合わせて実装します。
+ログイン本人のブランチ作成・コミット・PR 作成権限を使います。
+同名の既存フォークを使う場合はセッションから `forkOwner` も返します。
+トークンはサーバーだけで扱います。`files` には編集を許可するファイルだけを
+`srcDir` からの相対パスとリポジトリ内のパスの組で登録します。
+差分確認後に送信すると、ベースコミットの原稿と照合し、一致すれば別ブランチと
+下書き PR を作ります。変更済みなら 409 で停止します。コミットや PR 作成の
+途中で失敗した場合は新しいブランチが残ることがあります。
 
 ## URL の対応
 
