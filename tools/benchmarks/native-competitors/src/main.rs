@@ -134,6 +134,14 @@ fn render_ferromark_html(input: &str) -> String {
     ferromark::to_html(input).expect("benchmark sample must render")
 }
 
+// One complete input, including the cost of emitting native patches.
+fn rork_parse(input: &str) {
+    let mut parser = rork_markdown_core::Parser::new();
+    black_box(parser.push(input.as_bytes()));
+    black_box(parser.finish());
+    black_box(parser.document());
+}
+
 fn run_benchmarks(sizes: &[(&'static str, usize, u32)], runs: u32) -> SuiteResults {
     let mut parse = Vec::new();
     let mut render = Vec::new();
@@ -150,6 +158,7 @@ fn run_benchmarks(sizes: &[(&'static str, usize, u32)], runs: u32) -> SuiteResul
                     runs,
                     bytes,
                 ),
+                bench("rork-markdown (patches)", || rork_parse(&content), iterations, runs, bytes),
                 bench("ferromark", || ferromark_parse(&content), iterations, runs, bytes),
                 bench(
                     "xai-grok-markdown-core (Grok Build)",
@@ -286,6 +295,7 @@ mod tests {
             parse_names,
             [
                 Some("ox-content (native)"),
+                Some("rork-markdown (patches)"),
                 Some("ferromark"),
                 Some("xai-grok-markdown-core (Grok Build)"),
                 Some("pulldown-cmark")

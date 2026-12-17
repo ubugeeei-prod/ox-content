@@ -228,10 +228,10 @@ npm アカウントが公開に 2FA を求めていると、`npm publish` のあ
 
 ```toml
 [dependencies]
-ox_content_allocator = "3.15.0"
-ox_content_ast = "3.15.0"
-ox_content_parser = "3.15.0"
-ox_content_renderer = "3.15.0"
+ox_content_allocator = "3.16.0"
+ox_content_ast = "3.16.0"
+ox_content_parser = "3.16.0"
+ox_content_renderer = "3.16.0"
 ```
 
 ### Rust でパースして描画する

@@ -62,8 +62,8 @@ overrides:
   js-yaml@4: "4.3.2"
   # GHSA-5c6j-r48x-rmvq, GHSA-8vm4-qpp2-4pmw: serialize-javascript, patched in 7.0.5.
   serialize-javascript@6: "7.0.5"
-  # GHSA-587h-7wmj-h5pm: Vite Windows path bypass, patched in 8.1.6.
-  vite@8: "8.1.6"
+  # GHSA-p4f5-76q4-ffq7: pin Vite 8 to the patched release.
+  vite@8: "8.1.7"
   # Current high-severity advisories patched without changing package APIs.
   dompurify: "3.5.1"
   launch-editor: "2.14.2"

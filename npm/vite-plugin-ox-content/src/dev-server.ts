@@ -1,3 +1,4 @@
+import { injectPageEditor } from "./page-editor";
 /**
  * Dev server middleware for ox-content SSG.
  *
@@ -41,10 +42,12 @@ import {
   buildMarkdownSourceIndex,
   injectMarkdownSourceAlternate,
   isMarkdownSourceRequest,
+  markdownSourceHref,
   markdownSourceHrefForPage,
   resolveMarkdownSourceRequest,
   type MarkdownSourceIndexEntry,
 } from "./markdown-source";
+import { pageRoute, prefersMarkdown } from "./markdown-accept";
 import { resolveOptions } from "./resolve-options";
 
 /** File extensions to skip in the middleware. */
@@ -559,6 +562,7 @@ async function renderPage(
     html = injectMarkdownSourceAlternate(html, markdownSource);
   }
 
+  html = injectPageEditor(html, options, srcDir, filePath, content, frontmatter);
   if (hmr) {
     html = injectViteHmrClient(html, base);
   }
@@ -571,7 +575,7 @@ async function serveMarkdownSource(
   options: ResolvedOptions,
   srcDir: string,
   cache: DevServerCache,
-): Promise<string | "missing" | "hidden"> {
+): Promise<MarkdownSourceIndexEntry | undefined> {
   if (!cache.markdownSourceIndex) {
     const files = await collectMarkdownFiles(srcDir, options.extensions);
     cache.markdownSourceIndex = await buildMarkdownSourceIndex({
@@ -582,11 +586,7 @@ async function serveMarkdownSource(
       publishState: options.publishState,
     });
   }
-  const entry = resolveMarkdownSourceRequest(routeUrl, cache.markdownSourceIndex);
-  if (!entry) {
-    return "missing";
-  }
-  return entry.allowed ? entry.source : "hidden";
+  return resolveMarkdownSourceRequest(routeUrl, cache.markdownSourceIndex);
 }
 
 export interface OxContentRouterContext {
@@ -774,20 +774,27 @@ async function renderRouteResponse(
 ): Promise<Response | undefined> {
   const { options, root, srcDir, cache, match } = context;
 
-  if (options.ssg.markdownSource?.enabled && isMarkdownSourceRequest(match.routePathname)) {
-    const served = await serveMarkdownSource(match.routePathname, options, srcDir, cache);
-    if (served === "missing") {
-      return undefined;
+  const source = options.ssg.markdownSource;
+  const direct = source?.enabled && isMarkdownSourceRequest(match.routePathname);
+  const negotiate = source?.enabled && source.accept && !direct;
+  if (direct || (negotiate && prefersMarkdown(context.request.headers.get("accept")))) {
+    const href = direct
+      ? match.routePathname
+      : markdownSourceHref(pageRoute(match.routePathname, options.ssg.extension), "/");
+    const entry = href && (await serveMarkdownSource(href, options, srcDir, cache));
+    if (entry && !entry.allowed) {
+      return new Response(null, { status: 404, headers: negotiate ? { Vary: "Accept" } : {} });
     }
-    if (served === "hidden") {
-      return new Response(null, { status: 404 });
+    if (entry) {
+      return new Response(entry.source, {
+        headers: {
+          "Cache-Control": "no-cache",
+          "Content-Type": "text/markdown; charset=utf-8",
+          ...(negotiate && { Vary: "Accept" }),
+        },
+      });
     }
-    return new Response(served, {
-      headers: {
-        "Cache-Control": "no-cache",
-        "Content-Type": "text/markdown; charset=utf-8",
-      },
-    });
+    if (direct) return undefined;
   }
 
   const filePath = await resolveMarkdownFile(match.routePathname, srcDir, options.extensions);
@@ -799,7 +806,7 @@ async function renderRouteResponse(
   const pageCacheKey = pageCacheKeyFor(filePath, hmr);
   const cached = cache.pages.get(pageCacheKey);
   if (cached) {
-    return htmlResponse(cached);
+    return htmlResponse(cached, negotiate);
   }
 
   if (!cache.siteName) {
@@ -852,14 +859,15 @@ async function renderRouteResponse(
   );
 
   cache.pages.set(pageCacheKey, html);
-  return htmlResponse(html);
+  return htmlResponse(html, negotiate);
 }
 
-function htmlResponse(html: string): Response {
+function htmlResponse(html: string, negotiate?: boolean): Response {
   return new Response(html, {
     headers: {
       "Cache-Control": "no-cache",
       "Content-Type": "text/html",
+      ...(negotiate && { Vary: "Accept" }),
     },
   });
 }
@@ -918,7 +926,8 @@ async function writeConnectResponse(
 ): Promise<void> {
   res.statusCode = response.status;
   response.headers.forEach((value, name) => {
-    res.setHeader(name, value);
+    if (name === "vary" && res.appendHeader) res.appendHeader(name, value);
+    else res.setHeader(name, value);
   });
   res.end(await response.text());
 }

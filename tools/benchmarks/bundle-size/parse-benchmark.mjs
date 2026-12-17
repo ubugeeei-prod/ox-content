@@ -453,6 +453,7 @@ async function runBenchmarks() {
   };
 
   // Import libraries
+  const { markdownToMdast, markdownToHtml } = await import("@picomark/node");
   const { marked } = await import("marked");
   const { Lexer: MarkedLexer } = await import("marked");
   const MarkdownIt = (await import("markdown-it")).default;
@@ -617,6 +618,7 @@ async function runBenchmarks() {
   }
 
   parsers.push(
+    { name: "picomark", fn: (input) => markdownToMdast(input) },
     { name: "marked", fn: (input) => MarkedLexer.lex(input) },
     { name: "md4w (md4c)", fn: (input) => mdToJSON(input) },
     { name: "md4x (napi)", fn: (input) => md4xParseAST(input) },
@@ -677,6 +679,7 @@ async function runBenchmarks() {
   }
 
   renderers.push(
+    { name: "picomark", fn: (input) => markdownToHtml(input) },
     { name: "marked", fn: (input) => marked(input) },
     { name: "md4w (md4c)", fn: (input) => mdToHtml(input) },
     { name: "md4x (napi)", fn: (input) => md4xRenderToHtml(input) },

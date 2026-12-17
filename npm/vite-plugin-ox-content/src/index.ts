@@ -22,6 +22,7 @@ import { BlogFeedError } from "./blog";
 import { PageResourceError } from "./resources";
 import { createKatexAssetsPlugin } from "./plugins/math-assets";
 import { buildSearchIndex, writeSearchIndex, generateSearchModule } from "./search";
+import { markdownPreviewMiddleware } from "./markdown-preview";
 import { createDevServerMiddleware, createDevServerCache, invalidateNavCache } from "./dev-server";
 import { createOgViewerPlugin } from "./og-viewer";
 import { createI18nPlugin } from "./i18n";
@@ -553,6 +554,11 @@ function createSsgPlugin(
       command = env.command;
     },
 
+    async configurePreviewServer(server) {
+      if (!resolvedOptions.ssg.enabled || !resolvedOptions.ssg.markdownSource?.accept) return;
+      server.middlewares.use(await markdownPreviewMiddleware(resolvedOptions, server.config.root));
+    },
+
     configureServer(devServer) {
       const ssgOptions = resolvedOptions.ssg;
       if (!ssgOptions.enabled) return;
@@ -704,6 +710,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
           resolvedOptions.conditionalBlocks,
           resolvedOptions.citations,
           searchPageExtension(resolvedOptions),
+          searchOptions.indexFormat,
         );
         console.log("[ox-content] Search index built");
       } catch (err) {
@@ -752,6 +759,7 @@ function createSearchPlugin(resolvedOptions: ResolvedOptions, getRoot: () => str
               resolvedOptions.conditionalBlocks,
               resolvedOptions.citations,
               searchPageExtension(resolvedOptions),
+              searchOptions.indexFormat,
             );
             stale = false;
           }

@@ -4,6 +4,23 @@ use super::{HtmlRenderHooks, HtmlRenderer, INITIAL_HEADING_ID_RESERVE_LIMIT};
 use crate::html::toc::{DocumentRenderScan, collect_inline_toc_entries, scan_document_for_render};
 
 impl HtmlRenderer {
+    /// Render once, reporting each top-level node's byte range in the output.
+    /// Document trailers (such as collected footnotes) follow the last range.
+    pub fn render_with_ranges(
+        &mut self,
+        document: &Document<'_>,
+        mut record: impl FnMut(std::ops::Range<usize>),
+    ) -> String {
+        self.prepare_render(document);
+        for child in &document.children {
+            let start = self.output.len();
+            self.render_node(child);
+            record(start..self.output.len());
+        }
+        self.finish_render();
+        std::mem::take(&mut self.output)
+    }
+
     /// Renders a committed streaming fragment while preserving cross-fragment state.
     ///
     /// This is intentionally separate from [`Self::render`], so normal one-shot

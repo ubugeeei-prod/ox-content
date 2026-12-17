@@ -109,27 +109,28 @@ dependencies = [
  "ox_content_parser",
  "ox_content_renderer",
  "pulldown-cmark",
+ "rork-markdown-core",
  "serde_json",
  "xai-grok-markdown-core",
 ]
 
 [[package]]
 name = "ox_content_allocator"
-version = "3.2.9"
+version = "3.16.0"
 dependencies = [
  "bumpalo",
 ]
 
 [[package]]
 name = "ox_content_ast"
-version = "3.2.9"
+version = "3.16.0"
 dependencies = [
  "ox_content_allocator",
 ]
 
 [[package]]
 name = "ox_content_parser"
-version = "3.2.9"
+version = "3.16.0"
 dependencies = [
  "compact_str",
  "memchr",
@@ -142,7 +143,7 @@ dependencies = [
 
 [[package]]
 name = "ox_content_renderer"
-version = "3.2.9"
+version = "3.16.0"
 dependencies = [
  "compact_str",
  "memchr",
@@ -190,6 +191,11 @@ checksum = "dfbc457d0c7a0759a614551b11a6409e5951f6c7537be1f1b7682b9ae9230368"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "rork-markdown-core"
+version = "0.1.0"
+source = "git+https://github.com/rorkai/rork-markdown?rev=ee0370adb731bd09523cb437b9787fcfeb858dc8#ee0370adb731bd09523cb437b9787fcfeb858dc8"
 
 [[package]]
 name = "rustc-hash"

@@ -65,15 +65,15 @@ function setCargoVersion(version: string): void {
   console.log(`  Updated Cargo.toml workspace version to ${version}`);
 }
 
-function setCargoLockVersion(version: string): void {
-  const fullPath = path.join(ROOT, CARGO_LOCK);
+function setCargoLockVersion(version: string, file: string): void {
+  const fullPath = path.join(ROOT, file);
   let content = fs.readFileSync(fullPath, "utf-8");
   content = content.replace(
     /(\[\[package\]\]\nname = "ox_content_[^"]+"\nversion = )"[^"]+"/g,
     `$1"${version}"`,
   );
   fs.writeFileSync(fullPath, content, "utf-8");
-  console.log(`  Updated Cargo.lock workspace package versions to ${version}`);
+  console.log(`  Updated ${file} workspace package versions to ${version}`);
 }
 
 function setZedVersion(version: string): void {
@@ -188,7 +188,18 @@ export function prepareRelease(input: string): void {
 
   console.log("Updating Cargo.toml version...");
   setCargoVersion(newVersion);
-  setCargoLockVersion(newVersion);
+  const gpui = path.join(ROOT, "native/gpui/Cargo.toml");
+  fs.writeFileSync(
+    gpui,
+    fs.readFileSync(gpui, "utf8").replace(/^version = ".*"$/m, `version = "${newVersion}"`),
+  );
+  for (const file of [
+    CARGO_LOCK,
+    "native/gpui/Cargo.lock",
+    "tools/benchmarks/native-competitors/Cargo.lock",
+  ]) {
+    setCargoLockVersion(newVersion, file);
+  }
   setZedVersion(newVersion);
 
   console.log("Updating package versions...");

@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.16.0] - 2026-12-17
+
+### Features
+
+- opt into Accept negotiation, visual Markdown editing and reviewed GitHub draft PRs independently _(affects: npm: @ox-content/vite-plugin)_
+- expose transformation, incremental editing, streaming and search via the C ABI _(affects: crates: ox_content_ffi, ox_content_incremental)_
+- patch edited paragraphs and reset completed streams _(affects: crates: ox_content_incremental, ox_content_renderer)_
+- ship a C ABI and a virtualized GPUI Markdown reader _(affects: crates: ox_content_ffi; ci, docs, tooling, workspace metadata)_
+
+### Bug Fixes
+
+- keep entry page links inside documentation snapshots _(affects: npm: @ox-content/vite-plugin)_
+- keep the docs Vite config within the line limit _(affects: docs)_
+- provide Japanese fonts and UTF-8 metadata for link previews _(affects: ci, docs, tooling)_
+- follow the current package version and install stable releases _(affects: docs, tooling)_
+- highlight MDX blocks by the grammar each part belongs to _(affects: crates: ox_content_highlight; docs)_
+
+### Performance
+
+- pack search postings as integer pairs, rank contiguous CJK text and scroll keyboard selections into view _(affects: crates: ox_content_search, ox_content_ssg, ox_content_napi; npm: @ox-content/vite-plugin, @ox-content/napi)_
+- return HTML directly and batch large tables of contents _(affects: crates: ox_content_wasm; tooling)_
+- reduce index copies and reuse decoded indexes and prefix buckets _(affects: crates: ox_content_napi, ox_content_search; npm: @ox-content/napi, @ox-content/vite-plugin; tooling)_
+- read, parse and tokenize documents in parallel (#1678) _(affects: crates: ox_content_search; workspace metadata)_
+- render the sidebar once per page batch (#1677) _(affects: crates: ox_content_napi, ox_content_ssg; npm: @ox-content/napi)_
+- skip the MDX metadata walk for documents parsed without MDX (#1676) _(affects: crates: ox_content_transform)_
+- splice highlighted blocks without parsing color spans, reuse the highlighter (#1675) _(affects: crates: ox_content_highlight, ox_content_transform)_
+
+### Documentation
+
+- point the archived guide at the v1 benchmarks and playground example _(affects: docs)_
+- publish the v1.1.0 archive alongside v2.90.0 and label the 3.0 release history _(affects: docs)_
+
 ## [3.15.0] - 2026-12-09
 
 ### Features

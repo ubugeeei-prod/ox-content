@@ -16,3 +16,5 @@ export {
   type OxContentRouterMiddleware,
   type OxContentRouterNext,
 } from "./dev-server";
+
+export { createGitHubPullRequestHandler, type GitHubPullRequestOptions } from "./github-pr";

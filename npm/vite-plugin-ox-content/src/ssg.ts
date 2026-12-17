@@ -1,3 +1,4 @@
+import { injectPageEditor } from "./page-editor";
 /**
  * SSG (Static Site Generation) module for ox-content
  */
@@ -1720,7 +1721,7 @@ async function generateBuiltInHtmlPagesBatch(
       generatedPages.push({
         inputPath: page.pageResult.inputPath,
         outputPath: page.pageResult.routePaths.outputPath,
-        html: applyMarkdownSourceAlternate(context, html, page.markdownSource),
+        html: applyMarkdownSourceAlternate(context, html, page.markdownSource, page.pageResult),
         assetsExternalized,
       });
     } catch (err) {
@@ -1784,6 +1785,7 @@ async function renderSsgPage(
         context.ssgOptions.readerChrome,
       ),
       markdownSource,
+      pageResult,
     );
   }
 
@@ -1818,6 +1820,7 @@ async function renderSsgPage(
         ),
       }),
       markdownSource,
+      pageResult,
     );
   }
 
@@ -1944,6 +1947,7 @@ async function renderSsgPage(
       context.autoNavigation,
     ),
     markdownSource,
+    pageResult,
   );
 }
 
@@ -1991,7 +1995,16 @@ function applyMarkdownSourceAlternate(
   context: BuildSsgContext,
   html: string,
   href: string | undefined,
+  page: PageProcessResult,
 ): string {
+  html = injectPageEditor(
+    html,
+    context.options,
+    context.srcDir,
+    page.inputPath,
+    page.source,
+    page.frontmatter,
+  );
   if (!href || !context.ssgOptions.markdownSource?.alternate) {
     return html;
   }
@@ -2263,6 +2276,7 @@ async function applyDocumentationVersions(
           conditionalBlocks: context.options.conditionalBlocks,
           citations: context.options.citations,
           pageExtension: snapContext.ssgOptions.extension,
+          indexFormat: context.options.search.indexFormat,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

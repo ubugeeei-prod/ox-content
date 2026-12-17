@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::fuzzy::fuzzy_match_weight;
 use crate::index::SearchIndex;
 use crate::scope::parse_search_query;
+use crate::tokenizer::is_cjk_char;
 
 mod ranking;
 mod rich;
@@ -105,7 +106,7 @@ impl SearchIndex {
     /// Searches the index with the given query.
     #[must_use]
     pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
-        if query.is_empty() || self.is_empty() {
+        if options.limit == 0 || query.is_empty() || self.is_empty() {
             return Vec::new();
         }
 
@@ -135,7 +136,9 @@ impl SearchIndex {
         for (i, token) in term_tokens.iter().enumerate() {
             let is_last = i == term_tokens.len() - 1;
 
-            if is_last && options.prefix && token.len() >= MIN_PREFIX_MATCH_LEN {
+            let single_cjk =
+                token.chars().next().is_some_and(|c| is_cjk_char(c) && c.len_utf8() == token.len());
+            if is_last && options.prefix && token.len() >= MIN_PREFIX_MATCH_LEN && !single_cjk {
                 // Prefix expansion is limited to the final token so a query
                 // like "render mar" can reuse exact postings for "render" and
                 // only scan vocabulary terms for the active completion token.
@@ -152,7 +155,7 @@ impl SearchIndex {
                 self.score_matching_term(token, 1.0, MatchKind::Term, constraints, &mut doc_scores);
             }
 
-            if options.fuzzy {
+            if options.fuzzy && !single_cjk {
                 for (term, weight) in self.fuzzy_terms(token, is_last && options.prefix) {
                     self.score_matching_term(
                         term,
@@ -197,6 +200,8 @@ impl SearchIndex {
         for phrase in &parsed_query.phrases {
             self.score_matching_phrase(phrase, constraints, &mut doc_scores);
         }
+
+        rich::boost_cjk(&parsed_query.text, &self.documents, &mut doc_scores);
 
         // Sort and limit candidates before constructing result payloads.
         // Snippet generation scans and lowercases document bodies, so doing it
@@ -257,6 +262,7 @@ impl SearchIndex {
 
         let df = self.df.get(term).copied().unwrap_or(1);
         let idf = self.compute_idf(df);
+        let avg_dl = if self.avg_dl == 0.0 { 1.0 } else { self.avg_dl };
 
         for posting in postings {
             let doc = &self.documents[posting.doc_idx];
@@ -270,7 +276,7 @@ impl SearchIndex {
 
             // BM25 score with field boost
             let score = idf
-                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / self.avg_dl, tf))
+                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / avg_dl, tf))
                 * posting.field.boost()
                 * weight;
 

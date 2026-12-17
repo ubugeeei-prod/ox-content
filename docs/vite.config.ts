@@ -43,6 +43,7 @@ export default defineConfig(() => {
         outDir: "dist/docs",
         base,
         semanticFootnotes: true,
+        search: { indexFormat: "compact" },
         // Per-page OG images (Chromium), drawn by the docs' own card.
         ogImage: true,
         ogImageOptions: { template: "./theme/og.ts" },

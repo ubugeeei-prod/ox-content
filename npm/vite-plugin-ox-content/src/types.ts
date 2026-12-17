@@ -505,6 +505,10 @@ export interface SsgOptions {
    * @default false
    */
   markdownSource?: boolean | MarkdownSourceOptions;
+  /** Include the editable source and visual Markdown editor on published pages. */
+  wysiwyg?: boolean;
+  /** Enable reviewed draft PR submission through a same-origin authenticated endpoint. */
+  pullRequest?: { endpoint: string };
 
   /**
    * Write a themed 404 page during SSG.
@@ -721,6 +725,10 @@ export interface ResolvedSsgOptions {
    * Present after `resolveSsgOptions`. Omitted in hand-built fixtures means off.
    */
   markdownSource?: ResolvedMarkdownSourceOptions;
+  /** Include the editable source and visual Markdown editor on published pages. */
+  wysiwyg?: boolean;
+  /** Enable reviewed draft PR submission through a same-origin authenticated endpoint. */
+  pullRequest?: { endpoint: string };
   /**
    * Present after `resolveSsgOptions`. Omitted in hand-built fixtures means off.
    */
@@ -962,6 +970,9 @@ export interface ResolvedIconsOptions {
  * Opt-in Markdown source companions written beside generated HTML.
  */
 export interface MarkdownSourceOptions {
+  /** Serve published source for explicit Accept: text/markdown requests. Off by default. */
+  accept?: boolean;
+
   /**
    * Add `<link rel="alternate" type="text/markdown">` to generated HTML.
    * @default true
@@ -981,6 +992,7 @@ export interface MarkdownSourceOptions {
  * Resolved Markdown source-companion options.
  */
 export interface ResolvedMarkdownSourceOptions {
+  accept?: boolean;
   enabled: boolean;
   alternate: boolean;
   copy: boolean;
@@ -5022,6 +5034,8 @@ export interface CollectionQueryBuilder<T extends CollectionEntry = CollectionEn
  * module.
  */
 export interface SearchOptions {
+  /** Encode the local index as versioned integer pairs or classic JSON objects. */
+  indexFormat?: "compact" | "json";
   /**
    * Enable search functionality.
    *
@@ -5136,6 +5150,8 @@ export interface SearchOptions {
  * Resolved search options.
  */
 export interface ResolvedSearchOptions {
+  /** Encode the local index as versioned integer pairs or classic JSON objects. */
+  indexFormat?: "compact" | "json";
   enabled: boolean;
   limit: number;
   prefix: boolean;

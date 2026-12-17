@@ -124,7 +124,7 @@ fn push_ascii<const QUERY: bool>(raw: &str, tokens: &mut Vec<String>) {
 }
 
 /// Checks if a character is a CJK character.
-fn is_cjk_char(c: char) -> bool {
+pub fn is_cjk_char(c: char) -> bool {
     matches!(c,
         '\u{4E00}'..='\u{9FFF}' |   // CJK Unified Ideographs
         '\u{3400}'..='\u{4DBF}' |   // CJK Extension A

@@ -3163,6 +3163,7 @@ const createOxContentSearchState = () => ({
   selectedIdx: 0,
   results: [],
   searchTimeout: null,
+  request: 0,
 });
 
 const defaultOxContentSearchIndexUrl = () =>
@@ -3191,18 +3192,20 @@ const readOxContentSearchFilter = (elements) => {
 };
 
 const loadOxContentSearchIndex = async (state, indexUrl) => {
-  const cached = state.indexes.get(indexUrl);
-  if (cached) {
-    state.searchIndex = cached;
-    return;
+  let pending = state.indexes.get(indexUrl);
+  if (!pending) {
+    pending = fetch(indexUrl).then((response) => {
+      if (response.ok === false) throw new Error("Search index unavailable");
+      return response.json();
+    });
+    state.indexes.set(indexUrl, pending);
   }
   try {
-    const index = await (await fetch(indexUrl)).json();
-    state.indexes.set(indexUrl, index);
-    state.searchIndex = index;
-  } catch (e) {
-    console.warn("Search index load failed:", e);
-    state.searchIndex = null;
+    return await pending;
+  } catch (error) {
+    if (state.indexes.get(indexUrl) === pending) state.indexes.delete(indexUrl);
+    console.warn("Search index load failed:", error);
+    return null;
   }
 };
 
@@ -3284,7 +3287,7 @@ const tokenizeOxContentSearchText = (text) => {
         current = "";
       }
       tokens.push(ch);
-    } else if (/[a-zA-Z0-9_]/.test(ch)) {
+    } else if (/[\p{L}\p{N}_]/u.test(ch)) {
       current += ch;
     } else if (current) {
       tokens.push(current.toLowerCase());
@@ -3356,20 +3359,22 @@ const scoreOxContentSearchTerms = (searchIndex, parsedQuery, tokens, filter) => 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i],
       isLast = i === tokens.length - 1;
-    const terms =
-      isLast && token.length >= 2
-        ? // Prefix expansion scans the whole vocabulary. Materialize the
-          // vocabulary key list once and reuse it across keystrokes instead of
-          // rebuilding `Object.keys(searchIndex.index)` on every query. The
-          // final `filter` still runs per query because the prefix changes.
-          (
-            searchIndex.__oxIndexKeys ||
-            (searchIndex.__oxIndexKeys = Object.keys(searchIndex.index))
-          ).filter((term) => term.startsWith(token))
-        : searchIndex.index[token]
-          ? [token]
-          : [];
-
+    let terms;
+    if (isLast && token.length >= 2) {
+      if (!searchIndex.__oxBuckets) {
+        const buckets = new Map();
+        for (const term of Object.keys(searchIndex.index)) {
+          const key = term.slice(0, 2);
+          let list = buckets.get(key);
+          if (!list) buckets.set(key, (list = []));
+          list.push(term);
+        }
+        searchIndex.__oxBuckets = buckets;
+      }
+      terms = (searchIndex.__oxBuckets.get(token.slice(0, 2)) || []).filter((term) =>
+        term.startsWith(token),
+      );
+    } else terms = Object.hasOwn(searchIndex.index, token) ? [token] : [];
     addOxContentTermScores(searchIndex, scores, parsedQuery.scopes, terms, k1, b, filter);
   }
 
@@ -3379,27 +3384,34 @@ const scoreOxContentSearchTerms = (searchIndex, parsedQuery, tokens, filter) => 
 const addOxContentTermScores = (searchIndex, scores, scopes, terms, k1, b, filter) => {
   for (const term of terms) {
     const postings = searchIndex.index[term] || [],
-      df = searchIndex.df[term] || 1,
+      df = searchIndex.packed === 1 ? postings.length / 2 : searchIndex.df[term] || 1,
       idf = Math.log((searchIndex.doc_count - df + 0.5) / (df + 0.5) + 1);
 
-    for (const posting of postings) {
-      const doc = searchIndex.documents[posting.doc_idx];
+    const packed = searchIndex.packed === 1;
+    let docIdx = 0;
+    for (let i = 0; i < postings.length; i++) {
+      const item = postings[i];
+      docIdx = packed ? docIdx + item : item.doc_idx;
+      const code = packed ? postings[++i] : 0;
+      const tf = packed ? Math.floor(code / 4) + 1 : item.tf;
+      const field = packed ? ["Body", "Title", "Heading", "Code"][code % 4] : item.field;
+      const doc = searchIndex.documents[docIdx];
       if (!doc || !matchesOxContentDoc(doc, scopes, filter)) continue;
 
-      const boost = posting.field === "Title" ? 10 : posting.field === "Heading" ? 5 : 1,
+      const boost = field === "Title" ? 10 : field === "Heading" ? 5 : 1,
         score =
           idf *
-          ((posting.tf * (k1 + 1)) /
-            (posting.tf + k1 * (1 - b + (b * doc.body.length) / searchIndex.avg_dl))) *
+          ((tf * (k1 + 1)) /
+            (tf + k1 * (1 - b + (b * doc.body.length) / (searchIndex.avg_dl || 1)))) *
           boost;
 
       // One Map lookup in the steady state instead of `has` followed by `get`.
       // This runs once per posting per term on every keystroke, so removing
       // the duplicate lookup matters more than the few cold inserts.
-      let entry = scores.get(posting.doc_idx);
+      let entry = scores.get(docIdx);
       if (entry === undefined) {
         entry = { score: 0, matches: new Set() };
-        scores.set(posting.doc_idx, entry);
+        scores.set(docIdx, entry);
       }
       entry.score += score;
       entry.matches.add(term);
@@ -3431,7 +3443,26 @@ const buildOxContentSearchResults = (searchIndex, parsedQuery, filter) => {
   const tokens = tokenizeOxContentSearchText(parsedQuery.text);
   const scores = scoreOxContentSearchTerms(searchIndex, parsedQuery, tokens, filter);
 
+  const runs = parsedQuery.text.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]{2,}/gu);
+  if (runs) {
+    for (const [id, candidate] of scores) {
+      const doc = searchIndex.documents[id];
+      for (const run of runs) {
+        if (doc.title.includes(run)) candidate.score += 30;
+        else if (doc.headings?.some((h) => h.includes(run))) candidate.score += 15;
+        else if (doc.body.includes(run)) candidate.score += 3;
+      }
+    }
+  }
+
+  // Bound work before lowercasing bodies, computing scopes and building snippets.
   return Array.from(scores.entries())
+    .sort(
+      ([a, x], [b, y]) =>
+        y.score - x.score ||
+        searchIndex.documents[a].title.localeCompare(searchIndex.documents[b].title),
+    )
+    .slice(0, 10)
     .map(([idx, data]) => {
       const doc = searchIndex.documents[idx];
       return {
@@ -3440,26 +3471,28 @@ const buildOxContentSearchResults = (searchIndex, parsedQuery, filter) => {
         scopes: getOxContentScopesForDoc(doc),
         snippet: createOxContentSnippet(doc, data.matches),
       };
-    })
-    .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-    .slice(0, 10);
+    });
 };
 
 const runOxContentSearch = async (query, elements, state) => {
-  const filter = state.filter || (state.filter = readOxContentSearchFilter(elements));
-  await loadOxContentSearchIndex(state, filter.indexUrl);
-  if (!state.searchIndex) {
-    elements.searchResults.innerHTML = '<div class="search-empty">Index unavailable</div>';
-    return;
-  }
-
   const parsedQuery = parseOxContentScopedQuery(query);
   if (!parsedQuery.text && parsedQuery.scopes.length === 0) {
     elements.searchResults.innerHTML = "";
     state.results = [];
     return;
   }
+  const filter = state.filter || (state.filter = readOxContentSearchFilter(elements));
+  const request = (state.request = (state.request || 0) + 1);
+  const index = await loadOxContentSearchIndex(state, filter.indexUrl);
+  if (request !== state.request) return;
+  state.searchIndex = index;
+  if (!state.searchIndex) {
+    state.results = [];
+    elements.searchResults.innerHTML = '<div class="search-empty">Index unavailable</div>';
+    return;
+  }
 
+  elements.searchResults.scrollTop = 0;
   state.results = buildOxContentSearchResults(state.searchIndex, parsedQuery, filter);
   state.selectedIdx = 0;
   renderOxContentSearchResults(elements, state);
@@ -3475,10 +3508,13 @@ const registerOxContentSearchEvents = (elements, state, closeSearch) => {
   });
   elements.searchInput.addEventListener("input", () => {
     if (state.searchTimeout) clearTimeout(state.searchTimeout);
-    state.searchTimeout = setTimeout(
-      () => runOxContentSearch(elements.searchInput.value, elements, state),
-      150,
-    );
+    state.request++;
+    const value = elements.searchInput.value;
+    if (!value.trim() || state.searchIndex) {
+      void runOxContentSearch(value, elements, state);
+    } else {
+      state.searchTimeout = setTimeout(() => runOxContentSearch(value, elements, state), 60);
+    }
   });
   elements.searchInput.addEventListener("keydown", (e) => {
     handleOxContentSearchKeydown(e, elements, state, closeSearch);
@@ -3500,18 +3536,22 @@ const handleOxContentSearchKeydown = (e, elements, state, closeSearch) => {
   if (e.isComposing || e.keyCode === 229) return;
 
   if (e.key === "Escape") closeSearch();
-  else if (e.key === "ArrowDown") {
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
-    if (state.selectedIdx < state.results.length - 1) {
-      state.selectedIdx++;
-      renderOxContentSearchResults(elements, state);
-    }
-  } else if (e.key === "ArrowUp") {
-    e.preventDefault();
-    if (state.selectedIdx > 0) {
-      state.selectedIdx--;
-      renderOxContentSearchResults(elements, state);
-    }
+    const next = state.selectedIdx + (e.key === "ArrowDown" ? 1 : -1);
+    if (next < 0 || next >= state.results.length) return;
+    const list = elements.searchResults;
+    const item = list.children[next];
+    if (!item) return;
+    list.children[state.selectedIdx]?.classList.remove("selected");
+    state.selectedIdx = next;
+    item.classList.add("selected");
+    // Keep input focus and scroll only the result pane, even in an embedded page.
+    const row = item.getBoundingClientRect();
+    const top = list.getBoundingClientRect().top + list.clientTop;
+    if (row.top < top || row.height > list.clientHeight) list.scrollTop += row.top - top;
+    else if (row.bottom > top + list.clientHeight)
+      list.scrollTop += row.bottom - top - list.clientHeight;
   } else if (e.key === "Enter" && state.results[state.selectedIdx]) {
     e.preventDefault();
     location.href = state.results[state.selectedIdx].url;
@@ -3527,6 +3567,8 @@ const createOxContentSearchApi = (elements) => {
     elements.searchInput.focus();
   };
   const closeSearch = () => {
+    state.request++;
+    clearTimeout(state.searchTimeout);
     elements.searchOverlay.classList.remove("open");
     document.body.classList.remove("search-open");
     elements.searchInput.value = "";

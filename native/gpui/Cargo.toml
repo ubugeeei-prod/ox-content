@@ -1,0 +1,31 @@
+[package]
+name = "ox_content_gpui"
+version = "3.16.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Keep the GPU stack out of headless builds and the core lockfile.
+[workspace]
+
+[dependencies]
+ox_content_allocator = { path = "../../crates/ox_content_allocator" }
+ox_content_ast = { path = "../../crates/ox_content_ast" }
+ox_content_parser = { path = "../../crates/ox_content_parser" }
+gpui = { package = "gpui-pre", version = "=0.3.5", default-features = false }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+# The iOS platform_view module references both symbols unconditionally.
+gpui_mobile = { package = "gpui-pre-mobile", version = "=0.1.0", default-features = false, features = [
+  "camera",
+  "video_player",
+] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.5", default-features = false, features = [
+  "runtime_shaders",
+] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+gpui_mobile = { package = "gpui-pre-mobile", version = "=0.1.0", default-features = false }
+android-activity = { version = "0.6", features = ["native-activity"] }

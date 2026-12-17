@@ -92,6 +92,7 @@ export function resolveSearchOptions(
   const provider = opts.provider === "hosted" ? "hosted" : "local";
   const resolved: ResolvedSearchOptions = {
     enabled,
+    ...(opts.indexFormat && { indexFormat: opts.indexFormat }),
     limit: opts.limit ?? 10,
     prefix: opts.prefix ?? true,
     fuzzy: opts.fuzzy ?? false,
@@ -140,6 +141,7 @@ export async function buildSearchIndex(
   conditionalBlocks?: ResolvedConditionalBlockOptions,
   citations?: ResolvedCitationsOptions,
   pageExtension?: string,
+  indexFormat?: "compact" | "json",
 ): Promise<string> {
   const napi = await getOxContent();
 
@@ -153,17 +155,26 @@ export async function buildSearchIndex(
     });
   }
 
+  const compact = indexFormat === "compact";
   let indexJson = napi.buildSearchIndexFromDirectory(srcDir, base, [...extensions], {
+    ...(compact && { compact }),
     publishState: toNapiPublishState(publishState),
     mdx,
     conditionalBlocks: toJsConditionalBlockOptions(conditionalBlocks),
     pageExtension,
   });
   if (excludeDocumentIds.length > 0) {
-    indexJson = excludeSearchDocuments(napi, indexJson, excludeDocumentIds);
+    indexJson = excludeSearchDocuments(napi, indexJson, excludeDocumentIds, compact);
   }
   if (citations?.enabled) {
-    indexJson = await augmentCitationSearchText(napi, indexJson, srcDir, extensions, citations);
+    indexJson = await augmentCitationSearchText(
+      napi,
+      indexJson,
+      srcDir,
+      extensions,
+      citations,
+      compact,
+    );
   }
   return indexJson;
 }
@@ -174,6 +185,7 @@ async function augmentCitationSearchText(
   srcDir: string,
   extensions: readonly string[],
   citations: ResolvedCitationsOptions,
+  compact: boolean,
 ): Promise<string> {
   const documents = parseSearchDocuments(indexJson);
   if (!documents.length) return indexJson;
@@ -199,7 +211,7 @@ async function augmentCitationSearchText(
     nextDocuments.push({ ...document, body: `${document.body}\n${citationText}` });
   }
 
-  return changed ? napi.buildSearchIndex(nextDocuments) : indexJson;
+  return changed ? napi.buildSearchIndex(nextDocuments, compact) : indexJson;
 }
 
 function parseSearchDocuments(indexJson: string): SearchDocument[] {
@@ -230,6 +242,7 @@ function excludeSearchDocuments(
   napi: NonNullable<Awaited<ReturnType<typeof getOxContent>>>,
   indexJson: string,
   excludeDocumentIds: readonly string[],
+  compact: boolean,
 ): string {
   const excluded = new Set(excludeDocumentIds);
   let documents: Array<{
@@ -251,7 +264,7 @@ function excludeSearchDocuments(
   if (kept.length === documents.length) {
     return indexJson;
   }
-  return napi.buildSearchIndex(kept);
+  return napi.buildSearchIndex(kept, compact);
 }
 
 /**

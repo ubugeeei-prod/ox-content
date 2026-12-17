@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
+
 import * as path from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { createDevServerCache, createDevServerMiddleware } from "./dev-server";
 import { jsx } from "./jsx-html";
 import {
@@ -15,15 +15,7 @@ import {
 import { usePageProps } from "./page-context";
 import { resolvePublishStateOptions } from "./publish-state";
 import { buildSsg, resolveSsgOptions } from "./ssg";
-import type { ThemeComponent } from "./theme-renderer";
-import { createDocsResolvedOptions } from "../test/fixtures/docs-fixture";
-
-const tempDirs: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
-});
-
+import { makeSite, ssgOptions, dispatch, relativeNames } from "../test/fixtures/markdown-source";
 describe("resolveMarkdownSourceOptions", () => {
   it("disables the feature by default", () => {
     expect(resolveMarkdownSourceOptions(undefined)).toEqual({
@@ -264,63 +256,3 @@ describe("dev server", () => {
     expect(hidden.body).toBe("");
   });
 });
-
-async function makeSite(files: Record<string, string>): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ox-content-md-source-"));
-  tempDirs.push(root);
-  for (const [name, source] of Object.entries(files)) {
-    const full = path.join(root, "content", name);
-    await fs.mkdir(path.dirname(full), { recursive: true });
-    await fs.writeFile(full, source);
-  }
-  return root;
-}
-
-function ssgOptions(
-  input: {
-    markdownSource?: boolean | { alternate?: boolean; copy?: boolean };
-    publishState?: ReturnType<typeof resolvePublishStateOptions>;
-    permalinks?: { enabled: boolean };
-    base?: string;
-    ssgExtension?: string;
-    render?: ThemeComponent;
-    themed?: boolean;
-  } = {},
-) {
-  const base = createDocsResolvedOptions();
-  return createDocsResolvedOptions({
-    base: input.base ?? "/",
-    permalinks: input.permalinks ?? { enabled: false },
-    publishState: input.publishState,
-    ssg: {
-      ...base.ssg,
-      bare: input.themed || input.render ? false : true,
-      extension: input.ssgExtension ?? ".html",
-      markdownSource: resolveMarkdownSourceOptions(input.markdownSource),
-      ...(input.render ? { render: input.render } : {}),
-    },
-  });
-}
-
-function relativeNames(files: string[], root: string): string[] {
-  return files.map((file) => path.relative(root, file));
-}
-
-function dispatch(
-  middleware: ReturnType<typeof createDevServerMiddleware>,
-  url: string,
-): Promise<{ status: number; type?: string; body: string }> {
-  return new Promise((resolve, reject) => {
-    const headers: Record<string, string> = {};
-    const res = {
-      statusCode: 200,
-      setHeader(name: string, value: string) {
-        headers[name.toLowerCase()] = value;
-      },
-      end(body?: string) {
-        resolve({ status: this.statusCode, type: headers["content-type"], body: body ?? "" });
-      },
-    };
-    middleware({ url } as never, res as never, () => reject(new Error(`next() called for ${url}`)));
-  });
-}

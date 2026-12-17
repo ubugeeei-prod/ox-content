@@ -119,15 +119,26 @@ impl From<JsSearchRuntimeOptions> for SearchRuntimeOptions {
 ///
 /// Takes an array of documents and returns a serialized search index as JSON.
 #[napi]
-pub fn build_search_index(documents: Vec<JsSearchDocument>) -> String {
-    ox_content_search::build_search_index_json(documents.into_iter().map(|doc| SearchDocument {
-        id: doc.id,
-        title: doc.title,
-        url: doc.url,
-        body: doc.body,
-        headings: doc.headings,
-        code: doc.code,
-    }))
+pub fn build_search_index(documents: Vec<JsSearchDocument>, compact: Option<bool>) -> String {
+    let mut builder = ox_content_search::SearchIndexBuilder::new();
+    for doc in documents {
+        builder.add_document(SearchDocument {
+            id: doc.id,
+            title: doc.title,
+            url: doc.url,
+            body: doc.body,
+            headings: doc.headings,
+            code: doc.code,
+        });
+    }
+    serialize_index(&builder.build(), compact == Some(true))
+}
+
+fn serialize_index(index: &SearchIndex, compact: bool) -> String {
+    if compact && let Ok(packed) = index.to_packed_json() {
+        return packed;
+    }
+    index.to_json()
 }
 
 /// Optional filters for directory search-index construction.
@@ -143,6 +154,8 @@ pub struct JsSearchIndexBuildOptions {
     /// Page file extension of the generated site (for example `.html`).
     /// When set, document URLs point at the emitted SSG page files.
     pub page_extension: Option<String>,
+    /// Emit delta-coded postings.
+    pub compact: Option<bool>,
 }
 
 /// Builds a search index directly from Markdown files under a source directory.
@@ -156,17 +169,21 @@ pub fn build_search_index_from_directory(
     extensions: Vec<String>,
     options: Option<JsSearchIndexBuildOptions>,
 ) -> String {
+    let compact = options.as_ref().is_some_and(|o| o.compact == Some(true));
     let build_options = options.map(|opts| ox_content_search::SearchIndexBuildOptions {
         publish_state: opts.publish_state.map(Into::into),
         mdx: opts.mdx,
         conditional_blocks: opts.conditional_blocks.map(Into::into),
         page_extension: opts.page_extension,
     });
-    ox_content_search::build_search_index_from_directory_with_options(
-        &src_dir,
-        &base,
-        &extensions,
-        build_options.as_ref(),
+    serialize_index(
+        &ox_content_search::build_directory_index(
+            &src_dir,
+            &base,
+            &extensions,
+            build_options.as_ref(),
+        ),
+        compact,
     )
 }
 
@@ -180,12 +197,31 @@ pub fn search_index(
     query: String,
     options: Option<JsSearchOptions>,
 ) -> Vec<JsSearchResult> {
-    let Ok(index) = SearchIndex::from_json(&index_json) else {
-        return Vec::new();
-    };
-
+    // Repeated queries usually carry the identical JSON. Keep one small
+    // index per JS worker and compare all bytes so content edits invalidate it.
+    thread_local! {
+        static LAST: std::cell::RefCell<Option<(String, SearchIndex)>> =
+            const { std::cell::RefCell::new(None) };
+    }
     let opts = options.map(SearchOptions::from).unwrap_or_default();
-    let results = index.search(&query, &opts);
+    if opts.limit == 0 || query.trim().is_empty() {
+        return Vec::new();
+    }
+    let results = LAST.with_borrow_mut(|slot| {
+        if let Some((json, index)) = slot
+            && *json == index_json
+        {
+            return index.search(&query, &opts);
+        }
+        let Ok(index) = SearchIndex::from_json(&index_json) else {
+            return Vec::new();
+        };
+        let results = index.search(&query, &opts);
+        if index_json.len() <= 4 * 1024 * 1024 {
+            *slot = Some((index_json, index));
+        }
+        results
+    });
 
     results
         .into_iter()
@@ -269,4 +305,20 @@ pub fn extract_search_content(
         url,
         parser_options,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ox_content_search::SearchIndexBuilder;
+
+    #[test]
+    fn identical_length_edits_invalidate_the_query_cache() {
+        for term in ["rust", "rust", "ruby", "rust"] {
+            let mut builder = SearchIndexBuilder::new();
+            builder.add_simple("1", term, "/", term);
+            let results = search_index(builder.build().to_json(), "rust".to_owned(), None);
+            assert_eq!(results.len(), usize::from(term == "rust"));
+        }
+    }
 }

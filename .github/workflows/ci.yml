@@ -390,3 +390,25 @@ jobs:
         run: >-
           cargo run -p ox_content_link_checker --bin ox-content-link-check --
           --site-dir docs/dist/docs --base /
+
+  gpui:
+    name: Native Markdown view
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          targets: aarch64-apple-ios,aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: native/gpui
+      - name: Test macOS reader and check mobile backends
+        working-directory: native/gpui
+        run: |
+          cargo test --locked
+          cargo build --locked --example reader
+          cargo check --locked --target aarch64-apple-ios
+          cargo check --locked --target aarch64-linux-android

@@ -331,3 +331,15 @@ raw 転送はいま、`parseTransferRaw(source, kind, options)` 経由の、ペ�
 両方のエンベロープは、frontmatter を除いたとき、コンパクトな `source origin` 区画も運びます。JavaScript はそのメタデータで mdast の `position` フィールドを再ベースし、`file.data`、`file.data.oxContent`、Ox Content mdast プラグインコンテキストに `sourceOffset` を出すので、unified 診断と下流プラグインのメッセージは、frontmatter 後の内容スライスではなく、元の完全ソースファイルに揃います。
 
 `parseMdastRaw(source, options)` は mdast 固有の互換ラッパとして残しています。
+
+## ネイティブアプリ
+
+Swift、Go、Zig からは GitHub Releases の対象環境用 C ABI アーカイブを使えます。
+ヘッダー、ライブラリ、実行例を同梱しています。MDAST、描画、メタデータ、ストリーム、
+UTF-8 範囲編集、検索インデックスの再利用に対応します。ブラウザ不要の描画には
+タグ付きソースの GPUI クレートを使います。macOS はデスクトップ実行例があり、
+iOS と Android のホスト連携は実験的です。
+
+- [C ABI](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/crates/ox_content_ffi)
+- [GPUI](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/native/gpui)
+- [EditableMarkdown](https://github.com/ubugeeei-prod/ox-content/tree/v3.16.0/crates/ox_content_incremental)

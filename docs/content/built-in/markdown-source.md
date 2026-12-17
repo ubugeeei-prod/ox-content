@@ -42,7 +42,69 @@ oxContent({
 | ---------------- | ----------------------------------- | ------- |
 | `markdownSource` | `boolean` / `MarkdownSourceOptions` | `false` |
 | `alternate`      | `boolean`                           | `true`  |
+| `accept`         | `boolean`                           | `false` |
 | `copy`           | `boolean`                           | `false` |
+
+## Accept negotiation
+
+With `ssg: { markdownSource: { accept: true } }`, clients can request the
+published Markdown at the HTML URL in Vite dev, Vite preview and the Fetch router.
+
+```sh
+curl -H 'Accept: text/markdown' http://localhost:5173/guide/
+```
+
+GET and HEAD support an explicit Markdown range with positive quality at
+least as high as HTML. Wildcards alone keep HTML. Both variants carry
+`Vary: Accept`. Preview reads the build's `ox-content-markdown.json` list of
+companions. A static file host needs an equivalent server or CDN rule.
+
+## Optional page editor
+
+Each setting works independently. The existing GitHub link stays available.
+
+```ts
+oxContent({
+  editThisPage: { repoUrl: "https://github.com/org/site", rootDir: "content" },
+  ssg: {
+    wysiwyg: true,
+    pullRequest: { endpoint: "/api/docs/pr" },
+    markdownSource: { accept: true },
+  },
+});
+```
+
+`wysiwyg` adds visual editing for headings, paragraphs, bullets, quotes,
+bold, emphasis and inline code. Switch to Markdown for extended syntax.
+Review changes and download the file locally. With `pullRequest` alone the
+editor starts in source mode. Either editor embeds the **original source,
+including frontmatter**, in published HTML, even with companions disabled.
+Check the source for private metadata before enabling either option.
+
+For draft PRs, mount this Node Fetch handler at the configured path.
+
+```ts
+import { createGitHubPullRequestHandler } from "@ox-content/vite-plugin/router";
+
+export const POST = createGitHubPullRequestHandler({
+  origin: "https://docs.example.com",
+  repository: "org/site",
+  branch: "main",
+  files: new Map([["guide.md", "content/guide.md"]]),
+  authenticate: async (request) => {
+    const user = await getSignedInUser(request);
+    return user ? { token: user.githubToken } : null;
+  },
+});
+```
+
+Implement `getSignedInUser` with your server session. Use the signed-in
+user's GitHub credential with permission to push a branch and open a PR.
+For an existing same-name fork, also return `forkOwner` from the session.
+Keep tokens on the server. Map only approved files relative to `srcDir`
+to repository paths. Submission checks the original bytes against the
+base commit before creating a new branch and draft. A stale page gets 409.
+A failed commit or PR request can leave the new branch for manual cleanup.
 
 ## URL mapping
 

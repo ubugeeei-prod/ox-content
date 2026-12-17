@@ -16,11 +16,18 @@ pub(super) fn generate_snippet(body: &str, matches: &[String], max_len: usize) -
     }
 
     let start_pos = previous_char_boundary(body, first_match_pos.unwrap_or(0));
-    let start_char = body[..start_pos.min(body.len())].chars().count();
-
+    // Walk back only the requested context, even for matches near EOF.
     let context_before = max_len / SNIPPET_CONTEXT_DIVISOR;
-    let mut snippet_start = byte_index_for_char(body, start_char.saturating_sub(context_before));
-    snippet_start = previous_word_start_byte(body, snippet_start);
+    let start = if context_before == 0 {
+        start_pos
+    } else {
+        body[..start_pos]
+            .char_indices()
+            .rev()
+            .nth(context_before - 1)
+            .map_or(0, |(offset, _)| offset)
+    };
+    let snippet_start = previous_word_start_byte(body, start);
 
     let snippet_end = byte_index_after_chars(body, snippet_start, max_len);
     let needs_prefix = snippet_start > 0;
@@ -40,14 +47,6 @@ pub(super) fn generate_snippet(body: &str, matches: &[String], max_len: usize) -
     }
 
     snippet
-}
-
-fn byte_index_for_char(body: &str, target_char: usize) -> usize {
-    if target_char == 0 {
-        return 0;
-    }
-
-    body.char_indices().nth(target_char).map_or(body.len(), |(byte, _)| byte)
 }
 
 fn previous_char_boundary(body: &str, byte_index: usize) -> usize {

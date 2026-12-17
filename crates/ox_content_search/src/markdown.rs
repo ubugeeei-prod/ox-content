@@ -70,15 +70,11 @@ pub fn extract_search_document_from_source_with_transform_options(
             let mut indexer = DocumentIndexer::new();
             indexer.extract(doc);
 
-            SearchDocument {
-                id,
-                title: frontmatter_title
-                    .unwrap_or_else(|| indexer.title().map(String::from).unwrap_or_default()),
-                url,
-                body: indexer.body().to_string(),
-                headings: indexer.headings().to_vec(),
-                code: indexer.code().to_vec(),
+            let mut document = indexer.into_search_document(id, url);
+            if let Some(title) = frontmatter_title {
+                document.title = title;
             }
+            document
         }
         Err(_) => SearchDocument {
             id,
@@ -144,6 +140,16 @@ pub fn build_search_index_from_directory_with_options(
     extensions: &[String],
     options: Option<&SearchIndexBuildOptions>,
 ) -> String {
+    build_directory_index(src_dir, base, extensions, options).to_json()
+}
+
+/// Build the native index before choosing a wire representation.
+pub fn build_directory_index(
+    src_dir: &str,
+    base: &str,
+    extensions: &[String],
+    options: Option<&SearchIndexBuildOptions>,
+) -> crate::SearchIndex {
     let src_path = Path::new(src_dir);
     let default_parser_options = ParserOptions::gfm();
     let publish_state = options.and_then(|opts| opts.publish_state.as_ref());
@@ -190,7 +196,11 @@ pub fn build_search_index_from_directory_with_options(
         })
         .collect();
 
-    build_search_index_json(documents)
+    let mut builder = SearchIndexBuilder::new();
+    for doc in documents {
+        builder.add_document(doc);
+    }
+    builder.build()
 }
 
 #[cfg(test)]
