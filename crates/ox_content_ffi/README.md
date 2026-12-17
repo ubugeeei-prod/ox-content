@@ -5,6 +5,12 @@ and x64, and Windows x64. Add `include` to the header search path and link
 `ox_content_ffi` from `lib`. Windows dynamic consumers link
 `ox_content_ffi.dll.lib`. Ship the matching dynamic library with your app.
 
+On macOS, use the `-rpath.zip` downloads for v3.16.0. The dylib uses
+`@rpath/libox_content_ffi.dylib`. For an executable next to the unpacked
+`lib` directory, link with `-Llib -lox_content_ffi -Wl,-rpath,@executable_path/lib`.
+For an app bundle, copy the dylib to `Contents/Frameworks` and use
+`@executable_path/../Frameworks` as a runpath search path.
+
 Pass UTF-8 bytes and a byte count. Check `status` before reading the returned
 bytes. Copy the result before calling `ox_content_free` exactly once. No
 terminator is required or returned. Each call owns its own arena and output.
