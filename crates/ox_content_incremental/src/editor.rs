@@ -3,7 +3,7 @@ use std::ops::Range;
 use ox_content_allocator::Allocator;
 use ox_content_ast::Node;
 use ox_content_parser::{ParseError, Parser, ParserOptions};
-use ox_content_renderer::HtmlRenderer;
+use ox_content_renderer::{HtmlRenderer, HtmlRendererOptions};
 
 /// A replacement in the previous HTML, in UTF-8 bytes.
 #[derive(Debug)]
@@ -41,30 +41,40 @@ pub struct EditableMarkdown {
     html: String,
     options: ParserOptions,
     paragraphs: Vec<Paragraph>,
+    render_options: HtmlRendererOptions,
 }
 
 impl EditableMarkdown {
     pub fn new(source: String, options: ParserOptions) -> Result<Self, ParseError> {
+        Self::with_options(source, options, HtmlRendererOptions::default())
+    }
+
+    pub fn with_options(
+        source: String,
+        options: ParserOptions,
+        render_options: HtmlRendererOptions,
+    ) -> Result<Self, ParseError> {
         let arena = Allocator::for_source_len(source.len());
         let doc = Parser::with_options(&arena, &source, options.clone()).parse()?;
         let mut paragraphs = Vec::new();
         let mut nodes = doc.children.iter();
-        let html = HtmlRenderer::new().render_with_ranges(&doc, |html| {
-            if let Some(Node::Paragraph(p)) = nodes.next() {
-                let start = p.span.start as usize;
-                let end = p.span.end as usize;
-                let text = &source[start..end];
-                let body = text.trim_end_matches(['\r', '\n']);
-                // A blank line on each side prevents lazy continuations.
-                if (start == 0 || source[..start].ends_with("\n\n"))
-                    && (end == source.len() || source[end..].starts_with('\n'))
-                    && independent(body)
-                {
-                    paragraphs.push(Paragraph { source: start..start + body.len(), html });
+        let html =
+            HtmlRenderer::with_options(render_options.clone()).render_with_ranges(&doc, |html| {
+                if let Some(Node::Paragraph(p)) = nodes.next() {
+                    let start = p.span.start as usize;
+                    let end = p.span.end as usize;
+                    let text = &source[start..end];
+                    let body = text.trim_end_matches(['\r', '\n']);
+                    // A blank line on each side prevents lazy continuations.
+                    if (start == 0 || source[..start].ends_with("\n\n"))
+                        && (end == source.len() || source[end..].starts_with('\n'))
+                        && independent(body)
+                    {
+                        paragraphs.push(Paragraph { source: start..start + body.len(), html });
+                    }
                 }
-            }
-        });
-        Ok(Self { source, html, options, paragraphs })
+            });
+        Ok(Self { source, html, options, paragraphs, render_options })
     }
 
     pub fn source(&self) -> &str {
@@ -95,7 +105,8 @@ impl EditableMarkdown {
                     .parse()
                     .map_err(EditError::Parse)?;
                 if matches!(&doc.children[..], [Node::Paragraph(_)]) {
-                    let rendered = HtmlRenderer::new().render(&doc);
+                    let rendered =
+                        HtmlRenderer::with_options(self.render_options.clone()).render(&doc);
                     let html_range = p.html.clone();
                     let source_delta = body.len().cast_signed() - p.source.len().cast_signed();
                     let html_delta = rendered.len().cast_signed() - html_range.len().cast_signed();
@@ -118,7 +129,8 @@ impl EditableMarkdown {
 
         let mut source = self.source.clone();
         source.replace_range(range, text);
-        let next = Self::new(source, self.options.clone()).map_err(EditError::Parse)?;
+        let next = Self::with_options(source, self.options.clone(), self.render_options.clone())
+            .map_err(EditError::Parse)?;
         let range = 0..self.html.len();
         *self = next;
         Ok(HtmlPatch { range, replacement: &self.html })

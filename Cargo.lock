@@ -1522,9 +1522,14 @@ name = "ox_content_ffi"
 version = "3.16.0"
 dependencies = [
  "ox_content_allocator",
+ "ox_content_incremental",
  "ox_content_mdast",
  "ox_content_parser",
  "ox_content_renderer",
+ "ox_content_search",
+ "ox_content_transform",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 use ox_content_parser::{ParseResult, ParserOptions};
-use ox_content_renderer::HtmlRenderer;
+use ox_content_renderer::{HtmlRenderer, HtmlRendererOptions};
 
 use crate::parser::IncrementalParser;
 use crate::result::{IncrementalParseResult, IncrementalRenderOptions, IncrementalRenderResult};
@@ -15,9 +15,16 @@ impl IncrementalHtmlRenderer {
     /// Creates an incremental renderer with parser options.
     #[must_use]
     pub fn new(parser_options: ParserOptions) -> Self {
+        Self::with_options(parser_options, HtmlRendererOptions::default())
+    }
+
+    pub fn with_options(
+        parser_options: ParserOptions,
+        render_options: HtmlRendererOptions,
+    ) -> Self {
         Self {
             parser: IncrementalParser::new(parser_options),
-            renderer: HtmlRenderer::new(),
+            renderer: HtmlRenderer::with_options(render_options),
             committed_html: String::new(),
         }
     }

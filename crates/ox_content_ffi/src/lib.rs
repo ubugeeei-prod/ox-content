@@ -1,7 +1,14 @@
 //! Length-delimited C ABI. See include/ox_content.h for the ownership contract.
 #![allow(unsafe_code)]
 
-use std::panic::catch_unwind;
+mod search;
+mod sessions;
+mod transform;
+pub use search::*;
+pub use sessions::*;
+pub use transform::*;
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::{ptr, slice, str};
 
 use ox_content_allocator::Allocator;
@@ -57,23 +64,11 @@ pub unsafe extern "C" fn ox_content_render(data: *const u8, len: usize, flags: u
 }
 
 unsafe fn convert(data: *const u8, len: usize, flags: u32, render: bool) -> OxBuffer {
-    if flags & !(if render { GFM | RAW } else { GFM }) != 0
-        || len > u32::MAX as usize
-        || len > isize::MAX as usize
-        || (data.is_null() && len != 0)
-    {
+    // SAFETY: caller provides a valid input slice for this call.
+    let Some(source) = (unsafe { input(data, len) }) else { return OxBuffer::error(INVALID) };
+    if flags & !(if render { GFM | RAW } else { GFM }) != 0 {
         return OxBuffer::error(INVALID);
     }
-    let bytes = if len == 0 {
-        &[]
-    } else {
-        // SAFETY: checked non-null, nonzero, bounded length. Caller guarantees
-        // a single readable allocation with no mutation during conversion.
-        unsafe { slice::from_raw_parts(data, len) }
-    };
-    let Ok(source) = str::from_utf8(bytes) else {
-        return OxBuffer::error(INVALID);
-    };
     catch_unwind(|| {
         let arena = Allocator::for_source_len(len);
         let options =
@@ -106,37 +101,56 @@ pub unsafe extern "C" fn ox_content_free(buffer: OxBuffer) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+unsafe fn input<'a>(data: *const u8, len: usize) -> Option<&'a str> {
+    if len == 0 {
+        return Some("");
+    }
+    if data.is_null() || len > u32::MAX as usize || len > isize::MAX as usize {
+        return None;
+    }
+    // SAFETY: caller guarantees that this immutable allocation lives for 'a.
+    str::from_utf8(unsafe { slice::from_raw_parts(data, len) }).ok()
+}
 
-    #[test]
-    fn boundary_contract() {
-        // SAFETY: all non-null inputs borrow live slices, each result freed once.
-        unsafe {
-            for buf in [
-                ox_content_parse(ptr::null(), 1, 0),
-                ox_content_render([255].as_ptr(), 1, 0),
-                ox_content_parse(ptr::null(), 0, RAW),
-            ] {
-                assert_eq!(buf.status, INVALID);
-                ox_content_free(buf);
-            }
-            let buf = ox_content_render(ptr::null(), 0, 0);
-            assert_eq!(buf.status, 0);
-            assert_eq!(buf.len, 0);
-            ox_content_free(buf);
-            let input = "# 文\n\n<script>alert(1)</script>\n\nend\0here";
-            for buf in [
-                ox_content_parse(input.as_ptr(), input.len(), GFM),
-                ox_content_render(input.as_ptr(), input.len(), GFM),
-            ] {
-                assert_eq!(buf.status, 0);
-                let s = str::from_utf8(slice::from_raw_parts(buf.data, buf.len)).unwrap();
-                assert!(s.contains('文') && s.contains("here"));
-                assert!(s.contains("\"root\"") || (s.contains("<h1") && !s.contains("<script>")));
-                ox_content_free(buf);
-            }
-        }
+fn checked(f: impl FnOnce() -> Result<String, u32>) -> OxBuffer {
+    match catch_unwind(AssertUnwindSafe(f)) {
+        Ok(Ok(text)) => OxBuffer::owned(text),
+        Ok(Err(status)) => OxBuffer::error(status),
+        Err(_) => OxBuffer::error(PANIC),
     }
 }
+
+fn handle<T>(f: impl FnOnce() -> Option<T>) -> *mut T {
+    catch_unwind(AssertUnwindSafe(f))
+        .ok()
+        .flatten()
+        .map_or(ptr::null_mut(), |v| Box::into_raw(Box::new(v)))
+}
+
+fn options(flags: u32) -> Option<(ParserOptions, HtmlRendererOptions)> {
+    if flags & !(GFM | RAW) != 0 {
+        return None;
+    }
+    Some((
+        if flags & GFM != 0 { ParserOptions::gfm() } else { ParserOptions::default() },
+        HtmlRendererOptions { sanitize: flags & RAW == 0, ..Default::default() },
+    ))
+}
+
+macro_rules! release_handle {
+    ($name:ident,$ty:ty) => {
+        /// # Safety
+        /// Pass null or a live matching handle exactly once with exclusive access.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(p: *mut $ty) {
+            if !p.is_null() {
+                // SAFETY: caller transfers sole ownership of a Box allocated by handle().
+                unsafe { drop(Box::from_raw(p)) };
+            }
+        }
+    };
+}
+pub(crate) use release_handle;
+
+#[cfg(test)]
+mod tests;
