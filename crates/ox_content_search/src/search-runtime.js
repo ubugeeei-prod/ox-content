@@ -170,6 +170,26 @@ function getFieldBoost(field) {
 
 // __OX_CONTENT_FUZZY_RUNTIME__
 
+// Preserve posting order for equal scores and match explanations. Build
+// buckets only for autocomplete, and reuse the key array for fuzzy queries.
+let vocabulary;
+let prefixBuckets;
+function terms(index) {
+  return (vocabulary ??= Object.keys(index.index));
+}
+function prefixTerms(index, prefix) {
+  if (!prefixBuckets) {
+    prefixBuckets = new Map();
+    for (const term of terms(index)) {
+      const key = term.slice(0, 2);
+      let bucket = prefixBuckets.get(key);
+      if (!bucket) prefixBuckets.set(key, (bucket = []));
+      bucket.push(term);
+    }
+  }
+  return prefixBuckets.get(prefix.slice(0, 2)) || [];
+}
+
 async function loadIndex() {
   if (searchIndex) return searchIndex;
   if (indexPromise) return indexPromise;
@@ -181,6 +201,7 @@ async function loadIndex() {
       return data;
     })
     .catch((err) => {
+      indexPromise = null;
       console.error("[ox-content] Failed to load search index:", err);
       return null;
     });
@@ -189,6 +210,7 @@ async function loadIndex() {
 }
 
 export async function search(query, options = {}) {
+  if (!query?.trim() || (options.limit ?? searchOptions.limit) === 0) return [];
   const index = await loadIndex();
 
   if (!index) {
@@ -233,7 +255,7 @@ export async function search(query, options = {}) {
       const score =
         idf *
         ((tf * (BM25_K1 + 1.0)) /
-          (tf + BM25_K1 * (1.0 - BM25_B + (BM25_B * docLen) / index.avg_dl))) *
+          (tf + BM25_K1 * (1.0 - BM25_B + (BM25_B * docLen) / (index.avg_dl || 1)))) *
         boost *
         weight;
 
@@ -257,13 +279,13 @@ export async function search(query, options = {}) {
       // Only the active final token expands across the vocabulary. Completed
       // tokens score exact postings, keeping multi-word queries from
       // multiplying prefix scan cost by token count.
-      for (const term in index.index) if (term.startsWith(token)) scoreTerm(term);
-    } else if (index.index[token]) {
+      for (const term of prefixTerms(index, token)) if (term.startsWith(token)) scoreTerm(term);
+    } else if (Object.hasOwn(index.index, token)) {
       scoreTerm(token);
     }
 
     if (fuzzy) {
-      for (const term in index.index) {
+      for (const term of terms(index)) {
         if (term === token || (prefix && isLast && term.startsWith(token))) continue;
         const weight = fuzzyWeight(token, term);
         if (weight > 0) scoreTerm(term, weight);

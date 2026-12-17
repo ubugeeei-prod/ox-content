@@ -150,17 +150,18 @@ impl SearchIndexBuilder {
         let per_document: Vec<_> = self.documents.par_iter().map(document_terms).collect();
 
         let mut index: FxHashMap<String, Vec<Posting>> = FxHashMap::default();
-        let mut df: FxHashMap<String, usize> = FxHashMap::default();
         let mut total_length = 0usize;
 
         for (doc_idx, (doc_terms, body_length)) in per_document.into_iter().enumerate() {
             total_length += body_length;
             for (term, (tf, field)) in doc_terms {
-                *df.entry(term.clone()).or_insert(0) += 1;
                 index.entry(term).or_default().push(Posting { doc_idx, tf, field });
             }
         }
 
+        // Each document contributes exactly one posting per term. Clone the
+        // vocabulary once instead of cloning and hashing every occurrence.
+        let df = index.iter().map(|(term, postings)| (term.clone(), postings.len())).collect();
         let doc_count = self.documents.len();
         #[allow(clippy::cast_precision_loss)]
         let avg_dl = if doc_count > 0 { total_length as f64 / doc_count as f64 } else { 0.0 };

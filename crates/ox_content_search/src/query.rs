@@ -105,7 +105,7 @@ impl SearchIndex {
     /// Searches the index with the given query.
     #[must_use]
     pub fn search(&self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
-        if query.is_empty() || self.is_empty() {
+        if options.limit == 0 || query.is_empty() || self.is_empty() {
             return Vec::new();
         }
 
@@ -257,6 +257,7 @@ impl SearchIndex {
 
         let df = self.df.get(term).copied().unwrap_or(1);
         let idf = self.compute_idf(df);
+        let avg_dl = if self.avg_dl == 0.0 { 1.0 } else { self.avg_dl };
 
         for posting in postings {
             let doc = &self.documents[posting.doc_idx];
@@ -270,7 +271,7 @@ impl SearchIndex {
 
             // BM25 score with field boost
             let score = idf
-                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / self.avg_dl, tf))
+                * ((tf * (K1 + 1.0)) / K1.mul_add(1.0 - B + B * doc_len / avg_dl, tf))
                 * posting.field.boost()
                 * weight;
 

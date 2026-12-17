@@ -44,3 +44,13 @@ fn non_finite_candidate_scores_are_filtered_before_selection() {
     index.avg_dl = f64::NAN;
     assert!(index.search("render", &SearchOptions::default()).is_empty());
 }
+
+#[test]
+fn title_only_documents_have_finite_scores() {
+    let mut builder = SearchIndexBuilder::new();
+    builder.add_simple("title", "Rust", "/", "");
+    let index = builder.build();
+    let results = index.search("rust", &SearchOptions::default());
+    assert_eq!(results.len(), 1);
+    assert!(results[0].score.is_finite());
+}

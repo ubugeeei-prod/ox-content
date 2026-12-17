@@ -70,15 +70,11 @@ pub fn extract_search_document_from_source_with_transform_options(
             let mut indexer = DocumentIndexer::new();
             indexer.extract(doc);
 
-            SearchDocument {
-                id,
-                title: frontmatter_title
-                    .unwrap_or_else(|| indexer.title().map(String::from).unwrap_or_default()),
-                url,
-                body: indexer.body().to_string(),
-                headings: indexer.headings().to_vec(),
-                code: indexer.code().to_vec(),
+            let mut document = indexer.into_search_document(id, url);
+            if let Some(title) = frontmatter_title {
+                document.title = title;
             }
+            document
         }
         Err(_) => SearchDocument {
             id,

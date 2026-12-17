@@ -61,3 +61,23 @@ for (const variant of ["rust", "vite"]) {
     }
   });
 }
+
+for (const variant of ["rust", "vite"]) {
+  test(`${variant}: repeated prefix searches preserve matching order and reject inherited keys`, async () => {
+    const index = {
+      documents: [{ id: "doc", title: "Example", body: "rust ruby", url: "/doc", headings: [], code: [] }],
+      index: Object.fromEntries(
+        ["rust", "ruby", "random"].map((term) => [term, [{ doc_idx: 0, tf: 1, field: "Body" }]]),
+      ),
+      df: { rust: 1, ruby: 1, random: 1 },
+      doc_count: 1,
+      avg_dl: 2,
+    };
+    const { search } = loadRuntime(root, variant, index);
+    const options = { prefix: true, fuzzy: false };
+    assert.deepEqual((await search("ru", options))[0].matches, ["rust", "ruby"]);
+    assert.deepEqual((await search("rus", options))[0].matches, ["rust"]);
+    assert.deepEqual(await search("constructor", { prefix: false, fuzzy: false }), []);
+    assert.deepEqual(await search("ru", { ...options, limit: 0 }), []);
+  });
+}
