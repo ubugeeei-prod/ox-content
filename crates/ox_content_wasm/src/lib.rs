@@ -31,29 +31,82 @@ pub struct TransformResult {
     pub errors: Vec<String>,
 }
 
-/// Builds the `{ html, errors }` result object without a serde round-trip.
-///
-/// The old path serialized through a `serde_json::Value` tree and
-/// `serde_wasm_bindgen`, which (a) copied the whole HTML string an extra
-/// time and (b) produced a JS `Map` — so the documented `result.html`
-/// access never actually worked. A plain object built directly is both the
-/// documented shape and the cheap one.
+// Per-instance keys avoid encoding the same field names for every heading.
+thread_local! {
+    static KEYS: [JsValue; 4] = ["html", "errors", "frontmatter", "toc"]
+        .map(JsValue::from_str);
+}
+
 fn render_result(html: &str, error: Option<String>) -> JsValue {
     let out = js_sys::Object::new();
     let errors = js_sys::Array::new();
     if let Some(error) = error {
         errors.push(&JsValue::from_str(&error));
     }
-    // Reflect::set only fails on non-object targets; `out` is always an
-    // object, so the results are ignorable.
-    let _ = js_sys::Reflect::set(&out, &JsValue::from_str("html"), &JsValue::from_str(html));
-    let _ = js_sys::Reflect::set(&out, &JsValue::from_str("errors"), &errors);
+    KEYS.with(|keys| {
+        let _ = js_sys::Reflect::set(&out, &keys[0], &JsValue::from_str(html));
+        let _ = js_sys::Reflect::set(&out, &keys[1], &errors);
+    });
     out.into()
+}
+
+fn transform_result(
+    html: &str,
+    error: Option<String>,
+    frontmatter: &FxHashMap<String, serde_json::Value>,
+    toc: &[TocEntry],
+) -> JsValue {
+    let out = render_result(html, error);
+    let metadata = if frontmatter.is_empty() {
+        js_sys::Object::new().into()
+    } else {
+        let Ok(metadata) =
+            frontmatter.serialize(&serde_wasm_bindgen::Serializer::json_compatible())
+        else {
+            return JsValue::NULL;
+        };
+        metadata
+    };
+    // Batch large TOCs into one JS string transfer instead of crossing the
+    // boundary separately for every field of every heading.
+    let entries = if toc.is_empty() {
+        js_sys::Array::new().into()
+    } else if toc.len() < 16 {
+        toc.serialize(&serde_wasm_bindgen::Serializer::json_compatible()).unwrap_or(JsValue::NULL)
+    } else {
+        let Ok(json) = serde_json::to_string(toc) else {
+            return JsValue::NULL;
+        };
+        js_sys::JSON::parse(&json).unwrap_or(JsValue::NULL)
+    };
+    KEYS.with(|keys| {
+        let _ = js_sys::Reflect::set(&out, &keys[2], &metadata);
+        let _ = js_sys::Reflect::set(&out, &keys[3], &entries);
+    });
+    out
 }
 
 /// Parses Markdown and renders to HTML.
 #[wasm_bindgen(js_name = parseAndRender)]
 pub fn parse_and_render(source: &str, options: Option<WasmParserOptions>) -> JsValue {
+    render(source, options, |html| render_result(html, None))
+        .unwrap_or_else(|error| render_result("", Some(error.to_string())))
+}
+
+/// Returns a JS string directly and throws on a parse error.
+#[wasm_bindgen(js_name = renderHtml)]
+pub fn render_html(
+    source: &str,
+    options: Option<WasmParserOptions>,
+) -> Result<js_sys::JsString, JsError> {
+    render(source, options, |html| js_sys::JsString::from(html)).map_err(Into::into)
+}
+
+fn render<T>(
+    source: &str,
+    options: Option<WasmParserOptions>,
+    finish: impl FnOnce(&str) -> T,
+) -> ox_content_parser::ParseResult<T> {
     let opts = options.unwrap_or_default();
     let parser_options = ParserOptions::from(&opts);
     let renderer_key = RendererKey {
@@ -72,10 +125,8 @@ pub fn parse_and_render(source: &str, options: Option<WasmParserOptions>) -> JsV
     // small document the fresh-per-call versions of both used to dominate
     // the entire call.
     with_scratch(source.len(), &renderer_key, |allocator, renderer| {
-        match Parser::with_options(allocator, source, parser_options).parse() {
-            Ok(doc) => render_result(renderer.render_borrowed(&doc), None),
-            Err(e) => render_result("", Some(e.to_string())),
-        }
+        let doc = Parser::with_options(allocator, source, parser_options).parse()?;
+        Ok(finish(renderer.render_borrowed(&doc)))
     })
 }
 
@@ -104,28 +155,15 @@ pub fn transform(source: &str, options: Option<WasmParserOptions>) -> JsValue {
         sanitize: opts.sanitize,
     };
 
-    let transform_result = with_scratch(content.len(), &renderer_key, |allocator, renderer| {
+    with_scratch(content.len(), &renderer_key, |allocator, renderer| {
         match Parser::with_options(allocator, &content, parser_options).parse() {
             Ok(doc) => {
-                // Extract TOC from headings
                 let toc = extract_toc(&doc, toc_max_depth);
-                let html = renderer.render_borrowed(&doc).to_owned();
-                TransformResult { html, frontmatter, toc, errors: vec![] }
+                transform_result(renderer.render_borrowed(&doc), None, &frontmatter, &toc)
             }
-            Err(e) => TransformResult {
-                html: String::new(),
-                frontmatter: FxHashMap::default(),
-                toc: vec![],
-                errors: vec![e.to_string()],
-            },
+            Err(e) => transform_result("", Some(e.to_string()), &FxHashMap::default(), &[]),
         }
-    });
-
-    // `json_compatible` produces plain JS objects instead of Maps, matching
-    // the documented `result.html` / `result.frontmatter` access.
-    transform_result
-        .serialize(&serde_wasm_bindgen::Serializer::json_compatible())
-        .unwrap_or(JsValue::NULL)
+    })
 }
 
 /// Returns the version of ox_content_wasm.
