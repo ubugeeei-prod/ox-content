@@ -28,6 +28,9 @@ impl IncrementalHtmlRenderer {
         chunk: &str,
         options: IncrementalRenderOptions,
     ) -> ParseResult<IncrementalRenderResult> {
+        if self.parser.is_final() {
+            self.reset();
+        }
         let parser = &mut self.parser;
         let renderer = &mut self.renderer;
         let mut outcome = parser.append(chunk, options.is_final, |_, _, document| {

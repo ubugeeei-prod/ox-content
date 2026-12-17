@@ -2,7 +2,7 @@ use std::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use ox_content_incremental::{
-    IncrementalHtmlRenderer, IncrementalRenderOptions, stable_prefix_len,
+    EditableMarkdown, IncrementalHtmlRenderer, IncrementalRenderOptions, stable_prefix_len,
 };
 use ox_content_parser::ParserOptions;
 
@@ -102,5 +102,27 @@ fn bench_incremental_render(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_stable_prefix_scan, bench_incremental_render);
+fn bench_edit(c: &mut Criterion) {
+    let source = "An isolated paragraph with **emphasis**.\n\n".repeat(1000);
+    let start = source.len() / 2 + 3;
+    let mut editor = EditableMarkdown::new(source.clone(), ParserOptions::gfm()).unwrap();
+    c.bench_function("edit/paragraph", |b| {
+        b.iter(|| {
+            for text in ["I", "i"] {
+                black_box(editor.replace(start..start + 1, text).unwrap());
+            }
+        });
+    });
+    c.bench_function("edit/rebuild", |b| {
+        b.iter(|| {
+            for text in ["I", "i"] {
+                let mut next = source.clone();
+                next.replace_range(start..start + 1, text);
+                black_box(EditableMarkdown::new(next, ParserOptions::gfm()).unwrap());
+            }
+        });
+    });
+}
+
+criterion_group!(benches, bench_stable_prefix_scan, bench_incremental_render, bench_edit);
 criterion_main!(benches);
