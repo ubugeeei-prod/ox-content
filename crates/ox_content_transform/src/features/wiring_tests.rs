@@ -1,5 +1,10 @@
 use super::*;
 
+fn replace_wiki_links(source: &str, options: &ResolvedWikiLinkOptions, out: &mut String) {
+    let headings = wiki::LocalHeadings::default();
+    wiki::replace_wiki_links(source, options, || &headings, out);
+}
+
 #[test]
 fn wiki_links_become_markdown_links() {
     let options = ResolvedWikiLinkOptions { base_url: "/docs/".to_string() };

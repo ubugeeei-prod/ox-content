@@ -1,8 +1,38 @@
+use ox_content_allocator::Allocator;
+use ox_content_parser::{Parser, ParserOptions};
+use rustc_hash::FxHashMap;
+
 use super::ResolvedWikiLinkOptions;
 
-pub(super) fn replace_wiki_links(
+#[derive(Default)]
+pub(super) struct LocalHeadings {
+    ids: rustc_hash::FxHashSet<String>,
+    by_text: FxHashMap<String, String>,
+}
+
+impl LocalHeadings {
+    pub(super) fn collect(source: &str, options: &ParserOptions) -> Self {
+        let allocator = Allocator::new();
+        let mut headings = Self::default();
+        if let Ok(doc) = Parser::with_options(&allocator, source, options.clone()).parse() {
+            headings.add(crate::transformer::extract_toc(&doc, 6));
+        }
+        headings
+    }
+
+    fn add(&mut self, entries: Vec<crate::TocEntry>) {
+        for entry in entries {
+            self.ids.insert(entry.slug.clone());
+            self.by_text.entry(entry.text).or_insert(entry.slug);
+            self.add(entry.children);
+        }
+    }
+}
+
+pub(super) fn replace_wiki_links<'a>(
     segment: &str,
     options: &ResolvedWikiLinkOptions,
+    headings: impl Fn() -> &'a LocalHeadings,
     out: &mut String,
 ) {
     let bytes = segment.as_bytes();
@@ -50,7 +80,7 @@ pub(super) fn replace_wiki_links(
         let target = target.trim();
         let label =
             label.filter(|value| !value.is_empty()).unwrap_or_else(|| default_wiki_label(target));
-        let url = wiki_target_to_url(target, &options.base_url);
+        let url = wiki_target_to_url(target, &options.base_url, &headings);
         if embed {
             out.push_str("![");
         } else {
@@ -70,11 +100,28 @@ pub(super) fn is_backslash_escaped(bytes: &[u8], at: usize) -> bool {
     bytes[..at].iter().rev().take_while(|byte| **byte == b'\\').count() % 2 == 1
 }
 
-fn wiki_target_to_url(target: &str, base_url: &str) -> String {
+fn wiki_target_to_url<'a>(
+    target: &str,
+    base_url: &str,
+    headings: impl Fn() -> &'a LocalHeadings,
+) -> String {
+    if let Some(fragment) = target.strip_prefix('#') {
+        if fragment.is_empty() || headings().ids.contains(fragment) {
+            return target.to_string();
+        }
+        if let Some(id) = headings().by_text.get(fragment) {
+            return format!("#{id}");
+        }
+        // Unknown single tokens may be literal HTML IDs. Heading attributes
+        // cannot contain whitespace, so multi-word fragments are heading text.
+        if fragment.contains(char::is_whitespace) {
+            return format!("#{}", ox_content_renderer::slugify_heading(fragment.trim()));
+        }
+        return target.to_string();
+    }
     if target.starts_with("http://")
         || target.starts_with("https://")
         || target.starts_with("mailto:")
-        || target.starts_with('#')
     {
         return percent_encode_spaces(target);
     }
