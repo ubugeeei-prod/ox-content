@@ -29,6 +29,7 @@ mod wiki_link;
 pub(in crate::parser) use self::bracket_match::BracketMatches;
 pub(in crate::parser) use self::brackets::{BracketKind, InlineRun, LinkText, OpenBracket};
 pub(in crate::parser) use self::code_runs::CodeRunMemo;
+pub use self::entity::decode_html_entities;
 use self::gfm_autolink::BareUrls;
 use self::marker_scan::InlineMarkerScan;
 use self::script_span::same_marker_neighbor;

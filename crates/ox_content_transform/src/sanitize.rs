@@ -177,7 +177,7 @@ fn write_sanitized_attr(
 /// re-escaped on the way out and reaches the page inert — the behaviour
 /// every value had before, kept for the names (`&colon;`, `&sol;`, …) that
 /// could otherwise disguise a scheme.
-fn decode_char_refs(value: &str) -> Cow<'_, str> {
+pub(crate) fn decode_char_refs(value: &str) -> Cow<'_, str> {
     if !value.contains('&') {
         return Cow::Borrowed(value);
     }
