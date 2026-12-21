@@ -59,6 +59,13 @@ fn is_date_candidate(value: &str) -> bool {
 }
 
 fn is_valid_date(value: &str) -> bool {
+    // Bracketed dates (`[…]`) reach here without the digit check that bare
+    // tokens get, so slicing by byte offset below could land inside a
+    // multibyte character (`[2024 ～25]` panicked). Dates are ASCII digits and
+    // dashes; `+` would otherwise slip through `parse::<u16>`.
+    if !value.bytes().all(|byte| byte.is_ascii_digit() || byte == b'-') {
+        return false;
+    }
     match value.len() {
         4 => value.parse::<u16>().is_ok_and(|year| year > 0),
         7 => parse_year_month(value).is_some(),
