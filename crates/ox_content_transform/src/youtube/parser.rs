@@ -60,10 +60,13 @@ pub(super) fn find_youtube_element(html: &str, from: usize) -> Option<YouTubeEle
         let (mut id, mut url, mut title, mut start) = (None, None, None, None);
         let mut start_seen = false;
         for (name, value) in parse_attributes(&html[after_name..inner_end]) {
-            // Values are read from raw HTML, so `&amp;` in a title or a URL's
-            // query is still encoded; decode once so the renderer escapes the
-            // text instead of the entity.
-            let value = match decode_char_refs(&value) {
+            // Only titles are plain text. Keep the restricted decoder for URLs.
+            let decoded = if name == "title" {
+                ox_content_parser::decode_html_entities(&value)
+            } else {
+                decode_char_refs(&value)
+            };
+            let value = match decoded {
                 Cow::Borrowed(_) => value,
                 Cow::Owned(decoded) => decoded,
             };

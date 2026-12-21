@@ -116,6 +116,31 @@ fn extract_video_id_reads_v_wherever_it_sits_in_the_watch_query() {
 }
 
 #[test]
+fn legacy_urls_take_priority_over_live_urls() {
+    for next in ["youtu.be/dQw4w9WgXcQ", "youtube.com/shorts/dQw4w9WgXcQ"] {
+        let url = format!("https://youtube.com/live/abcdefghijk?next=https://{next}");
+        assert_eq!(extract_video_id(&url).as_deref(), Some("dQw4w9WgXcQ"));
+    }
+}
+
+#[test]
+fn skips_rejected_watch_queries_without_missing_later_matches() {
+    let mut input = "youtube.com/watch?x=&".repeat(10_000);
+    assert_eq!(extract_video_id(&input), None);
+    input.push_str("#ignored youtube.com/watch?list=PLx&v=dQw4w9WgXcQ");
+    assert_eq!(extract_video_id(&input).as_deref(), Some("dQw4w9WgXcQ"));
+}
+
+#[test]
+fn decodes_named_title_references_once() {
+    let html = transform_youtube(
+        r#"<youtube id="dQw4w9WgXcQ" title="A &copy; B &ngE; &#65; &amp;copy;" />"#,
+        &opts(),
+    );
+    assert!(html.contains("title=\"A © B \u{2267}\u{338} A &#x26;copy;\""), "{html}");
+}
+
+#[test]
 fn decodes_attribute_values_before_using_them() {
     let html = transform_youtube(
         r#"<youtube url="https://www.youtube.com/watch?list=PLx&amp;v=dQw4w9WgXcQ" title="Tom &amp; Jerry &quot;live&quot;"></youtube>"#,

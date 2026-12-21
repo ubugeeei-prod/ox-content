@@ -41,6 +41,28 @@ pub(in crate::parser) fn scan_entity(rest: &str) -> Option<(EntityValue, usize)>
     Some((EntityValue::Named(expansion), end + 1))
 }
 
+/// Decode semicolon-terminated HTML5 references in plain text exactly once.
+#[must_use]
+pub fn decode_html_entities(text: &str) -> std::borrow::Cow<'_, str> {
+    let mut out = String::new();
+    let mut start = 0;
+    for (at, _) in text.match_indices('&') {
+        if let Some((value, len)) = scan_entity(&text[at..]) {
+            out.push_str(&text[start..at]);
+            match value {
+                EntityValue::Named(expansion) => out.push_str(expansion),
+                EntityValue::Char(ch) => out.push(ch),
+            }
+            start = at + len;
+        }
+    }
+    if start == 0 {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    out.push_str(&text[start..]);
+    std::borrow::Cow::Owned(out)
+}
+
 fn scan_numeric(rest: &str) -> Option<(EntityValue, usize)> {
     let bytes = rest.as_bytes();
     let (digits_start, radix, max_digits) = match bytes.get(2) {

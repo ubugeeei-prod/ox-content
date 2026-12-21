@@ -20,13 +20,9 @@ use parser::find_youtube_element;
 use render::render_embed;
 
 const VIDEO_ID_LEN: usize = 11;
-const URL_ID_PREFIXES: &[&str] = &[
-    "youtube.com/watch?v=",
-    "youtu.be/",
-    "youtube.com/embed/",
-    "youtube.com/v/",
-    "youtube.com/live/",
-];
+const URL_ID_PREFIXES: &[&str] =
+    &["youtube.com/watch?v=", "youtu.be/", "youtube.com/embed/", "youtube.com/v/"];
+const LIVE_PREFIX: &str = "youtube.com/live/";
 const SHORTS_PREFIX: &str = "youtube.com/shorts/";
 const WATCH_PREFIX: &str = "youtube.com/watch?";
 
@@ -88,6 +84,7 @@ pub fn extract_video_id(input: &str) -> Option<String> {
     }
     first_prefixed_id(input, URL_ID_PREFIXES)
         .or_else(|| first_prefixed_id(input, &[SHORTS_PREFIX]))
+        .or_else(|| first_prefixed_id(input, &[LIVE_PREFIX]))
         .or_else(|| watch_query_id(input))
         .map(str::to_string)
 }
@@ -106,7 +103,9 @@ fn watch_query_id(input: &str) -> Option<&str> {
         if id.is_some() {
             return id;
         }
-        search = query_start;
+        // Nested watch prefixes share the same remaining `&` parameters.
+        // The legacy watch?v= search already checked their first parameter.
+        search = query_start + query.len();
     }
     None
 }
