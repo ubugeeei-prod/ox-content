@@ -57,4 +57,33 @@ fn interrupting_blocks_end_the_list() {
         "- item X\n# Heading X\n\n    code x\n"
     );
     assert_eq!(mark("- item x\n---\n\n    code x\n"), "- item X\n---\n\n    code x\n");
+    assert_eq!(
+        mark("- item\n\n~~~\nx\n~~~\n\n    code x\n"),
+        "- item\n\n~~~\nx\n~~~\n\n    code x\n"
+    );
+    assert_eq!(mark("<!-- note -->\n    code x\n"), "<!-- note -->\n    code x\n");
+    assert_eq!(mark("<!--\nnote\n-->\n    code x\n"), "<!--\nnote\n-->\n    code x\n");
+}
+
+#[test]
+fn outer_list_items_own_lines_after_a_nested_item() {
+    assert_eq!(mark("- a\n    - b x\n\n    outer x\n"), "- a\n    - b X\n\n    outer X\n");
+    assert_eq!(mark("- a\n  - b\n\n  c x\n\n    more x\n"), "- a\n  - b\n\n  c X\n\n    more X\n");
+}
+
+#[test]
+fn list_blocks_are_measured_from_the_content_column() {
+    assert_eq!(
+        mark("- outer\n    - inner\n\n      # Heading x\n          code x\n"),
+        "- outer\n    - inner\n\n      # Heading X\n          code x\n"
+    );
+    assert_eq!(mark("-\tfoo\n\n      bar x\n"), "-\tfoo\n\n      bar X\n");
+}
+
+#[test]
+fn list_items_without_paragraphs_do_not_absorb_code() {
+    assert_eq!(mark("-\n      code x\n"), "-\n      code x\n");
+    assert_eq!(mark("- # Heading\n      code x\n"), "- # Heading\n      code x\n");
+    assert_eq!(mark("para\n2. item\n\n    code x\n"), "para\n2. item\n\n    code x\n");
+    assert_eq!(mark("para x\n1. item x\n\n     more x\n"), "para X\n1. item X\n\n     more X\n");
 }

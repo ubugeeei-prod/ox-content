@@ -44,6 +44,7 @@ pub(crate) fn transform_markdown_text_segments(
         }
 
         if let Some(open) = parse_opening_fence(line) {
+            indented.open_fence(line);
             in_fence = true;
             fence_char = open.fence_char;
             fence_len = open.fence_len;
@@ -106,6 +107,7 @@ pub(crate) fn transform_markdown_prose_segments(
         }
 
         if let Some(open) = parse_opening_fence(line) {
+            indented.open_fence(line);
             changed |= flush_prose(&mut prose, &mut out, &mut transform);
             in_fence = true;
             fence_char = open.fence_char;
