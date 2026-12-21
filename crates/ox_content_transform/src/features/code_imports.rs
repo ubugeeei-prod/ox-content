@@ -1,7 +1,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::segments::{is_closing_fence, parse_opening_fence};
 use crate::CodeImportOptions;
+
+#[cfg(test)]
+mod tests;
 
 #[derive(Clone)]
 pub(super) struct ResolvedCodeImportOptions {
@@ -33,13 +37,30 @@ pub(super) fn transform(
     errors: &mut Vec<String>,
 ) -> String {
     let mut out = String::with_capacity(source.len());
+    let mut fence: Option<(u8, usize)> = None;
     for line_with_end in source.split_inclusive('\n') {
         let (line, ending) = match line_with_end.strip_suffix('\n') {
             Some(line) => (line, "\n"),
             None => (line_with_end, ""),
         };
+        // A directive inside a fenced block is example text (a page showing
+        // the syntax, or a `<<<<<<<` conflict marker in a diff), not an import.
+        if let Some((fence_char, fence_len)) = fence {
+            if is_closing_fence(line, fence_char, fence_len) {
+                fence = None;
+            }
+            out.push_str(line);
+            out.push_str(ending);
+            continue;
+        }
+        if let Some(open) = parse_opening_fence(line) {
+            fence = Some((open.fence_char, open.fence_len));
+            out.push_str(line);
+            out.push_str(ending);
+            continue;
+        }
         let trimmed = line.trim_start();
-        if !trimmed.starts_with("<<<") {
+        if !trimmed.starts_with("<<<") || trimmed[3..].starts_with('<') {
             out.push_str(line);
             out.push_str(ending);
             continue;
@@ -68,13 +89,27 @@ fn render_code_import(value: &str, options: &ResolvedCodeImportOptions) -> Resul
         .map_err(|error| format!("Failed to read imported code {}: {error}", path.display()))?;
     let selected = select_import_region(&source, selector)?;
     let lang = language_from_path(&path);
-    let mut out = String::with_capacity(selected.len() + lang.len() + 8);
-    out.push_str("```");
+    // A fixed ``` fence was closed early by the first ``` line in the
+    // imported file (any Markdown file, or a JS template literal), and the
+    // rest rendered as Markdown. Use one more backtick than the file has.
+    let fence = "`".repeat(fence_len_for(selected));
+    let mut out = String::with_capacity(selected.len() + lang.len() + fence.len() * 2 + 2);
+    out.push_str(&fence);
     out.push_str(&lang);
     out.push('\n');
     out.push_str(selected.trim_end_matches('\n'));
-    out.push_str("\n```");
+    out.push('\n');
+    out.push_str(&fence);
     Ok(out)
+}
+
+/// Smallest backtick fence that no line of `code` can close.
+fn fence_len_for(code: &str) -> usize {
+    code.lines()
+        .map(|line| line.trim_start().bytes().take_while(|byte| *byte == b'`').count())
+        .filter(|run| *run >= 3)
+        .max()
+        .map_or(3, |longest| longest + 1)
 }
 
 fn split_import_selector(value: &str) -> (&str, Option<&str>) {
