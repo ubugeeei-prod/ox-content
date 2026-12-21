@@ -121,6 +121,31 @@ describe("generatePwa", () => {
     expect(output.serviceWorker).toContain("isHashedAsset");
   });
 
+  it("caches Vite's base64url-hashed build assets cache-first", () => {
+    const { serviceWorker } = generatePwa({
+      options: { enabled: true, offline: true },
+      siteUrl: "https://example.com",
+      siteName: "Docs",
+      base: "/docs/",
+    });
+    const isHashedAsset = new Function("self", `${serviceWorker};return isHashedAsset;`)({
+      addEventListener() {},
+      location: { origin: "https://example.com" },
+    }) as (pathname: string) => boolean;
+
+    for (const pathname of [
+      "/docs/assets/index-B3xQ_k9a.js",
+      "/docs/assets/style-DiwrgTda.css",
+      "/docs/assets/chunk-a-b_C1d2E3.js",
+      "/docs/assets/index-0123abcd.js",
+    ]) {
+      expect(isHashedAsset(pathname), pathname).toBe(true);
+    }
+    for (const pathname of ["/docs/assets/logo.svg", "/docs/index-B3xQ_k9a.js", "/docs/guide/"]) {
+      expect(isHashedAsset(pathname), pathname).toBe(false);
+    }
+  });
+
   it("writes the manifest only when offline is false", () => {
     const output = generatePwa({
       options: { enabled: true, offline: false, name: "Installable" },
