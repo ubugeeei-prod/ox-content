@@ -1,4 +1,7 @@
+use std::borrow::Cow;
+
 use crate::html_scan::find_ci;
+use crate::sanitize::decode_char_refs;
 
 /// A `<youtube ...>` element located in the source HTML.
 pub(super) struct YouTubeElement {
@@ -57,6 +60,16 @@ pub(super) fn find_youtube_element(html: &str, from: usize) -> Option<YouTubeEle
         let (mut id, mut url, mut title, mut start) = (None, None, None, None);
         let mut start_seen = false;
         for (name, value) in parse_attributes(&html[after_name..inner_end]) {
+            // Only titles are plain text. Keep the restricted decoder for URLs.
+            let decoded = if name == "title" {
+                ox_content_parser::decode_html_entities(&value)
+            } else {
+                decode_char_refs(&value)
+            };
+            let value = match decoded {
+                Cow::Borrowed(_) => value,
+                Cow::Owned(decoded) => decoded,
+            };
             match name.as_str() {
                 "id" if id.is_none() => id = Some(value),
                 "url" if url.is_none() => url = Some(value),
@@ -142,8 +155,11 @@ fn parse_attributes(inner: &str) -> Vec<(String, String)> {
                 }
                 v
             } else {
+                // Unquoted values end only at whitespace (the caller already
+                // cut the `>` and a self-closing `/`), so a bare URL keeps
+                // its slashes.
                 let vs = i;
-                while i < bytes.len() && !bytes[i].is_ascii_whitespace() && bytes[i] != b'/' {
+                while i < bytes.len() && !bytes[i].is_ascii_whitespace() {
                     i += 1;
                 }
                 inner[vs..i].to_string()

@@ -52,12 +52,33 @@ export function defaultLocaleRoot(base: string, locale: string): string {
   return `${prefix}${locale}/`;
 }
 
+interface LocalePage {
+  path: string;
+  href: string;
+}
+
+/** Shared per `pages` array: every rendered page builds the switcher. */
+const pageHrefsCache = new WeakMap<
+  readonly LocalePage[],
+  { length: number; hrefs: Map<string, string> }
+>();
+
+function pageHrefs(pages: readonly LocalePage[]): Map<string, string> {
+  const cached = pageHrefsCache.get(pages);
+  if (cached?.length === pages.length) {
+    return cached.hrefs;
+  }
+  const hrefs = new Map(pages.map((page) => [normalizeLocalePath(page.path), page.href]));
+  pageHrefsCache.set(pages, { length: pages.length, hrefs });
+  return hrefs;
+}
+
 export function buildLocalePaths(options: {
   currentPath: string;
   locales: LocaleConfig[];
   defaultLocale: string;
   hideDefaultLocale: boolean;
-  pages: Array<{ path: string; href: string }>;
+  pages: readonly LocalePage[];
   base: string;
   roots?: Record<string, string>;
 }): SsgLocalePath[] {
@@ -67,9 +88,7 @@ export function buildLocalePaths(options: {
       return normalized === locale.code || normalized.startsWith(`${locale.code}/`);
     })?.code ?? options.defaultLocale;
   const remainder = remainderPath(options.currentPath, currentLocale);
-  const existing = new Map(
-    options.pages.map((page) => [normalizeLocalePath(page.path), page.href]),
-  );
+  const existing = pageHrefs(options.pages);
 
   return options.locales.map((locale) => {
     const sibling = pathForLocale(

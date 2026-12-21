@@ -3,6 +3,7 @@
  */
 
 import { resolveLocaleLabel, type HeaderNavItem, type LocaleLabel } from "./header-chrome";
+import { sharedPageLookup } from "./locale-page-lookup";
 import { normalizeLocalePath, pathForLocale, remainderPath } from "./locale-switcher";
 import type { SidebarItem } from "./theme";
 import type { LocaleConfig } from "./types";
@@ -305,17 +306,7 @@ function pageLookup(options: LocalizeNavOptions): Map<string, LocalePageRef> | u
   if (options.hideDefaultLocale && options.locale === options.defaultLocale) {
     return undefined;
   }
-  const lookup = new Map<string, LocalePageRef>();
-  for (const page of options.pages) {
-    lookup.set(normalizeLocalePath(page.path), page);
-    for (const alias of page.aliases ?? []) {
-      const key = normalizeLocalePath(alias);
-      if (!lookup.has(key)) {
-        lookup.set(key, page);
-      }
-    }
-  }
-  return lookup;
+  return sharedPageLookup(options.pages);
 }
 
 function stripLocalePrefix(
