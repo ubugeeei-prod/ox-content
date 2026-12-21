@@ -282,6 +282,11 @@ export async function transformAllPlugins(
     threads = false,
     instagram = false,
     webContainer = false,
+    loom = false,
+    asciinema = false,
+    figma = false,
+    note = false,
+    googleSlides = false,
   } = options;
 
   const normalized = await normalizeBlockEmbedParagraphs(normalizeSelfClosingEmbeds(html));
@@ -345,7 +350,12 @@ export async function transformAllPlugins(
     threads,
     instagram,
     webContainer,
-  };
+    loom,
+    asciinema,
+    figma,
+    note,
+    googleSlides,
+  } satisfies Required<MediaEmbedOptions>;
   if (Object.values(mediaOptions).some(Boolean)) {
     result = await transformMediaEmbeds(result, mediaOptions);
   }
