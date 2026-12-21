@@ -55,7 +55,7 @@ function normalizeRssItem(block: string, fallbackLanguage?: string): ParsedFeedI
     id,
     date: parseFeedDate(textChild(block, ["pubDate", "dc:date", "published", "updated"])),
     language: textChild(block, ["language", "dc:language"]) ?? xmlLang(block) ?? fallbackLanguage,
-    summary: textChild(block, ["description", "summary", "content:encoded", "content"]),
+    summary: textChild(block, ["description", "summary", "content:encoded", "content"], true),
   };
 }
 
@@ -72,7 +72,7 @@ function normalizeAtomEntry(block: string, fallbackLanguage?: string): ParsedFee
     id,
     date: parseFeedDate(textChild(block, ["published", "updated", "dc:date"])),
     language: xmlLang(block) ?? textChild(block, ["language", "dc:language"]) ?? fallbackLanguage,
-    summary: textChild(block, ["summary", "content", "description"]),
+    summary: textChild(block, ["summary", "content", "description"], true),
   };
 }
 
@@ -80,7 +80,7 @@ function collectBlocks(xml: string, pattern: RegExp): string[] {
   return [...xml.matchAll(pattern)].flatMap((match) => (match[1] ? [match[1]] : []));
 }
 
-function textChild(block: string, names: readonly string[]): string | undefined {
+function textChild(block: string, names: readonly string[], html = false): string | undefined {
   for (const name of names) {
     const pattern = new RegExp(
       `<(?:[\\w.-]+:)?${escapeRegExp(localName(name))}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?${escapeRegExp(localName(name))}>`,
@@ -88,7 +88,7 @@ function textChild(block: string, names: readonly string[]): string | undefined 
     );
     const match = block.match(pattern);
     if (match?.[1] != null) {
-      const text = decodeXmlText(match[1]);
+      const text = decodeXmlText(match[1], html);
       if (text) {
         return text;
       }
@@ -135,10 +135,33 @@ function attrValue(attrs: string, name: string): string | undefined {
   return match?.[2]?.trim() || undefined;
 }
 
-function decodeXmlText(value: string): string {
+/** An HTML start or end tag, as left by decoding entity-escaped markup. */
+const ESCAPED_HTML_TAG = /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>/gi;
+
+/**
+ * Plain text of an element. Summaries (`html`) are HTML, and RSS usually
+ * entity-escapes it (`&lt;p&gt;Hello&lt;/p&gt;`): once decoded, that markup is
+ * stripped and its own character references decoded, instead of reaching
+ * the page as literal tags.
+ */
+function decodeXmlText(value: string, html = false): string {
   const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)]]>/g, "$1");
   const withoutTags = withoutCdata.replace(/<[^>]+>/g, " ");
-  return decodeEntities(withoutTags).replace(/\s+/g, " ").trim();
+  let text = decodeEntities(withoutTags);
+  if (html) {
+    const stripped = text.replace(ESCAPED_HTML_TAG, " ");
+    if (stripped !== text) {
+      text = decodeEntities(stripped);
+    }
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function fromCodePoint(code: number, entity: string): string {
+  // Out-of-range references made String.fromCodePoint throw, and the
+  // RangeError dropped every item of the feed. Keep such text as written.
+  const valid = code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+  return valid ? String.fromCodePoint(code) : entity;
 }
 
 function decodeEntities(value: string): string {
@@ -150,12 +173,10 @@ function decodeEntities(value: string): string {
     if (lower === "quot") return '"';
     if (lower === "apos") return "'";
     if (lower.startsWith("#x")) {
-      const code = Number.parseInt(lower.slice(2), 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : entity;
+      return fromCodePoint(Number.parseInt(lower.slice(2), 16), entity);
     }
     if (lower.startsWith("#")) {
-      const code = Number.parseInt(lower.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : entity;
+      return fromCodePoint(Number.parseInt(lower.slice(1), 10), entity);
     }
     return entity;
   });

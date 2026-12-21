@@ -73,6 +73,32 @@ describe("parseBlogFeed", () => {
     ]);
   });
 
+  it("reduces entity-escaped HTML summaries to text and keeps titles literal", () => {
+    const item = (title: string, description: string) =>
+      parseBlogFeed(
+        `<rss><channel><item><title>${title}</title><link>https://example.com/a</link>` +
+          `<description>${description}</description></item></channel></rss>`,
+      )[0];
+    const escaped = "&lt;p&gt;Tom &amp;amp; Jerry &lt;b&gt;now&lt;/b&gt;&lt;/p&gt;";
+
+    expect(item("Use &lt;T&gt; generics", escaped)).toMatchObject({
+      title: "Use <T> generics",
+      summary: "Tom & Jerry now",
+    });
+    expect(item("CDATA", "<![CDATA[<p>Hi &amp; bye</p>]]>")?.summary).toBe("Hi & bye");
+    // Plain text that merely compares values is not markup.
+    expect(item("Text", "a &lt; b and c &gt; d")?.summary).toBe("a < b and c > d");
+  });
+
+  it("keeps a feed whose text holds an out-of-range character reference", () => {
+    const items = parseBlogFeed(
+      "<rss><channel><item><title>Bad &#x110000; &#55296; ok &#128512;</title>" +
+        "<link>https://example.com/a</link></item></channel></rss>",
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0]?.title).toBe("Bad &#x110000; &#55296; ok \u{1F600}");
+  });
+
   it("rejects HTML pages and malformed XML", () => {
     expect(() => parseBlogFeed("<!DOCTYPE html><html><body>not a feed</body></html>")).toThrow(
       "not a feed",
