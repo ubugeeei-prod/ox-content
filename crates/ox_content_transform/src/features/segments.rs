@@ -1,4 +1,7 @@
 use compact_str::CompactString;
+use indented_code::IndentedCode;
+
+mod indented_code;
 
 pub(crate) fn transform_markdown_text_segments(
     source: &str,
@@ -10,6 +13,7 @@ pub(crate) fn transform_markdown_text_segments(
     let mut in_html_comment = false;
     let mut fence_char = b'\0';
     let mut fence_len = 0usize;
+    let mut indented = IndentedCode::default();
 
     for line_with_end in source.split_inclusive('\n') {
         let (line, ending) = match line_with_end.strip_suffix('\n') {
@@ -34,6 +38,7 @@ pub(crate) fn transform_markdown_text_segments(
                 in_fence = false;
                 fence_char = b'\0';
                 fence_len = 0;
+                indented.reset_paragraph();
             }
             continue;
         }
@@ -47,7 +52,7 @@ pub(crate) fn transform_markdown_text_segments(
             continue;
         }
 
-        if is_indented_code_line(line) {
+        if indented.is_code(line) {
             out.push_str(line);
             out.push_str(ending);
             continue;
@@ -79,6 +84,7 @@ pub(crate) fn transform_markdown_prose_segments(
     let mut in_fence = false;
     let mut fence_char = b'\0';
     let mut fence_len = 0usize;
+    let mut indented = IndentedCode::default();
 
     for line_with_end in source.split_inclusive('\n') {
         let (line, ending) = match line_with_end.strip_suffix('\n') {
@@ -94,6 +100,7 @@ pub(crate) fn transform_markdown_prose_segments(
                 in_fence = false;
                 fence_char = b'\0';
                 fence_len = 0;
+                indented.reset_paragraph();
             }
             continue;
         }
@@ -108,7 +115,7 @@ pub(crate) fn transform_markdown_prose_segments(
             continue;
         }
 
-        if is_indented_code_line(line) {
+        if indented.is_code(line) {
             changed |= flush_prose(&mut prose, &mut out, &mut transform);
             out.push_str(line);
             out.push_str(ending);
@@ -293,6 +300,9 @@ fn count_repeated_byte(bytes: &[u8], start: usize, byte: u8) -> usize {
     }
     count
 }
+
+#[cfg(test)]
+mod tests;
 
 fn find_closing_backticks(bytes: &[u8], from: usize, count: usize) -> Option<usize> {
     let mut cursor = from;
