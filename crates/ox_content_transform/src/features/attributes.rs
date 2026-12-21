@@ -103,7 +103,10 @@ fn try_apply_attrs_inside_element(
     let close_name_end = finder.next_close(html, close_start + 2)? - (close_start + 2);
     let tag_name =
         html[close_start + 2..close_start + 2 + close_name_end].trim().to_ascii_lowercase();
-    if !is_attr_target_tag(&tag_name) {
+    // Text inside code is literal: `` `{.lead}` `` or `` `## Title {#id}` ``
+    // documents the syntax and must not lose its text to it. A block right
+    // after the element (`` `x`{.token} ``) still targets it below.
+    if !is_attr_target_tag(&tag_name) || matches!(tag_name.as_str(), "code" | "pre") {
         return None;
     }
     let open_marker = format!("<{tag_name}");
