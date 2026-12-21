@@ -1,5 +1,6 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fetchOEmbedTweet } from "./oembed";
 import type {
   ResolvedTwitterEmbedOptions,
   TweetAssets,
@@ -23,6 +24,7 @@ export async function fetchTweetData(
   id: string,
   options: ResolvedTwitterEmbedOptions,
 ): Promise<TweetData | null> {
+  if (!options.fetch) return null;
   const key = `${id}-${sanitizeSegment(options.lang)}`;
   if (options.cache) {
     const memory = tweetCache.get(key);
@@ -46,7 +48,13 @@ export async function fetchTweetData(
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      const retryable =
+        response.status === 403 || (response.status >= 500 && response.status < 600);
+      if (!retryable || controller.signal.aborted) return null;
+      // Await inside the same timeout and bypass both caches so rich media can recover.
+      return await fetchOEmbedTweet(id, options.lang, controller.signal);
+    }
     const data = parseTweetData(await response.json());
     if (!data) return null;
     if (options.cache) {

@@ -317,6 +317,8 @@ oxContent({
 | `appearance`      | `"compact"`                 | `"full"` で sveltweet 形の静的クロムを出す。        |
 | `timeZone`        | `"UTC"`                     | フルカード日時の IANA タイムゾーン。                |
 
+`fetch: true` で X の syndication API が HTTP 403 または 5xx を返した場合、残りのタイムアウト時間内に X 公式の oEmbed API を1回だけ試します。カードには著者、本文、写真へのリンクを含む各種リンクを表示します。次のビルドでメディアを再取得できるように、oEmbed の応答はキャッシュしません。
+
 ダウンロードしたメディアは自分のサイトから出すので、厳しい `img-src 'self'` CSP も動き続けます。動画とアニメーション GIF は、`downloadVideo` をオンにしない限り自前のポスターと Watch on X パーマリンクを使い、生成 HTML に `video.twimg.com` は出しません。削除済みや非公開の投稿は、ビルドを落とさずリンクのみのカードに落ちます。引用投稿が欠けていても、元の投稿カードは残します。フルカード用 CSS は `.ox-tweet--full` を描画するページにだけ載ります。フルカードのクロムは MIT ライセンスの [react-tweet](https://github.com/vercel/react-tweet) と [sveltweet](https://github.com/ryoppippi/sveltweet) の見た目の契約に従います。帰属は [クレジット](../credits.md) にあります。詳細は [Twitter/X Embed](/examples/twitter-embed.md) を見てください。
 
 組み込み SSG のページでは、フル Tweet カードがあると Copy link 用の progressive enhancement が自動で入ります。独自ホストで Ox Content の HTML を描画する場合は、同じ初期化関数を import できます。

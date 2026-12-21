@@ -387,6 +387,11 @@ oxContent({
 | `appearance`      | `"compact"`                 | `"full"` for sveltweet-shaped static chrome.     |
 | `timeZone`        | `"UTC"`                     | IANA zone for full-card timestamps.              |
 
+With `fetch: true`, if X's syndication endpoint returns HTTP 403 or 5xx, the
+plugin tries X's official oEmbed endpoint once within the same timeout. The
+card shows the author, text, and links, including photo links. The plugin
+skips caching this response so the next build can fetch full media again.
+
 Downloaded media is served from your site, so a strict `img-src 'self'` CSP
 keeps working. Video and animated GIF posts use a self-hosted poster and a
 Watch on X permalink unless `downloadVideo` is enabled, and the generated HTML
