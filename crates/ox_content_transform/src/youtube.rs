@@ -22,7 +22,9 @@ use render::render_embed;
 const VIDEO_ID_LEN: usize = 11;
 const URL_ID_PREFIXES: &[&str] =
     &["youtube.com/watch?v=", "youtu.be/", "youtube.com/embed/", "youtube.com/v/"];
+const LIVE_PREFIX: &str = "youtube.com/live/";
 const SHORTS_PREFIX: &str = "youtube.com/shorts/";
+const WATCH_PREFIX: &str = "youtube.com/watch?";
 
 /// Options mirroring the TS `YouTubeOptions`, with the same defaults.
 #[derive(Debug, Clone)]
@@ -82,7 +84,30 @@ pub fn extract_video_id(input: &str) -> Option<String> {
     }
     first_prefixed_id(input, URL_ID_PREFIXES)
         .or_else(|| first_prefixed_id(input, &[SHORTS_PREFIX]))
+        .or_else(|| first_prefixed_id(input, &[LIVE_PREFIX]))
+        .or_else(|| watch_query_id(input))
         .map(str::to_string)
+}
+
+/// The `v` parameter of a watch URL that does not list it first, as in
+/// `watch?list=…&v=<id>` or `watch?app=desktop&v=<id>`.
+fn watch_query_id(input: &str) -> Option<&str> {
+    let mut search = 0;
+    while let Some(relative) = input.get(search..).and_then(|rest| rest.find(WATCH_PREFIX)) {
+        let query_start = search + relative + WATCH_PREFIX.len();
+        let query = &input[query_start..];
+        let query = &query[..query.find(['#', ' ', '\t', '\n']).unwrap_or(query.len())];
+        let id = query
+            .split('&')
+            .find_map(|param| param.strip_prefix("v=").and_then(|value| video_id_after(value, 0)));
+        if id.is_some() {
+            return id;
+        }
+        // Nested watch prefixes share the same remaining `&` parameters.
+        // The legacy watch?v= search already checked their first parameter.
+        search = query_start + query.len();
+    }
+    None
 }
 
 /// Transform every `<youtube …>` element in `html` into an iframe embed.

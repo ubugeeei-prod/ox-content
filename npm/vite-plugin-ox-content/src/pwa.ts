@@ -190,7 +190,9 @@ self.addEventListener("fetch", (event) => {
 
 function isHashedAsset(pathname) {
   if (!pathname.startsWith(ASSET_PREFIX)) return false;
-  return /-[0-9a-f]{8,}\\.[a-z0-9]+$/i.test(pathname);
+  // Vite names build assets [name]-[hash] with a base64url hash
+  // (index-B3xQ_k9a.js), not a hex one.
+  return /-[\\w-]{8,}\\.[a-z0-9]+$/i.test(pathname);
 }
 
 function isHtmlPage(request) {
