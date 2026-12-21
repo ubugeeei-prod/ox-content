@@ -92,6 +92,18 @@ fn code_spans_tags_and_autolinks_still_protect_their_contents() {
     }
 }
 
+#[test]
+fn raw_markup_protects_links_only_until_its_terminator() {
+    let link = "{link:@antfu}";
+    for raw in [
+        "<![CDATA[a > b {link:@antfu}]]>",
+        "<?target a > b {link:@antfu}?>",
+        "<!DOCTYPE {link:@antfu}>",
+    ] {
+        assert_eq!(rendered(&format!("{raw} {link}")), format!("{raw} {}", rendered(link)));
+    }
+}
+
 fn best_time(source: &str) -> Duration {
     let options = options();
     (0..3)
@@ -116,6 +128,9 @@ fn stops_with_nothing_to_close_them_cost_linear_time() {
         ("<", ""),
         ("< \"\"", "\"\n>"),
         ("<!-- ", ""),
+        ("<? ", ""),
+        ("<![CDATA[ ", ""),
+        ("<!DOCTYPE ", ""),
         ("` ", ""),
         ("`` ` ", ""),
         ("a < b ", ""),

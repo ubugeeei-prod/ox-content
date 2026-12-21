@@ -66,14 +66,9 @@ fn count_repeated(bytes: &[u8], start: usize, byte: u8) -> usize {
     bytes[start..].iter().take_while(|value| **value == byte).count()
 }
 
-/// Whether the text after a `<` starts a comment, an open or close tag, or an
-/// autolink (`<https://…>`), which all keep their contents out of the walk.
-/// A `<` that starts none of them (`a < b`) is text: treating it as a tag
-/// skipped everything up to the next `>`, even paragraphs later.
-pub(super) fn opens_markup(rest: &str) -> bool {
-    if rest.starts_with("!--") {
-        return true;
-    }
+/// After handling raw markup, only tags and autolinks (`<https://…>`) can
+/// start here. Treating `a < b` as a tag hid links up to the next `>`.
+pub(super) fn opens_tag_or_autolink(rest: &str) -> bool {
     let name = rest.strip_prefix('/').unwrap_or(rest).as_bytes();
     if !name.first().is_some_and(u8::is_ascii_alphabetic) {
         return false;

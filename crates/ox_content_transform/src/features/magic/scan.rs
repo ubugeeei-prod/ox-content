@@ -2,7 +2,7 @@ use super::{OPEN, ResolvedMagicLinks, emit};
 use crate::features::lookahead::{Ahead, TagEnds};
 use crate::features::segments::{is_closing_fence, is_indented_code_line, parse_opening_fence};
 use crate::html_scan::find_ci;
-use inline::{copy_inline_code, opens_markup};
+use inline::{copy_inline_code, opens_tag_or_autolink};
 
 mod inline;
 #[cfg(test)]
@@ -22,6 +22,9 @@ struct Memo {
     close_bracket: Ahead,
     close_paren: Ahead,
     comment_close: Ahead,
+    instruction_close: Ahead,
+    cdata_close: Ahead,
+    declaration_close: Ahead,
     tag_ends: Option<TagEnds>,
 }
 
@@ -36,6 +39,9 @@ impl Memo {
             close_bracket: ahead(),
             close_paren: ahead(),
             comment_close: ahead(),
+            instruction_close: ahead(),
+            cdata_close: ahead(),
+            declaration_close: ahead(),
             tag_ends: None,
         }
     }
@@ -205,14 +211,26 @@ fn copy_markdown_link_or_bracket(
 
 fn take_html(source: &str, pos: usize, memo: &mut Memo) -> Option<(usize, Option<&'static str>)> {
     let after = pos + 1;
-    if !opens_markup(&source[after..]) {
-        return None;
-    }
-    if source[after..].starts_with("!--") {
-        let close = memo.comment_close.find(after + 3, |from| {
-            memchr::memmem::find(&source.as_bytes()[from..], b"-->").map(|at| from + at)
+    let rest = &source[after..];
+    for (open, close, search) in [
+        ("!--", "-->", &mut memo.comment_close),
+        ("?", "?>", &mut memo.instruction_close),
+        ("![CDATA[", "]]>", &mut memo.cdata_close),
+        ("!", ">", &mut memo.declaration_close),
+    ] {
+        if !rest.starts_with(open) {
+            continue;
+        }
+        if open == "!" && !rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
+            return None;
+        }
+        let start = search.find(after + open.len(), |from| {
+            memchr::memmem::find(&source.as_bytes()[from..], close.as_bytes()).map(|at| from + at)
         })?;
-        return Some((close + 3, None));
+        return Some((start + close.len(), None));
+    }
+    if !opens_tag_or_autolink(rest) {
+        return None;
     }
     let end = memo.tag_end(source, pos)?;
     if source.as_bytes().get(after) == Some(&b'/') {
