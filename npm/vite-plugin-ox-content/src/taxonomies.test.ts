@@ -273,4 +273,15 @@ tags:
     expect(tags).toContain("/tags/rust/");
     expect(tags).not.toContain("/tags/Rust/");
   });
+
+  it("lists a page once when two of its terms share a slug", async () => {
+    const root = await makeSite({
+      "a.md": "---\ntitle: Alpha\ntags:\n  - Rust\n  - rust\n  - rust\n---\n\n# Alpha\n",
+    });
+    await buildSsg(enabledOptions(resolveTaxonomiesOptions(true)), root);
+
+    const rust = await fs.readFile(path.join(root, "dist", "tags", "rust", "index.html"), "utf8");
+    const list = rust.match(/<ul class="ox-taxonomy-term">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    expect(list.match(/<li\b/g)).toHaveLength(1);
+  });
 });

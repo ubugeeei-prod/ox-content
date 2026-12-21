@@ -1,4 +1,4 @@
-import { parseDate } from "./feed-date";
+import { newestFirst, parseDate } from "./feed-date";
 import type { FeedEntry } from "./feed-format";
 import { homePageUrl } from "./feeds-output";
 import { classifyPublishState } from "./publish-state";
@@ -43,9 +43,7 @@ export function publishedItems(input: FeedsRenderInput): FeedEntry[] {
     .map((item) => normalizeItem(item, input))
     .filter((item) => item.loc.length > 0);
   published.sort((left, right) => {
-    const dateCmp =
-      (right.date?.unix ?? Number.NEGATIVE_INFINITY) -
-      (left.date?.unix ?? Number.NEGATIVE_INFINITY);
+    const dateCmp = newestFirst(left.date?.unix, right.date?.unix);
     return dateCmp !== 0 ? dateCmp : left.loc < right.loc ? -1 : left.loc > right.loc ? 1 : 0;
   });
   return published.slice(0, input.options?.limit ?? DEFAULT_LIMIT);
