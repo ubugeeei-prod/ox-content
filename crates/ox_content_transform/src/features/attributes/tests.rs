@@ -36,6 +36,23 @@ fn adjacent_code_and_span_attrs_target_inline_element() {
 }
 
 #[test]
+fn attr_blocks_written_inside_code_stay_literal() {
+    for html in [
+        r"<p>Use <code>{.lead}</code> here</p>",
+        r"<p><code>## Title {#id}</code></p>",
+        r"<p>See <code>![a](x.png){width=480}</code>.</p>",
+        r"<pre>{.raw}</pre>",
+    ] {
+        assert_eq!(apply(html), html);
+    }
+    // The block after the code span still targets it.
+    assert_eq!(
+        apply(r"<p><code>{.lead}</code>{.token}</p>"),
+        r#"<p><code class="token">{.lead}</code></p>"#
+    );
+}
+
+#[test]
 fn link_attrs_do_not_jump_across_text_or_comments() {
     let text = apply(r#"<p><a href="/slides">slides</a> later {.lead}</p>"#);
     let comment = apply(r#"<p><a href="/slides">slides</a><!-- stop -->{.lead}</p>"#);
