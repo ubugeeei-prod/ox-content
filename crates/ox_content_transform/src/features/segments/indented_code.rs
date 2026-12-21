@@ -98,13 +98,11 @@ impl IndentedCode {
                 self.paragraph_open = false;
                 return;
             }
-            match list_marker(text, marker.content) {
-                Some(nested) => marker = nested,
-                None => {
-                    self.paragraph_open = true;
-                    return;
-                }
-            }
+            let Some(nested) = list_marker(text, marker.content) else {
+                self.paragraph_open = true;
+                return;
+            };
+            marker = nested;
         }
     }
 }
