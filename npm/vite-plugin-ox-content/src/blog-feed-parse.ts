@@ -55,7 +55,7 @@ function normalizeRssItem(block: string, fallbackLanguage?: string): ParsedFeedI
     id,
     date: parseFeedDate(textChild(block, ["pubDate", "dc:date", "published", "updated"])),
     language: textChild(block, ["language", "dc:language"]) ?? xmlLang(block) ?? fallbackLanguage,
-    summary: textChild(block, ["description", "summary", "content:encoded", "content"], true),
+    summary: textChild(block, ["description", "summary", "content:encoded", "content"], "rss"),
   };
 }
 
@@ -72,7 +72,7 @@ function normalizeAtomEntry(block: string, fallbackLanguage?: string): ParsedFee
     id,
     date: parseFeedDate(textChild(block, ["published", "updated", "dc:date"])),
     language: xmlLang(block) ?? textChild(block, ["language", "dc:language"]) ?? fallbackLanguage,
-    summary: textChild(block, ["summary", "content", "description"], true),
+    summary: textChild(block, ["summary", "content", "description"], "atom"),
   };
 }
 
@@ -80,15 +80,27 @@ function collectBlocks(xml: string, pattern: RegExp): string[] {
   return [...xml.matchAll(pattern)].flatMap((match) => (match[1] ? [match[1]] : []));
 }
 
-function textChild(block: string, names: readonly string[], html = false): string | undefined {
+/**
+ * How a summary element carries HTML. RSS summaries are HTML unless marked
+ * `type="text"`; Atom text constructs are plain text unless `type="html"`.
+ */
+type SummaryFormat = "rss" | "atom";
+
+function textChild(
+  block: string,
+  names: readonly string[],
+  summary?: SummaryFormat,
+): string | undefined {
   for (const name of names) {
     const pattern = new RegExp(
-      `<(?:[\\w.-]+:)?${escapeRegExp(localName(name))}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?${escapeRegExp(localName(name))}>`,
+      `<(?:[\\w.-]+:)?${escapeRegExp(localName(name))}(\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?${escapeRegExp(localName(name))}>`,
       "i",
     );
     const match = block.match(pattern);
-    if (match?.[1] != null) {
-      const text = decodeXmlText(match[1], html);
+    if (match?.[2] != null) {
+      const type = attrValue(match[1] ?? "", "type")?.toLowerCase();
+      const html = summary === "atom" ? type === "html" : summary === "rss" && type !== "text";
+      const text = decodeXmlText(match[2], html);
       if (text) {
         return text;
       }
@@ -142,18 +154,23 @@ const ESCAPED_HTML_TAG = /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>/gi;
  * Plain text of an element. Summaries (`html`) are HTML, and RSS usually
  * entity-escapes it (`&lt;p&gt;Hello&lt;/p&gt;`): once decoded, that markup is
  * stripped and its own character references decoded, instead of reaching
- * the page as literal tags.
+ * the page as literal tags. CDATA sections hold raw HTML, so their text is
+ * already decoded after one pass and keeps literal `<T>`.
  */
 function decodeXmlText(value: string, html = false): string {
-  const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)]]>/g, "$1");
-  const withoutTags = withoutCdata.replace(/<[^>]+>/g, " ");
-  let text = decodeEntities(withoutTags);
-  if (html) {
-    const stripped = text.replace(ESCAPED_HTML_TAG, " ");
-    if (stripped !== text) {
-      text = decodeEntities(stripped);
-    }
-  }
+  const text = value
+    .split(/(<!\[CDATA\[[\s\S]*?]]>)/)
+    .map((part) => {
+      const cdata = part.startsWith("<![CDATA[");
+      const raw = cdata ? part.slice(9, -3) : part;
+      const decoded = decodeEntities(raw.replace(/<[^>]+>/g, " "));
+      if (cdata || !html) {
+        return decoded;
+      }
+      const stripped = decoded.replace(ESCAPED_HTML_TAG, " ");
+      return stripped === decoded ? decoded : decodeEntities(stripped);
+    })
+    .join("");
   return text.replace(/\s+/g, " ").trim();
 }
 

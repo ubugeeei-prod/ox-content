@@ -88,6 +88,24 @@ describe("parseBlogFeed", () => {
     expect(item("CDATA", "<![CDATA[<p>Hi &amp; bye</p>]]>")?.summary).toBe("Hi & bye");
     // Plain text that merely compares values is not markup.
     expect(item("Text", "a &lt; b and c &gt; d")?.summary).toBe("a < b and c > d");
+    // CDATA HTML is decoded once, so its escaped text stays literal.
+    expect(item("CDATA", "<![CDATA[<p>Use &lt;T&gt; generics</p>]]>")?.summary).toBe(
+      "Use <T> generics",
+    );
+  });
+
+  it("strips escaped markup only from Atom summaries typed as HTML", () => {
+    const summary = (attrs: string, value: string) =>
+      parseBlogFeed(
+        `<feed><entry><title>A</title><link href="https://example.com/a"/>` +
+          `<summary${attrs}>${value}</summary></entry></feed>`,
+      )[0]?.summary;
+
+    expect(summary("", "Use &lt;T&gt; generics")).toBe("Use <T> generics");
+    expect(summary(' type="text"', "Use &lt;T&gt; generics")).toBe("Use <T> generics");
+    expect(summary(' type="html"', "&lt;p&gt;Use &amp;lt;T&amp;gt; generics&lt;/p&gt;")).toBe(
+      "Use <T> generics",
+    );
   });
 
   it("keeps a feed whose text holds an out-of-range character reference", () => {
