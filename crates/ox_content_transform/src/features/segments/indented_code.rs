@@ -33,12 +33,17 @@ impl IndentedCode {
         }
 
         let indent = indent_width(line);
+        let text = &line[indent_bytes(line)..];
+        // Headings and thematic breaks interrupt a paragraph, so they are
+        // never lazy continuation lines of an open list paragraph.
+        let is_break = indent < 4 && (is_atx_heading(text) || is_thematic_break(text));
         if let Some(content) = self.list_content
             && indent < content
-            && !self.paragraph_open
+            && (!self.paragraph_open || is_break)
         {
-            // A line left of the item's content column after a block break
-            // ends the list (a new item marker re-opens one below).
+            // A line left of the item's content column after a block break,
+            // or an interrupting block, ends the list (a new item marker
+            // re-opens one below).
             self.list_content = None;
         }
 
@@ -49,11 +54,13 @@ impl IndentedCode {
             return true;
         }
 
-        if let Some(content) = list_item_content_column(line, indent) {
+        if is_break || (self.paragraph_open && indent < 4 && is_setext_underline(text)) {
+            self.paragraph_open = false;
+        } else if let Some(content) = list_item_content_column(line, indent) {
             self.list_content = Some(content);
             self.paragraph_open = true;
         } else {
-            self.paragraph_open = !is_atx_heading(&line[indent_bytes(line)..]);
+            self.paragraph_open = true;
         }
         false
     }
@@ -78,6 +85,29 @@ fn indent_bytes(line: &str) -> usize {
 fn is_atx_heading(text: &str) -> bool {
     let hashes = text.bytes().take_while(|byte| *byte == b'#').count();
     (1..=6).contains(&hashes) && text[hashes..].chars().next().is_none_or(char::is_whitespace)
+}
+
+fn is_thematic_break(text: &str) -> bool {
+    let mut marker = None;
+    let mut count = 0usize;
+    for byte in text.trim_end().bytes() {
+        match byte {
+            b' ' | b'\t' => {}
+            b'-' | b'*' | b'_' if marker.is_none_or(|m| m == byte) => {
+                marker = Some(byte);
+                count += 1;
+            }
+            _ => return false,
+        }
+    }
+    count >= 3
+}
+
+fn is_setext_underline(text: &str) -> bool {
+    let text = text.trim_end();
+    text.bytes()
+        .next()
+        .is_some_and(|first| matches!(first, b'=' | b'-') && text.bytes().all(|byte| byte == first))
 }
 
 /// Content column of a list item opened on `line`, if it opens one.

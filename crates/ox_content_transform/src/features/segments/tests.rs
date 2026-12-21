@@ -41,3 +41,20 @@ fn keeps_indented_code_blocks_untouched() {
     // A paragraph after the list ends it, so top-level indentation is code again.
     assert_eq!(mark("- item x\n\nPara x\n\n    code x\n"), "- item X\n\nPara X\n\n    code x\n");
 }
+
+#[test]
+fn keeps_indented_code_after_breaks_and_setext_headings() {
+    assert_eq!(mark("---\n    code x\n"), "---\n    code x\n");
+    assert_eq!(mark("* * *\n    code x\n"), "* * *\n    code x\n");
+    assert_eq!(mark("Title x\n===\n    code x\n"), "Title X\n===\n    code x\n");
+    assert_eq!(mark("Title x\n---\n    code x\n"), "Title X\n---\n    code x\n");
+}
+
+#[test]
+fn interrupting_blocks_end_the_list() {
+    assert_eq!(
+        mark("- item x\n# Heading x\n\n    code x\n"),
+        "- item X\n# Heading X\n\n    code x\n"
+    );
+    assert_eq!(mark("- item x\n---\n\n    code x\n"), "- item X\n---\n\n    code x\n");
+}
