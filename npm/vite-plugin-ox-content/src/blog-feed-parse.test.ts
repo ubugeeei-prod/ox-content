@@ -88,6 +88,12 @@ describe("parseBlogFeed", () => {
     expect(item("CDATA", "<![CDATA[<p>Hi &amp; bye</p>]]>")?.summary).toBe("Hi & bye");
     // Plain text that merely compares values is not markup.
     expect(item("Text", "a &lt; b and c &gt; d")?.summary).toBe("a < b and c > d");
+    expect(item("Text", "a&lt;b and c&gt;d")?.summary).toBe("a<b and c>d");
+    // A quoted attribute value may hold `>`.
+    expect(item("Attr", '&lt;span title="1 &gt; 0"&gt;Hello&lt;/span&gt;')?.summary).toBe("Hello");
+    // A tag may span adjacent CDATA sections.
+    const split = "<![CDATA[<b]]><![CDATA[>Hello</b>]]>";
+    expect(item(split, split)).toMatchObject({ title: "Hello", summary: "Hello" });
     // CDATA HTML is decoded once, so its escaped text stays literal.
     expect(item("CDATA", "<![CDATA[<p>Use &lt;T&gt; generics</p>]]>")?.summary).toBe(
       "Use <T> generics",

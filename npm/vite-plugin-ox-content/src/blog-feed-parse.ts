@@ -147,8 +147,44 @@ function attrValue(attrs: string, name: string): string | undefined {
   return match?.[2]?.trim() || undefined;
 }
 
-/** An HTML start or end tag, as left by decoding entity-escaped markup. */
-const ESCAPED_HTML_TAG = /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>/gi;
+/**
+ * An HTML start or end tag, as left by decoding entity-escaped markup. Quoted
+ * attribute values may contain `>`.
+ */
+const ESCAPED_HTML_TAG = /<(\/?)([a-z][\w:-]*)((?:[\s/](?:[^<>"']|"[^"]*"|'[^']*')*)?)>/gi;
+const ESCAPED_HTML_END_TAG = /<\/([a-z][\w:-]*)\s*>/gi;
+const VOID_HTML_ELEMENTS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/**
+ * Removes decoded HTML tags. A start tag counts as markup only when it is
+ * void, self-closing, or closed later in the text, so a comparison such as
+ * `a<b and c>d` stays as written.
+ */
+function stripEscapedHtml(text: string): string {
+  const closed = new Set(
+    [...text.matchAll(ESCAPED_HTML_END_TAG)].map((match) => match[1]!.toLowerCase()),
+  );
+  return text.replace(ESCAPED_HTML_TAG, (tag, end: string, name: string, attrs: string) => {
+    const lower = name.toLowerCase();
+    const selfClosing = attrs.trimEnd().endsWith("/");
+    const markup = end !== "" || selfClosing || VOID_HTML_ELEMENTS.has(lower) || closed.has(lower);
+    return markup ? " " : tag;
+  });
+}
 
 /**
  * Plain text of an element. Summaries (`html`) are HTML, and RSS usually
@@ -158,7 +194,9 @@ const ESCAPED_HTML_TAG = /<\/?[a-z][\w:-]*(?:\s[^<>]*)?\/?>/gi;
  * already decoded after one pass and keeps literal `<T>`.
  */
 function decodeXmlText(value: string, html = false): string {
+  // Adjacent CDATA sections are one run of text: a tag may span them.
   const text = value
+    .replace(/]]><!\[CDATA\[/g, "")
     .split(/(<!\[CDATA\[[\s\S]*?]]>)/)
     .map((part) => {
       const cdata = part.startsWith("<![CDATA[");
@@ -167,7 +205,7 @@ function decodeXmlText(value: string, html = false): string {
       if (cdata || !html) {
         return decoded;
       }
-      const stripped = decoded.replace(ESCAPED_HTML_TAG, " ");
+      const stripped = stripEscapedHtml(decoded);
       return stripped === decoded ? decoded : decodeEntities(stripped);
     })
     .join("");
