@@ -228,10 +228,12 @@ function collectTerms(listed: readonly TaxonomySourcePage[], taxonomy: string): 
         continue;
       }
       const existing = buckets.get(slug);
-      if (existing) {
-        existing.pages.push(page);
-      } else {
+      if (!existing) {
         buckets.set(slug, { label, slug, pages: [page] });
+      } else if (existing.pages.at(-1) !== page) {
+        // `[Rust, rust]` (or a repeated term) names one bucket twice; the
+        // page belongs in it once.
+        existing.pages.push(page);
       }
     }
   }

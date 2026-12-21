@@ -227,6 +227,25 @@ describe("generateFeeds", () => {
     expect(output.jsonFeed).toBeUndefined();
   });
 
+  it("orders undated items by URL after dated ones, whatever the input order", () => {
+    const output = generateFeeds({
+      options: { ...enabled, formats: ["json"], limit: 3 },
+      siteUrl: "https://example.com",
+      siteName: "Docs",
+      items: [
+        { title: "Undated C", loc: "https://example.com/c/" },
+        { title: "Undated A", loc: "https://example.com/a/" },
+        { title: "Dated", loc: "https://example.com/z/", date: "2024-01-01" },
+        { title: "Undated B", loc: "https://example.com/b/" },
+      ],
+    });
+
+    const titles = JSON.parse(output.jsonFeed ?? "{}").items.map(
+      (item: { title: string }) => item.title,
+    );
+    expect(titles).toEqual(["Dated", "Undated A", "Undated B"]);
+  });
+
   it("omits draft items", () => {
     const output = generateFeeds({
       options: { ...enabled },
