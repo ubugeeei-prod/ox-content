@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.16.1] - 2026-12-21
+
+### Bug Fixes
+
+- keep post details when X syndication is unavailable _(affects: npm: @ox-content/vite-plugin; docs)_
+- make macOS dynamic libraries relocatable _(affects: crates: ox_content_ffi; tooling)_
+
 ## [3.16.0] - 2026-12-17
 
 ### Features

@@ -75,7 +75,7 @@ describe("official Twitter oEmbed fallback", () => {
         pathname: "/tweet-result",
       });
       expect(fallback).toMatchObject({
-        href: `https://publish.twitter.com/oembed?url=https%3A%2F%2Ftwitter.com%2Fi%2Fstatus%2F${id}&omit_script=true&lang=ja&dnt=true`,
+        href: `https://publish.x.com/oembed?url=https%3A%2F%2Ftwitter.com%2Fi%2Fstatus%2F${id}&omit_script=true&lang=ja&dnt=true`,
       });
       expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(retry?.signal).toBe(init?.signal);
