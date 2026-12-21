@@ -125,6 +125,24 @@ fn invalid_date_can_warn_and_render_without_datetime() {
 }
 
 #[test]
+fn bracketed_non_ascii_date_is_reported_not_panicking() {
+    // `2024 ～25` is ten bytes with a multibyte character across byte 7.
+    for date in ["2024 ～25", "2024年1月", "+2024", "２０２４"] {
+        let source = format!("::: timeline\n- [{date}] Planning\n:::\n");
+        let result = html(
+            &source,
+            timeline_options(TimelineOptions {
+                invalid_date: Some("warn".to_string()),
+                ..Default::default()
+            }),
+        );
+        assert_eq!(result.errors.len(), 1, "{date}: {:?}", result.errors);
+        assert!(result.errors[0].contains("invalid date"), "{:?}", result.errors);
+        assert!(result.html.contains("ox-timeline__date--invalid"), "{}", result.html);
+    }
+}
+
+#[test]
 fn unknown_metadata_is_actionable() {
     let result = html(
         "::: timeline\n- 2026-08-26 Release {mood=happy}\n:::\n",

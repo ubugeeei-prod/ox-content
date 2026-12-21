@@ -76,7 +76,7 @@ mod error;
 mod parser;
 
 pub use error::{ParseError, ParseResult};
-pub use parser::{Parser, ParserOptions};
+pub use parser::{Parser, ParserOptions, decode_html_entities};
 
 /// Parses Markdown source into an AST.
 ///

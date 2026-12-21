@@ -40,6 +40,7 @@ mod whitespace;
 #[cfg(test)]
 mod tests;
 
+pub use inline::decode_html_entities;
 pub use options::ParserOptions;
 
 /// Markdown parser.
