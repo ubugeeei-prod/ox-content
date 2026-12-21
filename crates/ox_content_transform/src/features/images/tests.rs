@@ -36,6 +36,16 @@ fn images_eager() -> TransformOptions {
 }
 
 #[test]
+fn escaped_bang_stays_a_literal_bang_before_a_link() {
+    assert_eq!(transform(r"\![a](x.png)", &enabled()), r"\![a](x.png)");
+    // An escaped backslash does not escape the `!`.
+    assert!(transform(r"\\![a](x.png)", &enabled()).contains("<img"));
+
+    let html = transform_html(r"\![a](x.png)", images_on());
+    assert_eq!(html.trim(), r#"<p>!<a href="x.png">a</a></p>"#);
+}
+
+#[test]
 fn resolve_is_none_when_option_is_omitted() {
     assert!(resolve(None, false).is_none());
 }

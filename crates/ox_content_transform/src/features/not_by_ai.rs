@@ -53,7 +53,11 @@ pub(super) fn replace(segment: &str, options: &ResolvedNotByAi, out: &mut String
     while let Some(relative) = segment[cursor..].find(OPEN) {
         let start = cursor + relative;
         out.push_str(&segment[cursor..start]);
-        if let Some(end) = parse_self_closing(segment, start) {
+        // `\<NotByAI />` shows the tag as text; replacing it left the
+        // backslash escaping the badge's own `<`, printing its markup.
+        if !super::wiki::is_backslash_escaped(segment.as_bytes(), start)
+            && let Some(end) = parse_self_closing(segment, start)
+        {
             emit(options, out);
             cursor = end;
         } else {
