@@ -5,10 +5,19 @@ pub(super) fn replace_wiki_links(
     options: &ResolvedWikiLinkOptions,
     out: &mut String,
 ) {
+    let bytes = segment.as_bytes();
     let mut cursor = 0usize;
     while let Some(relative) = segment[cursor..].find("[[") {
         let start = cursor + relative;
-        let embed = start > 0 && segment.as_bytes()[start - 1] == b'!';
+        // `\[[Page]]` asks for the brackets as text. Rewriting it left the
+        // backslash in front of a generated link, which then showed as text.
+        if is_backslash_escaped(bytes, start) {
+            out.push_str(&segment[cursor..=start]);
+            cursor = start + 1;
+            continue;
+        }
+        let embed =
+            start > 0 && bytes[start - 1] == b'!' && !is_backslash_escaped(bytes, start - 1);
         let literal_start = if embed { start - 1 } else { start };
         out.push_str(&segment[cursor..literal_start]);
         let inner_start = start + 2;
@@ -54,6 +63,11 @@ pub(super) fn replace_wiki_links(
         cursor = close + 2;
     }
     out.push_str(&segment[cursor..]);
+}
+
+/// Whether the byte at `at` follows an odd run of backslashes.
+pub(super) fn is_backslash_escaped(bytes: &[u8], at: usize) -> bool {
+    bytes[..at].iter().rev().take_while(|byte| **byte == b'\\').count() % 2 == 1
 }
 
 fn wiki_target_to_url(target: &str, base_url: &str) -> String {

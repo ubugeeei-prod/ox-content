@@ -29,6 +29,21 @@ fn wiki_links_leave_the_inline_toc_directive_alone() {
 }
 
 #[test]
+fn escaped_wiki_brackets_stay_literal() {
+    let options = ResolvedWikiLinkOptions { base_url: "/docs/".to_string() };
+    for (source, expected) in [
+        (r"\[[Page]]", r"\[[Page]]"),
+        (r"\![[Page]]", r"\![Page](/docs/Page)"),
+        (r"\\[[Page]]", r"\\[Page](/docs/Page)"),
+        (r"\[[A]] then [[B]]", r"\[[A]] then [B](/docs/B)"),
+    ] {
+        let mut out = String::new();
+        replace_wiki_links(source, &options, &mut out);
+        assert_eq!(out, expected, "{source}");
+    }
+}
+
+#[test]
 fn emoji_shortcodes_use_defaults_and_custom_values() {
     let options = ResolvedEmojiShortcodeOptions {
         custom: std::iter::once(("shipit".to_string(), "ship".to_string())).collect(),

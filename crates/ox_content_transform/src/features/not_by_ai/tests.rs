@@ -60,6 +60,13 @@ fn compact_and_spaced_self_closing_forms() {
 }
 
 #[test]
+fn escaped_tag_is_shown_as_text() {
+    let html = transform_html("Write \\<NotByAI /> to add the badge.\n", not_by_ai_on());
+    assert!(!html.contains("ox-not-by-ai"), "{html}");
+    assert!(html.contains("&lt;NotByAI /&gt;"), "{html}");
+}
+
+#[test]
 fn multiple_badges_on_one_line() {
     let html = transform_html("A <NotByAI /> and <NotByAI/>.\n", not_by_ai_on());
     assert_eq!(html.matches("class=\"ox-not-by-ai\"").count(), 2, "{html}");
