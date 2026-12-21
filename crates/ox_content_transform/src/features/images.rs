@@ -58,7 +58,11 @@ pub(super) fn replace_images(segment: &str, options: &ResolvedImageOptions, out:
     while let Some(relative) = segment[cursor..].find("![") {
         let start = cursor + relative;
         out.push_str(&segment[cursor..start]);
+        // `\![a](x.png)` is a literal `!` before a link. Emitting `<img>`
+        // after the backslash made the parser escape the tag's `<`, so the
+        // raw markup showed as text.
         if last_close.is_some_and(|last| last > start + 1)
+            && !super::wiki::is_backslash_escaped(segment.as_bytes(), start)
             && let Some(parsed) = parse_image(&segment[start..], options)
         {
             emit_image(out, options, &parsed);

@@ -70,6 +70,7 @@ use wiki::replace_wiki_links;
 #[derive(Clone, Default)]
 pub struct TransformFeatureOptions {
     wiki_links: Option<ResolvedWikiLinkOptions>,
+    wiki_parser_options: ox_content_parser::ParserOptions,
     emoji_shortcodes: Option<ResolvedEmojiShortcodeOptions>,
     code_imports: Option<ResolvedCodeImportOptions>,
     containers: Option<ResolvedContainerOptions>,
@@ -149,6 +150,7 @@ impl TransformFeatureOptions {
 
         Self {
             wiki_links,
+            wiki_parser_options: crate::transformer::transform_options_to_parser_options(options),
             emoji_shortcodes,
             code_imports,
             containers,
@@ -247,8 +249,12 @@ pub fn preprocess_markdown_with_frontmatter<'a, S: BuildHasher>(
     if let Some(wiki_links) = &options.wiki_links
         && current.contains("[[")
     {
+        let headings = std::cell::OnceCell::new();
+        let parser = &options.wiki_parser_options;
+        let local_headings =
+            || headings.get_or_init(|| wiki::LocalHeadings::collect(&current, parser));
         let replaced = transform_markdown_text_segments(&current, |segment, out| {
-            replace_wiki_links(segment, wiki_links, out);
+            replace_wiki_links(segment, wiki_links, local_headings, out);
         });
         if let Some(replaced) = replaced {
             current = Cow::Owned(replaced);

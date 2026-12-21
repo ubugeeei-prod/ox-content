@@ -2,7 +2,9 @@ use super::{OPEN, ResolvedMagicLinks, emit};
 use crate::features::lookahead::{Ahead, TagEnds};
 use crate::features::segments::{is_closing_fence, is_indented_code_line, parse_opening_fence};
 use crate::html_scan::find_ci;
+use inline::{copy_inline_code, opens_tag_or_autolink};
 
+mod inline;
 #[cfg(test)]
 mod tests;
 
@@ -20,6 +22,9 @@ struct Memo {
     close_bracket: Ahead,
     close_paren: Ahead,
     comment_close: Ahead,
+    instruction_close: Ahead,
+    cdata_close: Ahead,
+    declaration_close: Ahead,
     tag_ends: Option<TagEnds>,
 }
 
@@ -34,6 +39,9 @@ impl Memo {
             close_bracket: ahead(),
             close_paren: ahead(),
             comment_close: ahead(),
+            instruction_close: ahead(),
+            cdata_close: ahead(),
+            declaration_close: ahead(),
             tag_ends: None,
         }
     }
@@ -58,6 +66,7 @@ pub(super) fn transform_with(
     let mut fence: Option<(u8, usize)> = None;
     let mut html_close: Option<&'static str> = None;
     let mut memo = Memo::new(remember);
+    let mut unclosed_ticks = usize::MAX;
 
     while cursor < bytes.len() {
         if let Some(close) = html_close {
@@ -121,7 +130,7 @@ pub(super) fn transform_with(
                     cursor = pos + 1;
                 }
             }
-            b'`' => cursor = copy_inline_code(source, pos, &mut out),
+            b'`' => cursor = copy_inline_code(source, pos, &mut unclosed_ticks, &mut out),
             b'[' => cursor = copy_markdown_link_or_bracket(source, pos, &mut memo, &mut out),
             b'<' => {
                 if let Some((end, close)) = take_html(source, pos, &mut memo) {
@@ -169,15 +178,6 @@ fn matching_close(source: &str, pos: usize, memo: &mut Memo) -> Option<usize> {
     (bytes[stop] == b'}').then_some(stop)
 }
 
-fn copy_inline_code(source: &str, pos: usize, out: &mut String) -> usize {
-    let bytes = source.as_bytes();
-    let ticks = count_repeated(bytes, pos, b'`');
-    let close = find_closing_ticks(bytes, pos + ticks, ticks).unwrap_or(bytes.len());
-    let end = if close == bytes.len() { bytes.len() } else { close + ticks };
-    out.push_str(&source[pos..end]);
-    end
-}
-
 fn copy_markdown_link_or_bracket(
     source: &str,
     pos: usize,
@@ -211,11 +211,26 @@ fn copy_markdown_link_or_bracket(
 
 fn take_html(source: &str, pos: usize, memo: &mut Memo) -> Option<(usize, Option<&'static str>)> {
     let after = pos + 1;
-    if source[after..].starts_with("!--") {
-        let close = memo.comment_close.find(after + 3, |from| {
-            memchr::memmem::find(&source.as_bytes()[from..], b"-->").map(|at| from + at)
+    let rest = &source[after..];
+    for (open, close, search) in [
+        ("!--", "-->", &mut memo.comment_close),
+        ("?", "?>", &mut memo.instruction_close),
+        ("![CDATA[", "]]>", &mut memo.cdata_close),
+        ("!", ">", &mut memo.declaration_close),
+    ] {
+        if !rest.starts_with(open) {
+            continue;
+        }
+        if open == "!" && !rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
+            return None;
+        }
+        let start = search.find(after + open.len(), |from| {
+            memchr::memmem::find(&source.as_bytes()[from..], close.as_bytes()).map(|at| from + at)
         })?;
-        return Some((close + 3, None));
+        return Some((start + close.len(), None));
+    }
+    if !opens_tag_or_autolink(rest) {
+        return None;
     }
     let end = memo.tag_end(source, pos)?;
     if source.as_bytes().get(after) == Some(&b'/') {
@@ -291,23 +306,6 @@ fn find_unescaped(bytes: &[u8], from: usize, needle: u8) -> Option<usize> {
         cursor = pos + 1;
     }
     None
-}
-
-fn find_closing_ticks(bytes: &[u8], from: usize, count: usize) -> Option<usize> {
-    let mut cursor = from;
-    while cursor < bytes.len() {
-        let relative = memchr::memchr(b'`', &bytes[cursor..])?;
-        let start = cursor + relative;
-        if count_repeated(bytes, start, b'`') >= count {
-            return Some(start);
-        }
-        cursor = start + 1;
-    }
-    None
-}
-
-fn count_repeated(bytes: &[u8], start: usize, byte: u8) -> usize {
-    bytes[start..].iter().take_while(|value| **value == byte).count()
 }
 
 fn line_end_index(source: &str, from: usize) -> usize {

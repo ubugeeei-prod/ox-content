@@ -222,6 +222,25 @@ fn heading_permalinks_compose_with_explicit_ids() {
 }
 
 #[test]
+fn same_page_wiki_links_prefer_exact_ids_then_heading_text() {
+    let result = MarkdownTransformer::from_options(&TransformOptions {
+        wiki_links: Some(crate::WikiLinkOptions::default()),
+        heading_attributes: Some(true),
+        ..Default::default()
+    })
+    .transform(concat!(
+        "[[#Getting Started]] [[#Custom_ID]] [[#Overview]] [[#env-files-1]] [[#]]\n\n",
+        "## Getting Started\n## Overview {#Custom_ID}\n## .env files\n## .env files\n",
+    ));
+    for id in ["getting-started", "Custom_ID", "env-files-1"] {
+        assert!(result.html.contains(&format!("id=\"{id}\"")), "{}", result.html);
+        assert!(result.html.contains(&format!("href=\"#{id}\"")), "{}", result.html);
+    }
+    assert_eq!(result.html.matches("href=\"#Custom_ID\"").count(), 2);
+    assert!(result.html.contains("href=\"#\""));
+}
+
+#[test]
 fn heading_attributes_reach_html_and_toc() {
     let result = MarkdownTransformer::from_options(&TransformOptions {
         gfm: Some(true),
