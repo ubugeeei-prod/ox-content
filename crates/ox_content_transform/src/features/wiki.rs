@@ -119,20 +119,11 @@ fn escape_markdown_link_text(value: &str, out: &mut String) {
     }
 }
 
+/// The renderer's own heading slug, so `[[Page#.env files]]` points at the
+/// id `## .env files` gets (`env-files`). A separate copy started without a
+/// pending separator and produced `-env-files`, a fragment no heading has.
 fn slugify_anchor(value: &str, out: &mut String) {
-    let mut last_dash = false;
-    for ch in value.trim().chars().flat_map(char::to_lowercase) {
-        if ch.is_alphanumeric() {
-            out.push(ch);
-            last_dash = false;
-        } else if !last_dash {
-            out.push('-');
-            last_dash = true;
-        }
-    }
-    if out.ends_with('-') {
-        out.pop();
-    }
+    out.push_str(&ox_content_renderer::slugify_heading(value.trim()));
 }
 
 fn percent_encode_spaces(value: &str) -> String {

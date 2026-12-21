@@ -44,6 +44,25 @@ fn escaped_wiki_brackets_stay_literal() {
 }
 
 #[test]
+fn wiki_anchors_match_rendered_heading_ids() {
+    let options = ResolvedWikiLinkOptions { base_url: "/docs/".to_string() };
+    for (heading, target) in [
+        (".env files", "[[Guide#.env files]]"),
+        ("「設定」の例", "[[Guide#「設定」の例]]"),
+        ("C++ / Rust", "[[Guide#C++ / Rust]]"),
+    ] {
+        let mut out = String::new();
+        replace_wiki_links(target, &options, &mut out);
+        let expected =
+            format!("[Guide](/docs/Guide#{})", ox_content_renderer::slugify_heading(heading));
+        assert_eq!(out, expected.replace(' ', "%20"), "{target}");
+    }
+    let mut out = String::new();
+    replace_wiki_links("[[Guide#.env files]]", &options, &mut out);
+    assert_eq!(out, "[Guide](/docs/Guide#env-files)");
+}
+
+#[test]
 fn emoji_shortcodes_use_defaults_and_custom_values() {
     let options = ResolvedEmojiShortcodeOptions {
         custom: std::iter::once(("shipit".to_string(), "ship".to_string())).collect(),
