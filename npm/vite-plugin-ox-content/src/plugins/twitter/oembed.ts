@@ -9,7 +9,7 @@ export async function fetchOEmbedTweet(
   lang: string,
   signal: AbortSignal,
 ): Promise<TweetData | null> {
-  const endpoint = new URL("https://publish.twitter.com/oembed");
+  const endpoint = new URL("https://publish.x.com/oembed");
   // The publisher accepts /i/status/, but returns 404 for /i/web/status/.
   endpoint.searchParams.set("url", `https://twitter.com/i/status/${id}`);
   endpoint.searchParams.set("omit_script", "true");
