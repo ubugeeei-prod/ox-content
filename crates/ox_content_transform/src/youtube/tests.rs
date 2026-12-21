@@ -101,6 +101,39 @@ fn extract_video_id_accepts_bare_ids_and_url_shapes() {
 }
 
 #[test]
+fn extract_video_id_reads_v_wherever_it_sits_in_the_watch_query() {
+    for url in [
+        "https://www.youtube.com/watch?list=PLx&v=dQw4w9WgXcQ",
+        "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ&t=30",
+        "https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ",
+        "https://www.youtube.com/live/dQw4w9WgXcQ?si=abc",
+    ] {
+        assert_eq!(extract_video_id(url).as_deref(), Some("dQw4w9WgXcQ"), "{url}");
+    }
+    // A `v` that is only a suffix of another parameter is not the video.
+    assert_eq!(extract_video_id("https://www.youtube.com/watch?nov=dQw4w9WgXcQ"), None);
+    assert_eq!(extract_video_id("https://www.youtube.com/watch?list=PLx#v=dQw4w9WgXcQ"), None);
+}
+
+#[test]
+fn decodes_attribute_values_before_using_them() {
+    let html = transform_youtube(
+        r#"<youtube url="https://www.youtube.com/watch?list=PLx&amp;v=dQw4w9WgXcQ" title="Tom &amp; Jerry &quot;live&quot;"></youtube>"#,
+        &opts(),
+    );
+    assert!(html.contains("/embed/dQw4w9WgXcQ\""), "{html}");
+    assert!(html.contains(r#"title="Tom &#x26; Jerry &#x22;live&#x22;""#), "{html}");
+}
+
+#[test]
+fn unquoted_url_attribute_keeps_its_slashes() {
+    let html = transform_youtube("<youtube url=https://youtu.be/dQw4w9WgXcQ></youtube>", &opts());
+    assert!(html.contains("/embed/dQw4w9WgXcQ\""), "{html}");
+    let self_closing = transform_youtube("<youtube id=dQw4w9WgXcQ />", &opts());
+    assert!(self_closing.contains("/embed/dQw4w9WgXcQ\""), "{self_closing}");
+}
+
+#[test]
 fn extract_video_id_rejects_hostile_and_partial_inputs() {
     assert_eq!(extract_video_id(""), None);
     assert_eq!(extract_video_id("not-a-valid-id"), None);
