@@ -3,7 +3,7 @@ use ox_content_renderer::{CodeAnnotationSyntax, HtmlRendererOptions};
 
 use crate::TransformOptions;
 
-pub(crate) fn transform_options_to_parser_options(opts: &TransformOptions) -> ParserOptions {
+pub fn transform_options_to_parser_options(opts: &TransformOptions) -> ParserOptions {
     let mut options =
         if opts.gfm.unwrap_or(false) { ParserOptions::gfm() } else { ParserOptions::default() };
 
