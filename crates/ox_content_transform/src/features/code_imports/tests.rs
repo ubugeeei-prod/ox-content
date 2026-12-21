@@ -70,6 +70,15 @@ fn leaves_directives_inside_fenced_code_alone() {
 }
 
 #[test]
+fn inline_code_span_line_does_not_open_a_fence() {
+    let root = TempRoot::new("inline-span");
+    root.write("a.ts", "export const a = 1;\n");
+    let (out, errors) = root.run("```example```\n<<< @/a.ts\n");
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(out, "```example```\n```ts\nexport const a = 1;\n```\n");
+}
+
+#[test]
 fn ignores_conflict_markers_outside_fences() {
     let root = TempRoot::new("conflict");
     let source = "<<<<<<< HEAD\n";

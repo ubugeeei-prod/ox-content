@@ -53,7 +53,11 @@ pub(super) fn transform(
             out.push_str(ending);
             continue;
         }
-        if let Some(open) = parse_opening_fence(line) {
+        // A backtick in a backtick fence's info string makes the line an
+        // inline code span (```example```), as in the parser, not a fence.
+        if let Some(open) = parse_opening_fence(line).filter(|open| {
+            open.fence_char != b'`' || !line.trim_start()[open.fence_len..].contains('`')
+        }) {
             fence = Some((open.fence_char, open.fence_len));
             out.push_str(line);
             out.push_str(ending);
