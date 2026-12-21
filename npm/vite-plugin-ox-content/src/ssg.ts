@@ -44,6 +44,7 @@ import {
   resolveSidebarItems,
   type LocalizeNavOptions,
 } from "./locale-nav";
+import { localePageRefs } from "./locale-page-lookup";
 import { parsePageChromeFlags, type PageChromeFlags } from "./header-chrome";
 import { reportHeadDiagnostics } from "./page-head";
 import { themeToNapi } from "./theme";
@@ -1851,12 +1852,7 @@ async function renderSsgPage(
   }
 
   const i18n = context.options.i18n;
-  const pages = versionNavigation
-    ? versionNavigation.pages
-    : allPageResults.map((result) => ({
-        path: result.routePaths.urlPath,
-        href: result.routePaths.href,
-      }));
+  const pages = versionNavigation ? versionNavigation.pages : localePageRefs(allPageResults);
   const localePath = versionNavigation
     ? unversionedPath(pageData.path, versionNavigation)
     : pageData.path;

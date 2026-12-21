@@ -5,7 +5,7 @@ use ox_content_renderer::slugify_heading;
 
 use crate::TocEntry;
 
-pub(super) fn extract_toc(doc: &Document, max_depth: u8) -> Vec<TocEntry> {
+pub fn extract_toc(doc: &Document, max_depth: u8) -> Vec<TocEntry> {
     let mut entries = Vec::new();
     let mut slug_counts = FxHashMap::default();
 

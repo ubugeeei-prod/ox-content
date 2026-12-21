@@ -3,7 +3,7 @@
  */
 
 import * as path from "node:path";
-import { parseDate } from "./feed-date";
+import { newestFirst, parseDate } from "./feed-date";
 import { resolveBlogCollectionName } from "./blog-options";
 import { siteHref, type BlogSourcePage } from "./blog-html";
 import type { BlogAuthor, ResolvedBlogOptions, ResolvedCollectionsOptions } from "./types";
@@ -90,9 +90,10 @@ function matchGlob(relative: string, pattern: string): boolean {
 
 export function sortPosts(posts: readonly BlogSourcePage[]): BlogSourcePage[] {
   return [...posts].sort((left, right) => {
-    const dateCmp =
-      (pageUnix(right.frontmatter) ?? Number.NEGATIVE_INFINITY) -
-      (pageUnix(left.frontmatter) ?? Number.NEGATIVE_INFINITY);
+    // Undated posts sort last. Subtracting two missing dates gave NaN, which
+    // `sort` reads as "equal", so they kept input order and skipped the href
+    // tie-break below.
+    const dateCmp = newestFirst(pageUnix(left.frontmatter), pageUnix(right.frontmatter));
     if (dateCmp !== 0) {
       return dateCmp;
     }
@@ -115,10 +116,12 @@ export function collectTags(
         continue;
       }
       const existing = buckets.get(slug);
-      if (existing) {
-        existing.pages.push(page);
-      } else {
+      if (!existing) {
         buckets.set(slug, { label, slug, pages: [page] });
+      } else if (existing.pages.at(-1) !== page) {
+        // `[Rust, rust]` (or a repeated tag) names one bucket twice; the
+        // post belongs in it once.
+        existing.pages.push(page);
       }
     }
   }
