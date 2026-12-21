@@ -60,6 +60,50 @@ fn remembered_searches_agree_with_searching_afresh() {
     }
 }
 
+fn rendered(source: &str) -> String {
+    transform_with(source, &options(), true).unwrap_or_else(|| source.to_string())
+}
+
+#[test]
+fn stray_backticks_and_angle_brackets_do_not_hide_later_links() {
+    for source in [
+        "Press ` to open the console. {link:@antfu}",
+        "If a < b see {link:@antfu}.\n\nThen x > y.\n",
+        "Run `a\n\nthen {link:@antfu} and `b`\n",
+        "`` one ` tick `` {link:@antfu}",
+    ] {
+        let out = rendered(source);
+        assert!(!out.contains("{link:@antfu}"), "{source:?} -> {out:?}");
+    }
+}
+
+#[test]
+fn code_spans_tags_and_autolinks_still_protect_their_contents() {
+    for source in [
+        "`{link:@antfu}`",
+        "``a ` {link:@antfu}``",
+        "`a\n{link:@antfu}`",
+        "<code>{link:@antfu}</code>",
+        "<h1 title=\"{link:@antfu}\">x</h1>",
+        "<https://example.com/{link:@antfu}>",
+        "<!-- {link:@antfu} -->",
+    ] {
+        assert_eq!(rendered(source), source, "{source:?}");
+    }
+}
+
+#[test]
+fn raw_markup_protects_links_only_until_its_terminator() {
+    let link = "{link:@antfu}";
+    for raw in [
+        "<![CDATA[a > b {link:@antfu}]]>",
+        "<?target a > b {link:@antfu}?>",
+        "<!DOCTYPE {link:@antfu}>",
+    ] {
+        assert_eq!(rendered(&format!("{raw} {link}")), format!("{raw} {}", rendered(link)));
+    }
+}
+
 fn best_time(source: &str) -> Duration {
     let options = options();
     (0..3)
@@ -84,6 +128,12 @@ fn stops_with_nothing_to_close_them_cost_linear_time() {
         ("<", ""),
         ("< \"\"", "\"\n>"),
         ("<!-- ", ""),
+        ("<? ", ""),
+        ("<![CDATA[ ", ""),
+        ("<!DOCTYPE ", ""),
+        ("` ", ""),
+        ("`` ` ", ""),
+        ("a < b ", ""),
     ] {
         let build = |bytes: usize| {
             let mut source = String::from("{link:a} ");
