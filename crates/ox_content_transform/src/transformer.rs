@@ -23,8 +23,9 @@ pub use frontmatter::{
 };
 
 use frontmatter::{parse_frontmatter_with_origin, source_without_frontmatter};
-use options::{transform_options_to_parser_options, transform_options_to_renderer_options};
-use toc::extract_toc;
+pub(crate) use options::transform_options_to_parser_options;
+use options::transform_options_to_renderer_options;
+pub(crate) use toc::extract_toc;
 
 use crate::{
     SanitizeOptions, TransformOptions, TransformResult,
