@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.16.2] - 2026-12-22
+
+### Bug Fixes
+
+- forward every media option from transformAllPlugins (#1703) _(affects: npm: @ox-content/vite-plugin)_
+- list pages once per term and order undated items (#1702) _(affects: npm: @ox-content/vite-plugin)_
+- slug anchors with the renderer's heading id rule (#1701) _(affects: crates: ox_content_transform)_
+- leave backslash-escaped image, wiki and NotByAI syntax as text (#1700) _(affects: crates: ox_content_transform)_
+- keep stray backticks and angle brackets from hiding later links (#1699) _(affects: crates: ox_content_transform)_
+- read entity-escaped HTML feed summaries as text and survive bad references (#1697) _(affects: npm: @ox-content/vite-plugin)_
+- cache Vite's base64url-hashed assets in the offline service worker (#1696) _(affects: npm: @ox-content/vite-plugin)_
+- skip directives inside fenced code and size the fence to the import (#1695) _(affects: crates: ox_content_transform)_
+- resolve watch URLs whose v parameter is not first and decode attribute values (#1692) _(affects: crates: ox_content_parser, ox_content_transform)_
+- apply text features to nested list items and paragraph continuations (#1691) _(affects: crates: ox_content_transform)_
+- keep attribute syntax written inside code spans literal (#1694) _(affects: crates: ox_content_transform)_
+- report bracketed non-ASCII dates instead of panicking (#1693) _(affects: crates: ox_content_transform)_
+
+### Performance
+
+- build i18n page lookups once per build instead of per page (#1698) _(affects: npm: @ox-content/vite-plugin)_
+
 ## [3.16.1] - 2026-12-21
 
 ### Bug Fixes
