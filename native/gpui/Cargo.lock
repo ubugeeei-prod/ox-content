@@ -3773,21 +3773,21 @@ dependencies = [
 
 [[package]]
 name = "ox_content_allocator"
-version = "3.16.1"
+version = "3.16.2"
 dependencies = [
  "bumpalo",
 ]
 
 [[package]]
 name = "ox_content_ast"
-version = "3.16.1"
+version = "3.16.2"
 dependencies = [
  "ox_content_allocator",
 ]
 
 [[package]]
 name = "ox_content_gpui"
-version = "3.16.1"
+version = "3.16.2"
 dependencies = [
  "android-activity",
  "gpui-pre",
@@ -3800,7 +3800,7 @@ dependencies = [
 
 [[package]]
 name = "ox_content_parser"
-version = "3.16.1"
+version = "3.16.2"
 dependencies = [
  "compact_str",
  "memchr",
