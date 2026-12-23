@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.16.4] - 2026-12-23
+
+### Bug Fixes
+
+- prevent like button hover clipping (#1707) _(affects: crates: ox_content_ssg)_
+
 ## [3.16.3] - 2026-12-23
 
 ### Bug Fixes
