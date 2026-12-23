@@ -36,15 +36,15 @@ export async function fetchTweetData(
     }
   }
 
-  const generatedParams = await generateSyndicationParams(id, options.lang);
-  const endpoint = new URL("https://cdn.syndication.twimg.com/tweet-result");
-  for (const [key, value] of Object.entries(generatedParams)) {
-    endpoint.searchParams.set(key, value);
-  }
-
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeout);
   try {
+    // The captured X module can throw, so keep it inside the link-card fallback.
+    const generatedParams = await generateSyndicationParams(id, options.lang);
+    const endpoint = new URL("https://cdn.syndication.twimg.com/tweet-result");
+    for (const [key, value] of Object.entries(generatedParams)) {
+      endpoint.searchParams.set(key, value);
+    }
     const response = await fetch(endpoint, {
       headers: { Accept: "application/json", Origin: "https://platform.twitter.com" },
       signal: controller.signal,

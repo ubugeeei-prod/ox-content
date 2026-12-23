@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 
+type ModuleFactories = Record<string, (...args: unknown[]) => unknown>;
+
 const tweetHtmlUrl = new URL("https://platform.twitter.com/embed/Tweet.html");
 const tweetHtml = await fetchText(tweetHtmlUrl);
 const tweetChunk = tweetHtml.match(/src="(embed\.Tweet\.[^"]+\.js)"/i)?.[1];
@@ -69,17 +71,17 @@ await writeFile(outputPath, generated);
 console.log(`Updated ${outputPath}`);
 console.log(`Source: ${chunkUrl.href} (module ${moduleId}, sha256 ${chunkHash})`);
 
-async function fetchText(url) {
+async function fetchText(url: URL): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
   return response.text();
 }
 
-function findTweetFactories(source) {
-  const factories = [];
-  const registeredModules = [];
+function findTweetFactories(source: string): { id: string; source: string }[] {
+  const factories: { id: string; source: string }[] = [];
+  const registeredModules: ModuleFactories[] = [];
   const chunkArray = {
-    push([_chunkIds, modules]) {
+    push([_chunkIds, modules]: [unknown, ModuleFactories]) {
       registeredModules.push(modules);
     },
   };
@@ -104,7 +106,7 @@ function findTweetFactories(source) {
   return factories;
 }
 
-function prepareFactory(source) {
+function prepareFactory(source: string): string {
   const assignModule = source.match(/var i=n\((\d+)\);/);
   if (!assignModule)
     throw new Error("Tweet.fetch factory no longer has the expected Object.assign import");
