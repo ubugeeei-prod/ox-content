@@ -99,11 +99,11 @@ Use these build settings:
 Set these **build variables**, which are ordinary version and installation
 settings rather than secrets:
 
-| Variable                  | Value    |
-| ------------------------- | -------- |
-| `NODE_VERSION`            | `26`     |
-| `PNPM_VERSION`            | `12.1.0` |
-| `SKIP_DEPENDENCY_INSTALL` | `1`      |
+| Variable                  | Value     |
+| ------------------------- | --------- |
+| `NODE_VERSION`            | `26`      |
+| `PNPM_VERSION`            | `12.30.1` |
+| `SKIP_DEPENDENCY_INSTALL` | `1`       |
 
 The build script installs the repository's Rust toolchain, the frozen pnpm
 dependencies, and the browsers needed to render documentation. On Linux, it

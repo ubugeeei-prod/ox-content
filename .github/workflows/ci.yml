@@ -269,9 +269,9 @@ jobs:
           - blacksmith-32vcpu-ubuntu-2404
           - macos-latest
         include:
-          # Keep the required check name while avoiding the macOS 26 queue.
+          # Keep the required check name while avoiding the GitHub-hosted macOS queue.
           - os: macos-latest
-            runner: macos-15
+            runner: blacksmith-12vcpu-macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -393,7 +393,7 @@ jobs:
 
   gpui:
     name: Native Markdown view
-    runs-on: macos-15
+    runs-on: blacksmith-12vcpu-macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

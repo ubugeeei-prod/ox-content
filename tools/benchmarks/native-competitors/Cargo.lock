@@ -116,21 +116,21 @@ dependencies = [
 
 [[package]]
 name = "ox_content_allocator"
-version = "3.16.2"
+version = "3.16.3"
 dependencies = [
  "bumpalo",
 ]
 
 [[package]]
 name = "ox_content_ast"
-version = "3.16.2"
+version = "3.16.3"
 dependencies = [
  "ox_content_allocator",
 ]
 
 [[package]]
 name = "ox_content_parser"
-version = "3.16.2"
+version = "3.16.3"
 dependencies = [
  "compact_str",
  "memchr",
@@ -143,7 +143,7 @@ dependencies = [
 
 [[package]]
 name = "ox_content_renderer"
-version = "3.16.2"
+version = "3.16.3"
 dependencies = [
  "compact_str",
  "memchr",

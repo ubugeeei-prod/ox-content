@@ -1,6 +1,6 @@
 [package]
 name = "ox_content_gpui"
-version = "3.16.2"
+version = "3.16.3"
 edition = "2024"
 license = "MIT"
 publish = false
