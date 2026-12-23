@@ -21,11 +21,11 @@ jobs:
             rust-target: x86_64-unknown-linux-gnu
             vscode-target: linux-x64
             binary-name: ox-content-lsp
-          - os: macos-15
+          - os: blacksmith-12vcpu-macos-15
             rust-target: x86_64-apple-darwin
             vscode-target: darwin-x64
             binary-name: ox-content-lsp
-          - os: macos-15
+          - os: blacksmith-12vcpu-macos-15
             rust-target: aarch64-apple-darwin
             vscode-target: darwin-arm64
             binary-name: ox-content-lsp
@@ -52,7 +52,7 @@ jobs:
           targets: ${{ matrix.rust-target }}
 
       - name: Mount sticky cache
-        if: startsWith(matrix.os, 'blacksmith-')
+        if: startsWith(matrix.os, 'blacksmith-') && runner.os == 'Linux'
         uses: ./.github/actions/mount-sticky-cache
         with:
           key-prefix: ${{ github.repository }}-editors-${{ matrix.vscode-target }}
