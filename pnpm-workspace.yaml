@@ -81,6 +81,10 @@ overrides:
   ws@8: "8.23.1"
   # GHSA-ghv9-86vm-4v8m: cross-spawn, patched in 7.1.0.
   cross-spawn@7: "7.1.2"
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr: domutils, patched in 4.1.0.
+  domutils: "4.1.2"
+  # GHSA-mc5p-3gj7-h877: es-toolkit, patched in 1.53.1.
+  es-toolkit@1: "1.54.0"
 peerDependencyRules:
   allowAny:
     - vite
