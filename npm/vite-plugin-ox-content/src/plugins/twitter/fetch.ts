@@ -1,6 +1,7 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fetchOEmbedTweet } from "./oembed";
+import { generateSyndicationParams } from "./syndication-params";
 import type {
   ResolvedTwitterEmbedOptions,
   TweetAssets,
@@ -10,7 +11,6 @@ import type {
   TweetMediaAsset,
   TweetMediaKind,
 } from "./types";
-import { createSyndicationToken } from "./url";
 import { parseTweetData } from "./validate";
 import { downloadVideoAsset, selectBestMp4Url } from "./video";
 
@@ -38,14 +38,15 @@ export async function fetchTweetData(
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeout);
-  const endpoint = new URL("https://cdn.syndication.twimg.com/tweet-result");
-  endpoint.searchParams.set("id", id);
-  endpoint.searchParams.set("lang", options.lang);
-  endpoint.searchParams.set("token", createSyndicationToken(id));
-
   try {
+    // The captured X module can throw, so keep it inside the link-card fallback.
+    const generatedParams = await generateSyndicationParams(id, options.lang);
+    const endpoint = new URL("https://cdn.syndication.twimg.com/tweet-result");
+    for (const [key, value] of Object.entries(generatedParams)) {
+      endpoint.searchParams.set(key, value);
+    }
     const response = await fetch(endpoint, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", Origin: "https://platform.twitter.com" },
       signal: controller.signal,
     });
     if (!response.ok) {

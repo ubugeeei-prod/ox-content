@@ -80,11 +80,11 @@ Git integration から `ubugeeei-prod/ox-content` を接続します。
 
 次の **build variables** を設定します。バージョンとインストール方法の指定であり、secrets ではありません。
 
-| 変数                      | 値       |
-| ------------------------- | -------- |
-| `NODE_VERSION`            | `26`     |
-| `PNPM_VERSION`            | `12.1.0` |
-| `SKIP_DEPENDENCY_INSTALL` | `1`      |
+| 変数                      | 値        |
+| ------------------------- | --------- |
+| `NODE_VERSION`            | `26`      |
+| `PNPM_VERSION`            | `12.30.1` |
+| `SKIP_DEPENDENCY_INSTALL` | `1`       |
 
 ビルドスクリプトはリポジトリの Rust toolchain、固定した pnpm 依存関係、
 ドキュメント描画用ブラウザーをインストールします。`vp run deploy#docs:build` で

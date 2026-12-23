@@ -145,8 +145,8 @@ jobs:
               printf 'version = "%s"\n' "$version"
             } >> extensions.toml
           fi
-          vp env exec --node 26 --package-manager pnpm@12.1.0 pnpm install --frozen-lockfile
-          vp env exec --node 26 --package-manager pnpm@12.1.0 pnpm sort-extensions
+          vp env exec --node 26 --package-manager pnpm@12.30.1 pnpm install --frozen-lockfile
+          vp env exec --node 26 --package-manager pnpm@12.30.1 pnpm sort-extensions
           git add .gitmodules extensions.toml extensions/ox-content
           mkdir -p ../dist/zed-registry
           git diff --cached --binary > "../dist/zed-registry/ox-content-${version}.patch"
