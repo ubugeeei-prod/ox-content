@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.16.3] - 2026-12-23
+
+### Bug Fixes
+
+- satisfy X syndication request requirements (#1705) _(affects: npm: @ox-content/vite-plugin; ci, docs, tooling, workspace metadata)_
+
 ## [3.16.2] - 2026-12-22
 
 ### Bug Fixes
