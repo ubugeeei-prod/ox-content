@@ -218,6 +218,23 @@ fn imports_csv_and_json_files() {
 }
 
 #[test]
+fn imports_files_saved_with_a_byte_order_mark() {
+    let root = TempRoot::new("bom");
+    root.write("options.csv", "\u{feff}\"Name, unit\",Count\nalpha,2\n");
+    root.write("options.json", "\u{feff}[{\"Name\":\"alpha\",\"Count\":2}]\n");
+    root.write("page.md", "");
+    let transformer = MarkdownTransformer::from_options(&options(Some(&root.path), None));
+
+    let csv = transformer.transform("```csv-table src=\"./options.csv\"\n```\n");
+    assert!(csv.errors.is_empty(), "{:?}", csv.errors);
+    assert!(csv.html.contains(">Name, unit</th>"), "{}", csv.html);
+
+    let json = transformer.transform("```json-table src=\"./options.json\"\n```\n");
+    assert!(json.errors.is_empty(), "{:?}", json.errors);
+    assert!(json.html.contains(">Name</th>"), "{}", json.html);
+}
+
+#[test]
 fn containers_do_not_steal_data_table_fences() {
     let source = "::: tip\n```csv-table\nA,B\n1,2\n```\n:::\n";
     let html = html(
