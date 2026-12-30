@@ -278,6 +278,22 @@ fn toc_slugs_are_unique_and_match_heading_ids() {
 }
 
 #[test]
+fn toc_slugs_count_headings_the_toc_leaves_out() {
+    let transformer = MarkdownTransformer::from_options(&TransformOptions {
+        gfm: Some(true),
+        toc_max_depth: Some(2),
+        ..Default::default()
+    });
+    for hidden in ["### Setup", "> ## Setup", "- ## Setup", "[^1]: ## Setup"] {
+        let result = transformer.transform(&format!("{hidden}\n\n## Setup\n"));
+
+        assert_eq!(result.toc.len(), 1, "{hidden}");
+        assert_eq!(result.toc[0].slug, "setup-1", "{hidden}");
+        assert!(result.html.contains(r#"<h2 id="setup-1">"#), "{}", result.html);
+    }
+}
+
+#[test]
 fn toc_entries_are_nested_in_rust() {
     let allocator = Allocator::new();
     let doc = Parser::new(&allocator, "## Guide\n### Install\n#### CLI\n## API").parse().unwrap();
