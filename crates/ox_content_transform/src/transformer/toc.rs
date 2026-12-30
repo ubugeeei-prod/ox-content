@@ -10,16 +10,13 @@ pub fn extract_toc(doc: &Document, max_depth: u8) -> Vec<TocEntry> {
     let mut slug_counts = FxHashMap::default();
 
     for node in &doc.children {
-        if let Node::Heading(heading) = node
-            && heading.depth <= max_depth
-        {
-            let text = extract_heading_text(heading);
-            let slug = if let Some(id) = heading.id {
-                reserve_slug(id, &mut slug_counts);
-                id.to_string()
-            } else {
-                unique_slug(slugify_heading(&text), &mut slug_counts)
-            };
+        let Node::Heading(heading) = node else {
+            count_nested_headings(node, &mut slug_counts);
+            continue;
+        };
+        let text = extract_heading_text(heading);
+        let slug = heading_slug(heading, &text, &mut slug_counts);
+        if heading.depth <= max_depth {
             push_nested_toc_entry(
                 &mut entries,
                 TocEntry { depth: heading.depth, text, slug, children: Vec::new() },
@@ -28,6 +25,40 @@ pub fn extract_toc(doc: &Document, max_depth: u8) -> Vec<TocEntry> {
     }
 
     entries
+}
+
+/// Counts the slugs of headings inside containers. They get no entry, but the
+/// renderer gives them ids, which moves the `-N` suffix of later duplicates.
+fn count_nested_headings(node: &Node, counts: &mut FxHashMap<String, usize>) {
+    let children = match node {
+        Node::Heading(heading) => {
+            heading_slug(heading, &extract_heading_text(heading), counts);
+            return;
+        }
+        Node::List(list) => {
+            for child in list.children.iter().flat_map(|item| &item.children) {
+                count_nested_headings(child, counts);
+            }
+            return;
+        }
+        Node::BlockQuote(block_quote) => &block_quote.children,
+        Node::ListItem(item) => &item.children,
+        Node::FootnoteDefinition(definition) => &definition.children,
+        Node::MdxJsxFlowElement(element) => &element.children,
+        _ => return,
+    };
+    for child in children {
+        count_nested_headings(child, counts);
+    }
+}
+
+fn heading_slug(heading: &Heading, text: &str, counts: &mut FxHashMap<String, usize>) -> String {
+    if let Some(id) = heading.id {
+        reserve_slug(id, counts);
+        id.to_string()
+    } else {
+        unique_slug(slugify_heading(text), counts)
+    }
 }
 
 fn push_nested_toc_entry(entries: &mut Vec<TocEntry>, entry: TocEntry) {
