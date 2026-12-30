@@ -53,7 +53,7 @@ pub fn check_source(source: &str, options: &CheckOptions) -> Vec<Diagnostic> {
     };
 
     let line_index = LineIndex::new(source);
-    let anchors = collect_anchors(source, &document);
+    let anchors = collect_anchors(&document);
     let base_dir = options.file_path.parent().map(Path::to_path_buf);
 
     let mut walker = Walker::new(
