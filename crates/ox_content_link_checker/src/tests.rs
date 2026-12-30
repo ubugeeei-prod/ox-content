@@ -166,6 +166,20 @@ fn unicode_percent_encoded_and_duplicate_anchors_match_renderer_ids() {
 }
 
 #[test]
+fn anchors_of_headings_with_images_and_html_match_renderer_ids() {
+    let source = concat!(
+        "## Logo ![alt](https://example.com/logo.svg)\n",
+        "## Options <Badge text=\"beta\" />\n",
+        "## Press <kbd>Esc</kbd>\n",
+        "[logo](#logo) [options](#options) [press](#press-esc)\n",
+        "[stale](#options-badge-text-beta)\n",
+    );
+    let diagnostics = run(source, PathBuf::from("/tmp/doc.md"));
+    let targets: Vec<_> = diagnostics.iter().map(|diagnostic| diagnostic.target.as_str()).collect();
+    assert_eq!(targets, ["#options-badge-text-beta"], "{diagnostics:?}");
+}
+
+#[test]
 fn absolute_public_assets_and_route_style_paths_resolve() {
     let dir = tmp_dir("public-and-routes");
     let content = dir.join("content");

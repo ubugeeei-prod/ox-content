@@ -2,15 +2,14 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use ox_content_ast::{Document, Node};
 
-pub fn collect_anchors(source: &str, document: &Document<'_>) -> FxHashSet<String> {
+pub fn collect_anchors(document: &Document<'_>) -> FxHashSet<String> {
     let mut anchors = FxHashSet::default();
     let mut counts = FxHashMap::default();
-    collect_anchors_into(source, &document.children, &mut anchors, &mut counts);
+    collect_anchors_into(&document.children, &mut anchors, &mut counts);
     anchors
 }
 
 fn collect_anchors_into(
-    source: &str,
     nodes: &[Node<'_>],
     out: &mut FxHashSet<String>,
     counts: &mut FxHashMap<String, u32>,
@@ -18,7 +17,7 @@ fn collect_anchors_into(
     for node in nodes {
         match node {
             Node::Heading(heading) => {
-                let text = inline_text(source, &heading.children);
+                let text = inline_text(&heading.children);
                 let slug = slugify(&text);
                 let count = counts.entry(slug.clone()).or_insert(0);
                 let unique = if *count == 0 { slug } else { format!("{slug}-{count}") };
@@ -26,11 +25,11 @@ fn collect_anchors_into(
                 out.insert(unique);
             }
             Node::BlockQuote(block) => {
-                collect_anchors_into(source, &block.children, out, counts);
+                collect_anchors_into(&block.children, out, counts);
             }
             Node::List(list) => {
                 for item in &list.children {
-                    collect_anchors_into(source, &item.children, out, counts);
+                    collect_anchors_into(&item.children, out, counts);
                 }
             }
             _ => {}
@@ -38,28 +37,26 @@ fn collect_anchors_into(
     }
 }
 
-fn inline_text(source: &str, nodes: &[Node<'_>]) -> String {
+fn inline_text(nodes: &[Node<'_>]) -> String {
     let mut buf = String::new();
-    flatten(source, nodes, &mut buf);
+    flatten(nodes, &mut buf);
     buf
 }
 
-fn flatten(source: &str, nodes: &[Node<'_>], buf: &mut String) {
+/// Collects the same text the renderer builds a heading id from. Images, raw
+/// HTML and other nodes the renderer skips must not end up in the slug.
+fn flatten(nodes: &[Node<'_>], buf: &mut String) {
     for node in nodes {
         match node {
             Node::Text(t) => buf.push_str(t.value),
             Node::InlineCode(c) => buf.push_str(c.value),
-            Node::Emphasis(e) => flatten(source, &e.children, buf),
-            Node::Strong(s) => flatten(source, &s.children, buf),
-            Node::Delete(d) => flatten(source, &d.children, buf),
-            Node::Superscript(s) => flatten(source, &s.children, buf),
-            Node::Subscript(s) => flatten(source, &s.children, buf),
-            Node::Link(l) => flatten(source, &l.children, buf),
-            _ => {
-                let span = node.span();
-                let text = &source[span.start as usize..span.end as usize];
-                buf.push_str(text);
-            }
+            Node::Emphasis(e) => flatten(&e.children, buf),
+            Node::Strong(s) => flatten(&s.children, buf),
+            Node::Delete(d) => flatten(&d.children, buf),
+            Node::Superscript(s) => flatten(&s.children, buf),
+            Node::Subscript(s) => flatten(&s.children, buf),
+            Node::Link(l) => flatten(&l.children, buf),
+            _ => {}
         }
     }
 }
