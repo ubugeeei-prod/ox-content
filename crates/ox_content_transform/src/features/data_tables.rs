@@ -209,12 +209,17 @@ fn load_external(
     options: &ResolvedDataTableOptions,
 ) -> Result<LoadedSource, TableError> {
     let path = path::resolve_data_path(src, options)?;
-    let text = std::fs::read_to_string(&path).map_err(|error| {
+    let mut text = std::fs::read_to_string(&path).map_err(|error| {
         TableError::Missing(format!(
             "Data table file {} could not be read: {error}",
             path.display()
         ))
     })?;
+    // Excel's "CSV UTF-8" export starts with a byte order mark. Left in, it
+    // joins the first CSV header and makes JSON invalid.
+    if text.starts_with('\u{feff}') {
+        text.drain(..'\u{feff}'.len_utf8());
+    }
     Ok(LoadedSource { text, kind: kind_from_path(&path, kind_from_src(src)) })
 }
 
