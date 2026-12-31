@@ -255,7 +255,11 @@ impl MarkdownTransformer {
         TransformResult {
             html,
             frontmatter,
-            toc: extract_toc(document, self.toc_max_depth),
+            toc: extract_toc(
+                document,
+                self.toc_max_depth,
+                self.renderer_options.semantic_footnotes,
+            ),
             errors,
             imports: metadata.imports,
             exports: metadata.exports,

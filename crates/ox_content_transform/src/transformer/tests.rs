@@ -10,7 +10,7 @@ use super::{
     },
     toc::extract_toc,
 };
-use crate::TransformOptions;
+use crate::{DefinitionListOptions, TransformOptions, WikiLinkOptions};
 
 #[test]
 fn transforms_markdown_with_frontmatter_and_toc() {
@@ -268,7 +268,7 @@ fn toc_slugs_are_unique_and_match_heading_ids() {
     .parse()
     .unwrap();
 
-    let toc = extract_toc(&doc, 3);
+    let toc = extract_toc(&doc, 3, false);
 
     assert_eq!(toc[0].slug, "setup");
     assert_eq!(toc[1].slug, "setup-1");
@@ -278,11 +278,60 @@ fn toc_slugs_are_unique_and_match_heading_ids() {
 }
 
 #[test]
+fn toc_slugs_count_headings_the_toc_leaves_out() {
+    let transformer = MarkdownTransformer::from_options(&TransformOptions {
+        gfm: Some(true),
+        toc_max_depth: Some(2),
+        ..Default::default()
+    });
+    for hidden in ["### Setup", "> ## Setup", "- ## Setup", "[^1]: ## Setup"] {
+        let result = transformer.transform(&format!("{hidden}\n\n## Setup\n"));
+
+        assert_eq!(result.toc.len(), 1, "{hidden}");
+        assert_eq!(result.toc[0].slug, "setup-1", "{hidden}");
+        assert!(result.html.contains(r#"<h2 id="setup-1">"#), "{}", result.html);
+    }
+}
+
+#[test]
+fn toc_slugs_count_headings_in_definition_lists() {
+    let transformer = MarkdownTransformer::from_options(&TransformOptions {
+        definition_lists: Some(DefinitionListOptions { enabled: Some(true) }),
+        ..Default::default()
+    });
+    let result = transformer.transform("Term\n: Body\n\n    ## Setup\n\n## Setup\n");
+
+    assert!(result.html.contains("<dd>"), "{}", result.html);
+    assert_eq!(result.toc.len(), 1);
+    assert!(result.html.contains(r#"<h2 id="setup-1">"#), "{}", result.html);
+    assert_eq!(result.toc[0].slug, "setup-1");
+}
+
+#[test]
+fn toc_slugs_count_only_the_footnotes_that_are_rendered() {
+    // Semantic footnotes leave out later definitions of the same identifier.
+    for (semantic, slug) in [(true, "setup-1"), (false, "setup-2")] {
+        let transformer = MarkdownTransformer::from_options(&TransformOptions {
+            gfm: Some(true),
+            semantic_footnotes: Some(semantic),
+            wiki_links: Some(WikiLinkOptions::default()),
+            ..Default::default()
+        });
+        let result =
+            transformer.transform("[[#Setup]]\n\n[^1]: ## Setup\n\n[^1]: ## Setup\n\n## Setup\n");
+
+        assert_eq!(result.toc[0].slug, slug);
+        assert!(result.html.contains(&format!(r#"<h2 id="{slug}">"#)), "{}", result.html);
+        assert!(result.html.contains(&format!(r##"href="#{slug}""##)), "{}", result.html);
+    }
+}
+
+#[test]
 fn toc_entries_are_nested_in_rust() {
     let allocator = Allocator::new();
     let doc = Parser::new(&allocator, "## Guide\n### Install\n#### CLI\n## API").parse().unwrap();
 
-    let toc = extract_toc(&doc, 4);
+    let toc = extract_toc(&doc, 4, false);
 
     assert_eq!(toc.len(), 2);
     assert_eq!(toc[0].slug, "guide");
