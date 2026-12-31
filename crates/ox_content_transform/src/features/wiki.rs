@@ -11,11 +11,11 @@ pub(super) struct LocalHeadings {
 }
 
 impl LocalHeadings {
-    pub(super) fn collect(source: &str, options: &ParserOptions) -> Self {
+    pub(super) fn collect(source: &str, options: &ParserOptions, semantic_footnotes: bool) -> Self {
         let allocator = Allocator::new();
         let mut headings = Self::default();
         if let Ok(doc) = Parser::with_options(&allocator, source, options.clone()).parse() {
-            headings.add(crate::transformer::extract_toc(&doc, 6));
+            headings.add(crate::transformer::extract_toc(&doc, 6, semantic_footnotes));
         }
         headings
     }
