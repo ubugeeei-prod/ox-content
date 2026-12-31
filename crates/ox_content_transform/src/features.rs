@@ -71,6 +71,7 @@ use wiki::replace_wiki_links;
 pub struct TransformFeatureOptions {
     wiki_links: Option<ResolvedWikiLinkOptions>,
     wiki_parser_options: ox_content_parser::ParserOptions,
+    semantic_footnotes: bool,
     emoji_shortcodes: Option<ResolvedEmojiShortcodeOptions>,
     code_imports: Option<ResolvedCodeImportOptions>,
     containers: Option<ResolvedContainerOptions>,
@@ -151,6 +152,7 @@ impl TransformFeatureOptions {
         Self {
             wiki_links,
             wiki_parser_options: crate::transformer::transform_options_to_parser_options(options),
+            semantic_footnotes: options.semantic_footnotes.unwrap_or(false),
             emoji_shortcodes,
             code_imports,
             containers,
@@ -251,8 +253,11 @@ pub fn preprocess_markdown_with_frontmatter<'a, S: BuildHasher>(
     {
         let headings = std::cell::OnceCell::new();
         let parser = &options.wiki_parser_options;
-        let local_headings =
-            || headings.get_or_init(|| wiki::LocalHeadings::collect(&current, parser));
+        let local_headings = || {
+            headings.get_or_init(|| {
+                wiki::LocalHeadings::collect(&current, parser, options.semantic_footnotes)
+            })
+        };
         let replaced = transform_markdown_text_segments(&current, |segment, out| {
             replace_wiki_links(segment, wiki_links, local_headings, out);
         });
