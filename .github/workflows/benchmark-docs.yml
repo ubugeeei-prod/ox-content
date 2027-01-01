@@ -37,7 +37,8 @@ jobs:
     # Highest Blacksmith tier (32 vCPU, whole bare-metal host) — best single-thread
     # performance and host isolation for stable numbers, and matches the runner used
     # by benchmark.yml so committed numbers track the PR-benchmark environment.
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    # Only the weekly refresh can wait up to 24 hours. Keep manual runs on demand.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'blacksmith-32vcpu-ubuntu-2404' || 'blacksmith-32vcpu-ubuntu-2404;scheduling=flex' }}
     permissions:
       contents: read
     steps:
